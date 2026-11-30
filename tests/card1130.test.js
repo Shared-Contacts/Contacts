@@ -6,6 +6,8 @@
 //   ML437 Finances: each kind of account shows the boxes it needs, and a
 //         credit card has its number and expiry date locked with a card
 //         password (step 72), with a recovery code for a forgotten password.
+//   ML440 (2026.11.30.3): a current account holds its debit cards too, and
+//         an account can hold more than one card, each with the name on it.
 // card72.test.js runs step 72 itself in a real (in-memory) database.
 const { chromium } = require('playwright');
 const path = require('path');
@@ -17,6 +19,7 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|
 const ROOT = path.join(__dirname, '..');
 const VJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
 const AMEX = '378282246310005', VISA = '4111111111111111', VISA2 = '4012888888881881';
+const DEBIT1 = '4000056655665556', DEBIT2 = '5555555555554444';
 const PW1 = 'correct horse 1', PW2 = 'new password 22', PW3 = 'third password 3';
 const CODE_RE = /^[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){4}$/;
 
@@ -118,7 +121,16 @@ const CODE_RE = /^[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){4}$/;
     card: r.querySelector('.acccard') ? r.querySelector('.acccard').innerText.replace(/\s+/g, ' ').trim() : '' }])));
   let bx = await boxes();
   const ALL4 = 'Sort code|Account number|International number (IBAN)|SWIFT code (BIC)';
-  ok('a current account: the four bank boxes, no card', bx[1].bank === ALL4 && !bx[1].card, JSON.stringify(bx[1]));
+  ok('a current account: the four bank boxes, and room for its debit cards', bx[1].bank === ALL4 && /Add a debit card/.test(bx[1].card), JSON.stringify(bx[1]));
+  const kd = await ev(() => { const s = document.querySelector('[data-afield="1:kind"]'), r = s.getBoundingClientRect(),
+    box = s.closest('.accbox').getBoundingClientRect(), o = s.options[s.selectedIndex];
+    return { word: o.textContent, value: o.value, words: [...s.options].map(x => x.textContent).join('|'), inside: r.right <= box.right && r.width >= 140 }; });
+  ok('  its type reads current / debit (saved as current, as before), and fits', kd.word === 'current / debit' && kd.value === 'current'
+    && kd.words === 'current / debit|savings|credit card|cash|processor' && kd.inside, JSON.stringify(kd));
+  await ev(() => { openMoney && openMoney(); });
+  await settle(300);
+  ok('  and on the Finances screen too', await ev(() => [...document.querySelectorAll('.acct[data-acc="1"] .an span')].some(s => /^current \/ debit/.test(s.textContent))));
+  await openFin();
   ok('a savings account: the same', bx[2].bank === ALL4 && !bx[2].card, JSON.stringify(bx[2]));
   ok('a credit card: no bank boxes, a card number box instead', !bx[3].bank && /Card number/.test(bx[3].card) && /Add the card number/.test(bx[3].card), JSON.stringify(bx[3]));
   ok('cash: neither', !bx[4].bank && !bx[4].card, JSON.stringify(bx[4]));
@@ -135,17 +147,17 @@ const CODE_RE = /^[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){4}$/;
   await ev(() => { const s = document.querySelector('[data-afield="1:kind"]'); s.value = 'current'; s.dispatchEvent(new Event('change')); });
   await settle(600);
   bx = await boxes();
-  ok('  and back to current: the bank boxes are back', bx[1].bank === ALL4 && !bx[1].card, JSON.stringify(bx[1]));
+  ok('  and back to current: the bank boxes are back', bx[1].bank === ALL4 && /Add a debit card/.test(bx[1].card), JSON.stringify(bx[1]));
 
   // ---------------------------------------------------------------
   console.log('\nAdding a credit card\'s number: the first card makes the card password');
   await clear();
-  await p.click('[data-acset="3"]'); await settle(200);
+  await p.click('[data-acadd="3"]'); await settle(200);
   let st = await ev(() => { const b = $('cardLockBox'); return b && { form: !!b.querySelector('form'), title: b.querySelector('.dsec').textContent,
     ins: [...b.querySelectorAll('input')].map(i => i.name + ':' + i.getAttribute('autocomplete') + ':' + (i.getAttribute('inputmode') || '')),
     text: b.innerText }; });
   ok('Add the card number opens a box for the number and the expiry date, named for the card', st && /Amex Gold/.test(st.title)
-    && st.ins.join(',') === 'n:off:numeric,x:off:numeric', JSON.stringify(st));
+    && st.ins.join(',') === 'n:off:numeric,x:off:numeric,who:off:', JSON.stringify(st));
   ok('  no form, so Chrome doesn\'t offer to keep the card itself', st && !st.form);
   ok('  it never asks for the 3-digit security code, and says so', st && /security code on the back is never asked for or saved/.test(st.text)
     && !/cvc|cvv|csc/i.test(st.ins.join()), st && st.text);
@@ -194,7 +206,8 @@ const CODE_RE = /^[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){4}$/;
     !blob.includes(AMEX) && !blob.includes('822463') && !blob.includes('08/29') && !blob.includes(PW1)
     && !blob.includes(CODE1) && !blob.includes(CODE1.replace(/-/g, '')), blob.slice(0, 200));
   ok('  the lock holds the card key twice, by password and by recovery code, and the card',
-    lock1 && lock1.v === 1 && lock1.kid && lock1.ps && lock1.pw && lock1.rs && lock1.rc && lock1.d && lock1.pi === 600000 && lock1.ri === 600000,
+    lock1 && lock1.v === 2 && lock1.kid && lock1.ps && lock1.pw && lock1.rs && lock1.rc && lock1.cards.length === 1 && lock1.cards[0].d
+    && lock1.cards[0].l4 === '0005' && lock1.cards[0].who === 'Barry' && lock1.pi === 600000 && lock1.ri === 600000,
     JSON.stringify(lock1).slice(0, 200));
   await p.click('#cardLockBox .go'); await settle(500);
   ok('I have saved it: the box goes and it says Card saved', await ev(() => !$('cardLockBox')) && /Card saved/.test(await said()), await said());
@@ -211,7 +224,7 @@ const CODE_RE = /^[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){4}$/;
   // ---------------------------------------------------------------
   console.log('\nShowing it: the card password, then a minute');
   await ev(() => cardForget());
-  await p.click('[data-acshow="3"]'); await settle(200);
+  await p.click('[data-acshow^="3:"]'); await settle(200);
   st = await ev(() => { const b = $('cardLockBox'); return b && { form: !!b.querySelector('form'), user: (b.querySelector('[name="username"]') || {}).value,
     auto: (b.querySelector('[name="pw"]') || {}).autocomplete, forgot: /Forgotten password\?/.test(b.innerText) }; });
   ok('Show asks for the card password, a form Chrome fills in', st && st.form && st.user === 'MY Life card password' && st.auto === 'current-password', JSON.stringify(st));
@@ -232,12 +245,12 @@ const CODE_RE = /^[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){4}$/;
   ok('  nowhere on the page or in what the app holds is the number left', await ev(n => !document.body.innerHTML.includes('822463')
     && !JSON.stringify(ACCOUNTS).includes(n), AMEX));
   await ev(() => { window.setTimeout = window.__st; });
-  await p.click('[data-acshow="3"]'); await settle(150);
+  await p.click('[data-acshow^="3:"]'); await settle(150);
   await p.fill('#cardLockBox [name="pw"]', PW1);
   await p.click('#cardLockBox .go'); await p.waitForFunction(() => !$('cardLockBox'), null, { timeout: 15000 }); await settle(100);
-  await p.click('[data-acshow="3"]'); await settle(100);
+  await p.click('[data-acshow^="3:"]'); await settle(100);
   ok('Hide hides it at once', /\*\*\*\* 0005/.test((await boxes())[3].card));
-  await p.click('[data-acshow="3"]'); await settle(150);
+  await p.click('[data-acshow^="3:"]'); await settle(150);
   ok('  and Show within the minute doesn\'t ask again', await ev(() => !$('cardLockBox')) && /3782 822463 10005/.test((await boxes())[3].card));
   await ev(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
     document.dispatchEvent(new Event('visibilitychange')); delete document.visibilityState; });
@@ -248,7 +261,7 @@ const CODE_RE = /^[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){4}$/;
   // ---------------------------------------------------------------
   console.log('\nA second card: the same card password');
   await clear();
-  await p.click('[data-acset="7"]'); await settle(200);
+  await p.click('[data-acadd="7"]'); await settle(200);
   st = await ev(() => { const b = $('cardLockBox'); return b && { title: b.querySelector('.dsec').textContent, pw: !!b.querySelector('[name="pw"]') }; });
   ok('Add the card number on another card asks for the card password first', st && /Card password/.test(st.title) && st.pw, JSON.stringify(st));
   await p.fill('#cardLockBox [name="pw"]', PW1);
@@ -260,12 +273,12 @@ const CODE_RE = /^[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){4}$/;
   w = await accWrites();
   const lock7 = w.length && w[0].patch.card_lock;
   ok('  the same card key, the same password lock, its own card', w.length === 1 && lock7.kid === lock1.kid && lock7.ps === lock1.ps
-    && JSON.stringify(lock7.pw) === JSON.stringify(lock1.pw) && JSON.stringify(lock7.d) !== JSON.stringify(lock1.d) && w[0].patch.card_last4 === '1111', JSON.stringify(w).slice(0, 300));
-  ok('  four groups of four once shown', await ev(async () => { const a = accOf(7); return fmtCardNo((await cardRead(a)).n); }) === '4111 1111 1111 1111');
+    && JSON.stringify(lock7.pw) === JSON.stringify(lock1.pw) && JSON.stringify(lock7.cards[0].d) !== JSON.stringify(lock1.cards[0].d) && w[0].patch.card_last4 === '1111', JSON.stringify(w).slice(0, 300));
+  ok('  four groups of four once shown', await ev(async () => { const a = accOf(7); return fmtCardNo((await cardRead(a, cardList(a)[0])).n); }) === '4111 1111 1111 1111');
 
   console.log('\nChanging a card (a replacement): the number checks itself');
   await clear();
-  await p.click('[data-acset="7"]'); await settle(200);
+  await p.click('[data-acset^="7:"]'); await settle(200);
   st = await ev(() => ({ n: document.querySelector('#cardLockBox [name="n"]').value, x: document.querySelector('#cardLockBox [name="x"]').value }));
   ok('Change the card (within the minute) opens straight on the number and expiry as they are', st.n === '4111 1111 1111 1111' && st.x === '12/27', JSON.stringify(st));
   await p.fill('#cardLockBox [name="n"]', '4111 1111 1111 1112');
@@ -276,7 +289,7 @@ const CODE_RE = /^[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){4}$/;
   await p.click('#cardLockBox .go'); await settle(600);
   w = await accWrites();
   ok('the new number saved, with its own last 4: Card changed', w.length === 1 && w[0].patch.card_last4 === '1881' && /Card changed/.test(await said()), await said());
-  ok('  and the expiry 3/30 kept as 03/30', await ev(async () => (await cardRead(accOf(7))).x) === '03/30');
+  ok('  and the expiry 3/30 kept as 03/30', await ev(async () => (await cardRead(accOf(7), cardList(accOf(7))[0])).x) === '03/30');
 
   // ---------------------------------------------------------------
   console.log('\nChanging the card password');
@@ -295,12 +308,12 @@ const CODE_RE = /^[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){4}$/;
     && x.patch.card_lock.rs === lock1.rs && Object.keys(x.patch).join() === 'card_lock'));
   const opens = (id, s, byCode) => ev(async ([id, s, byCode]) => !!await cardOpenRing(cardRing(accOf(id).card_lock), s, byCode), [id, s, byCode]);
   ok('  the old password no longer opens them; the new one does', !await opens(3, PW1) && await opens(3, PW2) && await opens(7, PW2));
-  ok('  the card itself is untouched', await ev(async () => (await cardRead(accOf(3))).n) === AMEX);
+  ok('  the card itself is untouched', await ev(async () => (await cardRead(accOf(3), cardList(accOf(3))[0])).n) === AMEX);
 
   // ---------------------------------------------------------------
   console.log('\nForgotten the card password: the recovery code');
   await clear(); await ev(() => cardForget());
-  await p.click('[data-acshow="3"]'); await settle(200);
+  await p.click('[data-acshow^="3:"]'); await settle(200);
   await p.click('#cardLockBox [data-clink]'); await settle(200);
   st = await ev(() => { const b = $('cardLockBox'); return b && { title: b.querySelector('.dsec').textContent, text: b.innerText,
     ins: [...b.querySelectorAll('input')].map(i => i.name) }; });
@@ -344,7 +357,7 @@ const CODE_RE = /^[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){4}$/;
   bx = await boxes();
   ok('it shows as **** **** **** 4444 with Show, but no Change or Remove: only its owner can', /\*\*\*\* 4444/.test(bx[6].card)
     && /Show/.test(bx[6].card) && !/Change the card|Remove it/.test(bx[6].card), bx[6].card);
-  await p.click('[data-acshow="6"]'); await settle(200);
+  await p.click('[data-acshow^="6:"]'); await settle(200);
   st = await ev(() => { const b = $('cardLockBox'); return { user: b.querySelector('[name="username"]').value, text: b.innerText }; });
   ok('Show asks for the card password of whoever shares it, saved under a name of its own', st.user === 'Card password for Sandra Visa'
     && /Ask them for it/.test(st.text) && !/Forgotten password/.test(st.text), JSON.stringify(st));
@@ -357,17 +370,108 @@ const CODE_RE = /^[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){4}$/;
   ok('a card password line only for your own cards: Change the card password is still about yours', await ev(() => cardRing(cardMyFirst().card_lock).kid !== cardRing(accOf(6).card_lock).kid));
 
   // ---------------------------------------------------------------
+  console.log('\nTwo debit cards on one current account (ML440)');
+  await clear(); await ev(() => cardForget());
+  await p.click('[data-acadd="1"]'); await settle(200);
+  ok('Add a debit card on a current account asks for your card password first', await ev(() => !!document.querySelector('#cardLockBox [name="pw"]')));
+  await p.fill('#cardLockBox [name="pw"]', PW3);
+  await p.click('#cardLockBox .go'); await p.waitForFunction(() => $('cardLockBox') && $('cardLockBox').querySelector('[name="n"]'), null, { timeout: 15000 });
+  st = await ev(() => ({ who: document.querySelector('#cardLockBox [name="who"]').value, ph: document.querySelector('#cardLockBox [name="who"]').placeholder,
+    title: $('cardLockBox').querySelector('.dsec').textContent }));
+  ok('  then the card, named for the account, with Whose card filled in as you for the first one', /Barclays Current/.test(st.title) && st.who === 'Barry'
+    && st.ph === 'The name on it', JSON.stringify(st));
+  await p.fill('#cardLockBox [name="n"]', DEBIT1); await p.fill('#cardLockBox [name="x"]', '05/28');
+  await p.click('#cardLockBox .go'); await settle(600);
+  w = await accWrites();
+  let l1 = w.length && w[0].patch.card_lock;
+  ok('saved on the account, locked with the same card key as your other cards', w.length === 1 && l1.v === 2 && l1.cards.length === 1
+    && l1.cards[0].who === 'Barry' && l1.cards[0].l4 === '5556' && w[0].patch.card_last4 === '5556'
+    && l1.kid === lock1.kid, JSON.stringify(w).slice(0, 300));
+  bx = await boxes();
+  ok('  it shows Barry and **** **** **** 5556, with + Add another card', /Barry/.test(bx[1].card) && /\*\*\*\* \*\*\*\* \*\*\*\* 5556/.test(bx[1].card)
+    && /\+ Add another card/.test(bx[1].card) && bx[1].bank === ALL4, bx[1].card);
+  await clear();
+  await p.click('[data-acadd="1"]'); await settle(200);
+  st = await ev(() => ({ n: !!document.querySelector('#cardLockBox [name="n"]'), who: document.querySelector('#cardLockBox [name="who"]').value }));
+  ok('+ Add another card (within the minute): straight to the card, Whose card left empty', st.n && st.who === '', JSON.stringify(st));
+  await p.fill('#cardLockBox [name="n"]', DEBIT2); await p.fill('#cardLockBox [name="x"]', '09/27'); await p.fill('#cardLockBox [name="who"]', 'Sandra');
+  await p.click('#cardLockBox .go'); await settle(600);
+  w = await accWrites();
+  l1 = w.length && w[0].patch.card_lock;
+  ok('the second card goes on the same account: both kept, each with its own name and last 4', w.length === 1 && l1.cards.length === 2
+    && l1.cards.map(c => c.who + ' ' + c.l4).join(', ') === 'Barry 5556, Sandra 4444' && w[0].patch.card_last4 === '5556 4444'
+    && l1.cards[0].i !== l1.cards[1].i, JSON.stringify(l1.cards.map(c => [c.i, c.who, c.l4])));
+  const two = await ev(() => { const r = document.querySelector('[data-acard="1"]'); return { lbl: r.querySelector('.cardlbl').textContent.trim(),
+    ones: [...r.querySelectorAll('.cardone')].map(o => o.innerText.replace(/\s+/g, ' ').trim()) }; });
+  ok('  shown under Cards, one after the other, each with its own Show, Change the card and Remove it', /^Cards/.test(two.lbl) && two.ones.length === 2
+    && /^Barry \*\*\*\* \*\*\*\* \*\*\*\* 5556 Show Expires \*\*\/\*\* Change the card Remove it$/.test(two.ones[0])
+    && /^Sandra \*\*\*\* \*\*\*\* \*\*\*\* 4444 Show/.test(two.ones[1]), JSON.stringify(two));
+  const sid = l1.cards[1].i, bid = l1.cards[0].i;
+  await p.click(`[data-acshow="1:${sid}"]`); await settle(200);
+  const sh = await ev(() => [...document.querySelectorAll('[data-acard="1"] .cardone')].map(o => o.innerText.replace(/\s+/g, ' ')));
+  ok('Show on Sandra\'s card shows hers, and only hers', /5555 5555 5555 4444/.test(sh[1]) && /Expires 09\/27/.test(sh[1]) && /\*\*\*\* 5556/.test(sh[0]), JSON.stringify(sh));
+  await clear(); native.length = 0; dismissNext = true;
+  await p.click('[data-acadd="1"]'); await settle(200);
+  await p.fill('#cardLockBox [name="n"]', DEBIT2);
+  await p.click('#cardLockBox .go'); await settle(200);
+  ok('adding a card the account already has (the same last 4) asks first, and No leaves it', /already has a card ending 4444/.test(native.join())
+    && await ev(() => !!$('cardLockBox')) && (await accWrites()).length === 0, native.join());
+  await p.click('#cardLockBox [data-cno]'); await settle(100);
+  await clear();
+  await p.click(`[data-acset="1:${bid}"]`); await settle(200);
+  st = await ev(() => ({ n: document.querySelector('#cardLockBox [name="n"]').value, x: document.querySelector('#cardLockBox [name="x"]').value,
+    who: document.querySelector('#cardLockBox [name="who"]').value }));
+  ok('Change the card on Barry\'s opens on his: number, expiry and name', st.n === '4000 0566 5566 5556' && st.x === '05/28' && st.who === 'Barry', JSON.stringify(st));
+  await p.fill('#cardLockBox [name="x"]', '06/29');
+  await p.click('#cardLockBox .go'); await settle(600);
+  w = await accWrites();
+  const l2 = w.length && w[0].patch.card_lock;
+  ok('  saved: only his card changes; Sandra\'s stays exactly as it was', w.length === 1 && l2.cards.length === 2 && l2.cards[0].i === bid
+    && JSON.stringify(l2.cards[0].d) !== JSON.stringify(l1.cards[0].d) && JSON.stringify(l2.cards[1]) === JSON.stringify(l1.cards[1])
+    && await ev(async ([i]) => { const a = accOf(1); return (await cardRead(a, cardOf(a, i))).x; }, [bid]) === '06/29', JSON.stringify(w).slice(0, 200));
+  await clear(); native.length = 0;
+  await p.click(`[data-acdrop="1:${sid}"]`); await settle(600);
+  w = await accWrites();
+  ok('Remove it on Sandra\'s asks first, by name, and takes only hers', /Remove Sandra’s card ending 4444 from "Barclays Current"/.test(native.join())
+    && w.length === 1 && w[0].patch.card_lock.cards.length === 1 && w[0].patch.card_lock.cards[0].who === 'Barry' && w[0].patch.card_last4 === '5556', native.join());
+  bx = await boxes();
+  ok('  leaving Barry\'s, under Card number again', /^Card number/.test(bx[1].card) && /Barry/.test(bx[1].card) && !/Sandra/.test(bx[1].card), bx[1].card);
+
+  console.log('\nA card saved before this (one card, the first way of saving it)');
+  await ev(async () => { const r = window.__rows.accounts.find(x => x.id === 3), l = r.card_lock;
+    r.card_lock = Object.assign(cardRing(l), { v: 1, d: l.cards[0].d }); r.card_last4 = '0005';
+    cardForget(); await loadMoney(); openSettings('Finances'); });
+  await settle(400);
+  await ev(() => document.querySelectorAll('.accmini').forEach(r => accBoxOpen(r, true)));
+  bx = await boxes();
+  ok('still shows as **** **** **** 0005 with Show', /\*\*\*\* \*\*\*\* \*\*\*\* 0005/.test(bx[3].card) && /Show/.test(bx[3].card), bx[3].card);
+  await p.click('[data-acshow^="3:"]'); await settle(150);
+  await p.fill('#cardLockBox [name="pw"]', PW3);
+  await p.click('#cardLockBox .go'); await p.waitForFunction(() => !$('cardLockBox'), null, { timeout: 15000 }); await settle(100);
+  ok('  and opens with the card password', /3782 822463 10005/.test((await boxes())[3].card));
+  await clear();
+  await p.click('[data-acadd="3"]'); await settle(200);
+  await p.fill('#cardLockBox [name="n"]', VISA); await p.fill('#cardLockBox [name="who"]', 'Sandra');
+  await p.click('#cardLockBox .go'); await settle(600);
+  w = await accWrites();
+  ok('adding a second card to it keeps the first, now saved the new way', w.length === 1 && w[0].patch.card_lock.v === 2 && !w[0].patch.card_lock.d
+    && w[0].patch.card_lock.cards.map(c => c.i + ' ' + c.l4).join().startsWith('c0 0005,') && w[0].patch.card_last4 === '0005 1111',
+    JSON.stringify(w[0] && w[0].patch.card_lock.cards.map(c => [c.i, c.who, c.l4])));
+  ok('  and both open', await ev(async () => { const a = accOf(3); return (await Promise.all(cardList(a).map(c => cardRead(a, c)))).map(v => v && v.n).join(); })
+    === AMEX + ',' + VISA);
+
+  // ---------------------------------------------------------------
   console.log('\nRemoving a card number, and step 72 not run yet');
   await clear(); native.length = 0;
-  await p.click('[data-acdrop="7"]'); await settle(500);
+  await p.click('[data-acdrop^="7:"]'); await settle(500);
   w = await accWrites();
   ok('Remove it asks first, then clears the number and its last 4', /The account and its transactions stay/.test(native.join())
     && w.length === 1 && w[0].patch.card_lock === null && w[0].patch.card_last4 === null, JSON.stringify(w));
   ok('  and the account is back to Add the card number', /Add the card number/.test((await boxes())[7].card));
   await clear(); await ev(() => { window.__failCard = true; });
-  ok('somebody else\'s credit card has no Add the card number', await ev(() => !document.querySelector('[data-acset="8"]')
+  ok('somebody else\'s credit card has no Add the card number', await ev(() => !document.querySelector('[data-acadd="8"]')
     && !!document.querySelector('[data-arow="8"]')));
-  await p.click('[data-acset="7"]'); await settle(200);
+  await p.click('[data-acadd="7"]'); await settle(200);
   await p.fill('#cardLockBox [name="pw"]', PW3).catch(() => {});
   if (await ev(() => !!document.querySelector('#cardLockBox [name="pw"]'))) {
     await p.click('#cardLockBox .go'); await p.waitForFunction(() => $('cardLockBox') && $('cardLockBox').querySelector('[name="n"]'), null, { timeout: 15000 }); }

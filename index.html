@@ -777,6 +777,15 @@ body.jobdrag{cursor:grabbing}
 .kindpick button{flex:1;padding:12px;border-radius:8px;border:1.5px solid var(--rule);
   background:#fff;font-weight:600;color:var(--muted)}
 .kindpick button[aria-pressed="true"]{background:var(--hull);border-color:var(--hull);color:#F2EFE4}
+/* Repeat on the Diary form (ML433): seven days or six months to a row. */
+.kindpick.rptpick{gap:5px;margin:6px 0 0}
+.kindpick.rptpick button{padding:10px 0;min-width:0;font-size:15px}
+.rpthd{margin:12px 0 2px}
+.rptsay{display:block;margin:12px 0 0}
+.rptskipbtn{margin:12px 0 0;border:1.5px solid var(--rule);background:#fff;color:var(--ink)}
+.rptskips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.rptskips button{padding:9px 12px;border-radius:8px;border:1.5px solid var(--rule);background:#fff;
+  font-size:15px;color:var(--ink)}
 /* The first question for a new entry: which is it? */
 .itkinds{display:flex;flex-direction:column;gap:10px}
 .itkinds button{border-radius:12px;padding:16px;color:#F2EFE4;font-size:19px;font-weight:700;text-align:left}
@@ -2768,6 +2777,7 @@ async function loadAll(){
   }
   if(PETS.length)LAB.pets=PETS.map(t=>t.name);
   ITEMS=it.data||[]; ITEM_SHARES=ish.data||[];
+  rptLoaded();               // repeating entries brought up to date (ML433)
   const rt=await sb.from('routines').select('*').order('sort_order');
   if(rt.error){ console.error('routines',rt.error); toast('Regular jobs list unavailable'); }
   ROUTINES=rt.data||[];
@@ -7141,8 +7151,18 @@ function openHelp(where){
   appointment stays on the Week and Month calendars, ticked and marked
   Completed, so the days gone by say what happened. A done to-do comes off them.
   Both move to <em>Finished</em> in the List, and tapping the circle again puts
-  them back. A repeating item rolls forward to its next date instead of
-  disappearing. Birthdays always stay.</p>
+  them back. Ticking off a repeating one ticks off that date only, and the
+  next is already waiting. Birthdays always stay.</p>
+  <p><strong>Repeating.</strong> Under <em>Repeat</em>, choose every day, week,
+  month or year, and how often: every 2 weeks, say. For a weekly one, tap the
+  days it happens. The same time on several days is one entry; different times
+  on different days (Mondays at 3, Thursdays at 4) are an entry each. A monthly
+  one goes on the date (the 6th) or the day (the first Tuesday, the last
+  Friday). Tap any months to leave out, and give it an end date if it stops.
+  Every one shows on the Week and Month calendars, today's is on Today, and
+  each gets its reminder. To miss out a single date, tap it and use
+  <em>Skip &hellip; only</em>; a skipped date can be put back from the same
+  place.</p>
   <p><strong>Regular</strong> is a standing list of jobs you come back to &mdash;
   engine oil, tax return, paint the shower. Ticking one drops it to the bottom
   with the date you did it; unticking brings it back to the top as needing doing.
@@ -7391,10 +7411,365 @@ const APPT_STATUS=[['done','Completed','#2E7D4F'],['missed','Missed','#B23A2E'],
 const apptStatus = k => APPT_STATUS.find(x=>x[0]===k)||null;
 const dayKeyOf = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 
-const REPEATS=[['none','Does not repeat'],['daily','Every day'],['weekly','Every week'],
-  ['fortnightly','Every fortnight'],['monthly','Every month'],['yearly','Every year']];
-
 const whenOf = it => it.kind==='appointment' ? it.starts_at : it.due_at;
+
+/* ---------- repeating entries (ML433, step 71) ----------
+   A repeating appointment or to-do is still one row. Its rule is in rpt:
+   every so many days, weeks, months or years (every, unit); for weeks, the
+   days ticked (days, getDay numbers); for months, on the date (by 'date',
+   the 6th), on that weekday of the month (by 'nth', the first Tuesday) or
+   the last one (by 'last'); months left out (notin, 1 to 12); an end date
+   (until); single dates skipped (skip). start is the first date, which
+   "every 2 weeks" counts from; time, dur and lead are the time of day, an
+   appointment's length and how long before a to-do's due time it can be
+   done, so every date gets the same.
+   The row's own dates are the current one, rpt.cur. The rest are worked out
+   from the rule for the calendars and Today; rpt.past keeps the dates ticked
+   off (done) or marked missed or cancelled. rpt.reminds lists the next
+   reminders as [when to remind, when it is], so the reminder sender can go
+   from one to the next with every phone switched off (send-reminders.ts).
+   An entry from before step 71 with the old repeat_every is read as the
+   matching rule, so it carries on without anyone touching it. */
+const RPT_UNITS=[['','Does not repeat'],['day','Daily'],['week','Weekly'],
+  ['month','Monthly'],['year','Yearly']];
+const RPT_WORD={day:'day',week:'week',month:'month',year:'year'};
+const RPT_MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const RPT_DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const RPT_NTH=['first','second','third','fourth'];
+const RPT_OVER=['done','missed','cancelled'];     // finished with; delayed and on hold are not
+let RPT_OCC=null;           // the date tapped on a calendar, for the form's Skip button
+let RPT_NO_STEP=false;      // step 71 not run: stop trying to keep reminders up to date
+
+// Dates as 'YYYY-MM-DD', counted in whole days so the clocks changing never
+// moves anything.
+const rptUtc = k => Date.UTC(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10));
+const rptPlus = (k,n) => new Date(rptUtc(k)+n*86400000).toISOString().slice(0,10);
+const rptDow = k => new Date(rptUtc(k)).getUTCDay();
+const rptDim = (y,m) => new Date(Date.UTC(y,m,0)).getUTCDate();       // m is 1 to 12
+const rptLocal = k => new Date(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10));
+const rptCopy = r => { const n=JSON.parse(JSON.stringify(r)); n.past=n.past||{}; n.skip=n.skip||[];
+  n.notin=n.notin||[]; n.days=n.days||[]; n.reminds=n.reminds||[]; return n; };
+
+// Does the rule give a date on day k?
+function rptHits(r,k){
+  if(!r||!r.unit||!r.start||!k||k<r.start) return false;
+  if(r.until&&k>r.until) return false;
+  const y=+k.slice(0,4), m=+k.slice(5,7), d=+k.slice(8,10);
+  if((r.notin||[]).includes(m)||(r.skip||[]).includes(k)) return false;
+  const every=Math.max(1,Math.round(Number(r.every))||1);
+  const sy=+r.start.slice(0,4), sm=+r.start.slice(5,7), sd=+r.start.slice(8,10);
+  if(r.unit==='day') return Math.round((rptUtc(k)-rptUtc(r.start))/86400000)%every===0;
+  if(r.unit==='week'){
+    const days=(r.days&&r.days.length)?r.days:[rptDow(r.start)];
+    if(!days.includes(rptDow(k))) return false;
+    const monday=x=>rptUtc(x)-((rptDow(x)+6)%7)*86400000;
+    return Math.round((monday(k)-monday(r.start))/(7*86400000))%every===0;
+  }
+  if(r.unit==='month'){
+    if(((y-sy)*12+(m-sm))%every!==0) return false;
+    if(r.by==='nth'||r.by==='last'){
+      if(rptDow(k)!==rptDow(r.start)) return false;
+      return r.by==='last' ? d+7>rptDim(y,m) : Math.ceil(d/7)===Math.ceil(sd/7);
+    }
+    return d===Math.min(sd,rptDim(y,m));          // the 31st is the 30th in a short month
+  }
+  if(r.unit==='year') return (y-sy)%every===0 && m===sm && d===Math.min(sd,rptDim(y,m));
+  return false;
+}
+// The first date after k the rule gives: null after the end date, or with
+// nothing in the next ten years.
+function rptNext(r,k){
+  for(let i=1;i<=3700;i++){
+    const x=rptPlus(k,i);
+    if(r.until&&x>r.until) return null;
+    if(rptHits(r,x)) return x;
+  }
+  return null;
+}
+// The same, passing over dates already ticked off, missed or cancelled.
+function rptNextOpen(r,k){
+  let x=rptNext(r,k);
+  while(x&&RPT_OVER.includes((r.past||{})[x])) x=rptNext(r,x);
+  return x;
+}
+// Date k's own times, from the rule.
+function rptDates(it,r,k){
+  const [hh,mi]=String(r.time||'09:00').split(':').map(Number);
+  const s=new Date(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10), hh||0, mi||0);
+  if(it.kind==='appointment')
+    return {starts_at:s.toISOString(), ends_at:r.dur!=null?new Date(s.getTime()+r.dur*60000).toISOString():null};
+  return {due_at:s.toISOString(), due_from:r.lead!=null?new Date(s.getTime()-r.lead*60000).toISOString():null};
+}
+// The time of day, length and lead taken from an entry's own dates.
+function rptTimes(r,it){
+  const w=new Date(whenOf(it));
+  r.time=String(w.getHours()).padStart(2,'0')+':'+String(w.getMinutes()).padStart(2,'0');
+  r.dur = it.kind==='appointment'&&it.ends_at ? Math.round((new Date(it.ends_at)-w)/60000) : null;
+  r.lead= it.kind!=='appointment'&&it.due_from ? Math.round((w-new Date(it.due_from))/60000) : null;
+  return r;
+}
+// An entry's rule: its own, or one read from the old repeat_every.
+function rptOf(it){
+  if(!it) return null;
+  if(it.rpt&&it.rpt.unit) return it.rpt;
+  const old={daily:['day',1],weekly:['week',1],fortnightly:['week',2],monthly:['month',1],yearly:['year',1]}[it.repeat_every];
+  if(!old||!whenOf(it)||it.done_at) return null;
+  const k=dayKeyOf(new Date(whenOf(it)));
+  return rptTimes({every:old[1],unit:old[0],days:old[0]==='week'?[rptDow(k)]:[],by:'date',notin:[],
+    until:null,skip:[],past:{},reminds:[],start:k,cur:k},it);
+}
+// The next reminders, from the current one on, as [when to remind, when it is].
+// The current one keeps its own time, which may have been put off.
+function rptRemindList(it,r,now){
+  if(it.remind_mins==null||it.remind_mins==='') return [];
+  const out=[], lead=Number(it.remind_mins)*60000, t0=now.getTime(), stop=t0+400*86400000;
+  let k=r.cur, first=true;
+  for(let i=0;i<600&&k&&out.length<40;i++){
+    if(!RPT_OVER.includes((r.past||{})[k])&&!(first&&it.status)){
+      const w=new Date(whenOf(first?it:Object.assign({kind:it.kind},rptDates(it,r,k)))).getTime();
+      if(w>stop) break;
+      if(w-lead>t0) out.push([new Date(w-lead).toISOString(), new Date(w).toISOString()]);
+    }
+    first=false; k=rptNext(r,k);
+  }
+  return out;
+}
+// Date k as an entry of its own, for the calendars. Not the current one:
+// that is the row itself.
+function rptOcc(it,r,k){
+  const st=(r.past||{})[k]||null, dd=rptDates(it,r,k);
+  return Object.assign({},it,dd,{_occ:k,_v:true,remind_at:null,pushed_at:null,
+    done_at:st==='done'?(dd.ends_at||dd.starts_at||dd.due_at):null,
+    status:it.kind==='appointment'?st:null});
+}
+
+// Brought up to date as it loads: a date ticked off, or gone by, gives way
+// to the next. An appointment goes once its day is over; a to-do that was
+// never done stays overdue until the next one's day comes. Only in memory:
+// rptKeepUp saves it for entries of your own.
+function rptNorm(it,now){
+  it._rdb=!!(it.rpt&&it.rpt.unit);              // saved as a rule, not read from repeat_every
+  const r0=rptOf(it);
+  if(!r0||!whenOf(it)) return;
+  const r=rptCopy(r0);
+  if(!r.cur) r.cur=dayKeyOf(new Date(whenOf(it)));
+  if(!r.start) r.start=r.cur;
+  it.rpt=r; it._rcur0=r0.cur||null;
+  if(it.done_at) return;                        // the run has ended
+  const stored=r.cur;
+  let cur=stored;
+  for(let g=0;g<2000;g++){
+    const nxt=rptNextOpen(r,cur);
+    let over=RPT_OVER.includes(r.past[cur]);
+    if(!over&&it.kind==='appointment'){
+      const dd=cur===stored?it:rptDates(it,r,cur);
+      const e=new Date(dd.ends_at||dd.starts_at);
+      over=new Date(e.getFullYear(),e.getMonth(),e.getDate()+1)<=now;
+    }else if(!over&&nxt){
+      // One put off past its date stays at least until its own day is over.
+      const own=cur===stored?dayKeyOf(new Date(whenOf(it))):cur, after=rptPlus(own,1);
+      over=rptLocal(nxt>after?nxt:after)<=now;
+    }
+    if(!over) break;
+    if(!nxt){
+      // Nothing after it: the last one. Ticked off, the entry is finished.
+      if(RPT_OVER.includes(r.past[cur])&&cur!==stored){
+        Object.assign(it,rptDates(it,r,cur));
+        if(r.past[cur]==='done') it.done_at=whenOf(it);
+        if(it.kind==='appointment') it.status=r.past[cur];
+      }else if(r.past[cur]==='done'&&cur===stored) it.done_at=it.done_at||whenOf(it);
+      break;
+    }
+    // Put on Delayed or On hold and then left: it keeps the word on the calendar.
+    if(cur===stored&&it.status&&!r.past[cur]) r.past[cur]=it.status;
+    cur=nxt;
+  }
+  if(cur!==stored){
+    Object.assign(it,rptDates(it,r,cur),{done_at:null,pushed_at:null});
+    if(it.kind==='appointment') it.status=null;
+    r.cur=cur;
+  }
+}
+
+// The changes that tick off (or mark missed or cancelled) the current date
+// and move on to the next.
+function rptFinishPatch(it,r,how){
+  const n=rptCopy(r); n.past[n.cur]=how;
+  const k=rptNextOpen(n,n.cur);
+  if(!k){
+    const patch={rpt:n};
+    if(how==='done') patch.done_at=new Date().toISOString();
+    if(it.kind==='appointment') patch.status=how;
+    return {patch, next:null};
+  }
+  return rptMoveTo(it,n,k);
+}
+// The reminder list made afresh, and the next reminder with it, unless one
+// is due and waiting for the sender to send it.
+function rptRemindPatch(it,n){
+  n.reminds=rptRemindList(it,n,new Date());
+  const now=Date.now(), t=it.remind_at?new Date(it.remind_at).getTime():null;
+  if(t&&!it.pushed_at&&t<=now&&now-t<6*3600*1000) return {};
+  return {remind_at:n.reminds.length?n.reminds[0][0]:null, pushed_at:null};
+}
+// Skip date k: if it is the current one, the next takes its place.
+function rptSkipPatch(it,r,k){
+  const n=rptCopy(r);
+  if(!n.skip.includes(k)) n.skip.push(k);
+  n.skip.sort();
+  if(k!==n.cur) return {patch:Object.assign({rpt:n},rptRemindPatch(it,n)), next:null};
+  const nx=rptNextOpen(n,n.cur);
+  if(!nx) return {patch:{rpt:n}, next:null, last:true};
+  return rptMoveTo(it,n,nx);
+}
+// Put a skipped date back. Before the current one, it is the next again.
+function rptUnskipPatch(it,r,k){
+  const n=rptCopy(r);
+  n.skip=n.skip.filter(x=>x!==k);
+  if(k<n.cur&&!it.done_at&&rptHits(n,k)) return rptMoveTo(it,n,k);
+  return {patch:Object.assign({rpt:n},rptRemindPatch(it,n)), next:null};
+}
+function rptMoveTo(it,n,k){
+  n.cur=k;
+  const dd=rptDates(it,n,k);
+  const nextIt=Object.assign({},it,dd,{done_at:null,status:null});
+  n.reminds=rptRemindList(nextIt,n,new Date());
+  const patch=Object.assign({rpt:n, pushed_at:null,
+    remind_at:n.reminds.length?n.reminds[0][0]:null}, dd);
+  if(it.done_at) patch.done_at=null;
+  if(it.kind==='appointment'&&it.status) patch.status=null;
+  return {patch, next:nextIt};
+}
+
+// In words: "Every 2 weeks on Tuesday, not in January, until 31 July 2027".
+function rptOrdinal(n){ const s=['th','st','nd','rd'], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
+function rptSays(r){
+  if(!r||!r.unit) return '';
+  const every=Math.max(1,Number(r.every)||1), w=RPT_WORD[r.unit];
+  let s=every===1?(r.unit==='day'?'Every day':'Every '+w):`Every ${every} ${w}s`;
+  const k=r.start, d=k?+k.slice(8,10):1;
+  if(r.unit==='week'){
+    const days=(r.days&&r.days.length?r.days:[rptDow(k)]).slice().sort((a,b)=>((a+6)%7)-((b+6)%7));
+    s+=' on '+days.map(n=>RPT_DAYS[n]).join(', ').replace(/, ([^,]*)$/,' and $1');
+  }
+  if(r.unit==='month'&&k)
+    s+=r.by==='nth'?` on the ${RPT_NTH[Math.ceil(d/7)-1]||'last'} ${RPT_DAYS[rptDow(k)]}`
+      :r.by==='last'?` on the last ${RPT_DAYS[rptDow(k)]}`:` on the ${rptOrdinal(d)}`;
+  if(r.unit==='year'&&k) s+=' on '+rptLocal(k).toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+  const not=(r.notin||[]).slice().sort((a,b)=>a-b);
+  if(not.length&&r.unit!=='year')
+    s+=', not in '+not.map(m=>rptLocal('2000-'+String(m).padStart(2,'0')+'-01')
+      .toLocaleDateString('en-GB',{month:'long'})).join(', ').replace(/, ([^,]*)$/,' or $1');
+  if(r.until) s+=', until '+rptLocal(r.until).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  return s;
+}
+// Short, for a row in the list: "every 2 weeks", "weekly".
+function rptShort(r){
+  const every=Math.max(1,Number(r.every)||1);
+  if(every>1) return `every ${every} ${RPT_WORD[r.unit]}s`;
+  return {day:'daily',week:'weekly',month:'monthly',year:'yearly'}[r.unit]||'repeats';
+}
+// The old column's word for a rule, so a phone on an older version still
+// moves it on. Anything the old list can't say is 'none'.
+function rptLegacy(r){
+  if(!r||!r.unit||r.until||(r.notin||[]).length) return 'none';
+  const every=Math.max(1,Number(r.every)||1), one=!r.days||r.days.length<=1;
+  if(r.unit==='day'&&every===1) return 'daily';
+  if(r.unit==='week'&&one&&every<=2) return every===1?'weekly':'fortnightly';
+  if(r.unit==='month'&&every===1&&(r.by||'date')==='date') return 'monthly';
+  if(r.unit==='year'&&every===1) return 'yearly';
+  return 'none';
+}
+const rptStepMissing = (d,err) => 'rpt' in d && /rpt/i.test((err&&err.message)||'')
+  ? 'Could not save: repeats need step 71 run in Supabase first' : '';
+
+// Everything on one day: the current one wherever it has been put, and the
+// rule's other dates (an appointment of several days shows on each).
+function rptOn(it,r,k,a,b,all){
+  const out=[];
+  if(itemOnDay(it,a,b,all)) out.push(it);
+  const span=it.kind==='appointment'&&r.dur?Math.ceil(r.dur/1440):0;
+  for(let i=0;i<=span;i++){
+    const c=rptPlus(k,-i);
+    if(c===r.cur||!rptHits(r,c)) continue;
+    // Once the next comes, a to-do that was never done is no longer wanted.
+    if(c<r.cur&&!r.past[c]&&it.kind!=='appointment') continue;
+    if(it.done_at&&c>r.cur) continue;
+    const o=rptOcc(it,r,c);
+    if(itemOnDay(o,a,b,all)) out.push(o);
+  }
+  return out;
+}
+
+// Your own repeating entries are saved as they were brought up to date, and
+// their reminder list kept full, so reminders carry on with the app shut.
+async function rptKeepUp(){
+  if(RPT_NO_STEP||!ME) return;
+  const now=new Date();
+  let changed=false;
+  for(const it of ITEMS.slice()){
+    const r=it.rpt;
+    if(!r||!r.unit||it.done_at||it.created_by!==ME.id) continue;
+    const moved=it._rcur0!==r.cur;
+    const fresh=rptRemindList(it,r,now);
+    const kept=(r.reminds||[]).filter(x=>new Date(x[0])>now).length;
+    const remAt=it.remind_at?new Date(it.remind_at):null;
+    const waiting=remAt&&!it.pushed_at&&remAt<=now&&now-remAt<6*3600*1000;   // the sender's next run
+    const short=fresh.length&&(kept<Math.min(5,fresh.length)||!remAt||(remAt<=now&&!waiting));
+    if(!moved&&!short) continue;
+    const n=rptCopy(r); n.reminds=fresh;
+    const patch={rpt:n};
+    if(moved){
+      Object.assign(patch,it.kind==='appointment'?{starts_at:it.starts_at,ends_at:it.ends_at}
+        :{due_at:it.due_at,due_from:it.due_from},{done_at:null});
+      if(it.kind==='appointment'&&'status' in it) patch.status=null;
+    }
+    if(!waiting||moved){ patch.remind_at=fresh.length?fresh[0][0]:null; patch.pushed_at=null; }
+    const res=await sb.from('items').update(patch).eq('id',it.id).eq('updated_at',it.updated_at).select();
+    if(res.error){ if(/rpt/i.test(res.error.message||'')) RPT_NO_STEP=true; continue; }
+    const row=res.data&&res.data[0];
+    if(row){
+      const back=Object.assign({},row,patch);
+      rptNorm(back,now); back._rcur0=back.rpt.cur;
+      const i=ITEMS.indexOf(it); if(i>=0) ITEMS[i]=back;
+      changed=true;
+    }
+  }
+  if(changed&&$('diary')&&!$('diary').classList.contains('hidden')) renderDiary();
+}
+function rptLoaded(){
+  const now=new Date();
+  ITEMS.forEach(it=>rptNorm(it,now));
+  rptKeepUp();
+}
+// A reminder's own date, for what the alarm says.
+function rptForRemind(it){
+  const r=it.rpt; if(!r||!r.reminds||!it.remind_at) return it;
+  const t=new Date(it.remind_at).getTime();
+  let hit=null; r.reminds.forEach(x=>{ if(new Date(x[0]).getTime()<=t) hit=x; });
+  if(!hit) return it;
+  return Object.assign({},it,it.kind==='appointment'?{starts_at:hit[1],ends_at:null}:{due_at:hit[1],due_from:null});
+}
+// The rule's other dates in the days from one to another, for Today.
+function rptAhead(from,to){
+  const out=[];
+  ITEMS.forEach(it=>{
+    const r=it.rpt; if(!r||!r.unit||!r.cur||it.done_at) return;
+    for(let k=from;k<=to;k=rptPlus(k,1))
+      if(k>r.cur&&rptHits(r,k)&&!RPT_OVER.includes((r.past||{})[k])) out.push(rptOcc(it,r,k));
+  });
+  return out;
+}
+// Ticked off entries in the Finished list: each date of a repeating one too.
+function rptDoneRows(){
+  const out=[];
+  ITEMS.forEach(it=>{
+    const r=it.rpt; if(!r||!r.unit) return;
+    Object.keys(r.past||{}).filter(k=>r.past[k]==='done'&&k!==r.cur).sort().slice(-100)
+      .forEach(k=>out.push(rptOcc(it,r,k)));
+  });
+  return out;
+}
 
 function localValue(iso){            // ISO -> value for datetime-local
   if(!iso) return '';
@@ -7436,7 +7811,7 @@ function whenText(it){
     txt='from '+new Date(it.due_from).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' until '+txt;
   return txt;
 }
-const isLate = it => !it.done_at && !apptStatus(it.status) && whenOf(it) && new Date(whenOf(it)) < new Date();
+const isLate = it => !it._v && !it.done_at && !apptStatus(it.status) && whenOf(it) && new Date(whenOf(it)) < new Date();
 
 function dueSoonCount(){
   const end=new Date(); end.setHours(23,59,59,999);
@@ -7471,20 +7846,27 @@ function openDiary(){
 // all: finished ones too, whichever the list is showing (Days, ML254).
 // A completed appointment stays on the calendar, ticked, so the days gone by
 // say what happened; a done to-do comes off it (ML305).
+// A repeating one shows on every date it comes up (ML433).
 function itemsOn(day,all){
   const a=new Date(day.getFullYear(),day.getMonth(),day.getDate()).getTime();
-  const b=a+86400000;
-  return ITEMS.filter(it=>{
-    if(!all&&(DIARY_DONE ? !it.done_at : it.done_at&&it.kind!=='appointment')) return false;
-    if(it.kind==='appointment' && it.starts_at){
-      const st=new Date(it.starts_at).getTime();
-      const en=it.ends_at ? new Date(it.ends_at).getTime() : st;
-      return st < b && en >= a;
-    }
-    const w=whenOf(it); if(!w) return false;
-    const t=new Date(w).getTime();
-    return t>=a && t<b;
+  const b=a+86400000, k=dayKeyOf(day), out=[];
+  ITEMS.forEach(it=>{
+    const r=it.rpt;
+    if(r&&r.unit&&r.cur) out.push(...rptOn(it,r,k,a,b,all));
+    else if(itemOnDay(it,a,b,all)) out.push(it);
   });
+  return out;
+}
+function itemOnDay(it,a,b,all){
+  if(!all&&(DIARY_DONE ? !it.done_at : it.done_at&&it.kind!=='appointment')) return false;
+  if(it.kind==='appointment' && it.starts_at){
+    const st=new Date(it.starts_at).getTime();
+    const en=it.ends_at ? new Date(it.ends_at).getTime() : st;
+    return st < b && en >= a;
+  }
+  const w=whenOf(it); if(!w) return false;
+  const t=new Date(w).getTime();
+  return t>=a && t<b;
 }
 
 // An entry about somebody else (its contact is not the one set as you) is
@@ -7498,16 +7880,18 @@ function itemRow(it){
   const shared=ITEM_SHARES.some(x=>x.item_id===it.id)||it.created_by!==ME.id;
   // A ticked appointment is Completed, whether ticked or chosen on the form (ML305).
   const st=it.kind!=='appointment'?null:apptStatus(it.status)||(it.done_at?apptStatus('done'):null);
+  // One date of a repeating entry (ML433): the tick and the form are for that date.
+  const occ=it._v?` data-occ="${it._occ}"`:'', rp=it.rpt&&it.rpt.unit?it.rpt:null;
   return `<div class="item dlywrap${itemForOther(it)?' forother':''}">
-    <button class="tick ${it.done_at?'on':''}" data-done="${it.id}"
+    <button class="tick ${it.done_at?'on':''}" data-done="${it.id}"${occ}
       aria-label="${it.done_at?'Mark as not done':'Mark as done'}">${it.done_at?'&#10003;':''}</button>
-    <button class="mid" data-item="${it.id}">
+    <button class="mid" data-item="${it.id}"${occ}>
       <span class="t ${it.done_at?'done':''}">${esc(it.title)}</span>
-      <span class="w ${isLate(it)?'late':''}">${it.kind==='appointment'?'&#128197; ':''}${esc(whenText(it))}${shared?' &middot; shared':''}${photoCount(it)?' &middot; '+esc(photoCount(it)):''}${
+      <span class="w ${isLate(it)?'late':''}">${it.kind==='appointment'?'&#128197; ':''}${esc(whenText(it))}${shared?' &middot; shared':''}${rp?' &middot; &#8635; '+esc(rptShort(rp)):''}${photoCount(it)?' &middot; '+esc(photoCount(it)):''}${
         st?` &middot; <span class="ststat" style="color:${st[2]}">${esc(st[1])}</span>`:''}</span>
       ${c?`<span class="who2">${esc(fullName(c))}</span>`:''}
     </button>
-    ${it.done_at?'':`<span class="pickrow dly">
+    ${it.done_at||it._v?'':`<span class="pickrow dly">
       <button type="button" data-dly="${it.id}:1">+1 hr</button>
       <button type="button" data-dly="${it.id}:8">+8 hr</button>
       <button type="button" data-dly="${it.id}:24">+1 day</button>
@@ -7537,9 +7921,12 @@ async function delayItem(id,hours){
     d.remind_at=new Date(new Date(when).getTime()-Number(it.remind_mins)*60000).toISOString();
   else if(it.remind_at) d.remind_at=bump(it.remind_at);
   d.pushed_at=null;               // so the reminder comes round again
+  // A repeating one keeps its list of reminders in step (ML433).
+  const rr=it.rpt&&it.rpt.unit&&it.rpt.cur?it.rpt:null;
+  if(rr){ const n=rptCopy(rr); n.reminds=rptRemindList(Object.assign({},it,d),n,new Date()); d.rpt=n; }
 
   const {error}=await sb.from('items').update(d).eq('id',id);
-  if(error){ toast('Could not put it off'); console.error(error); return; }
+  if(error){ toast(rptStepMissing(d,error)||'Could not put it off'); console.error(error); return; }
   await loadAll(); renderDiary();
   toast(hours===24?'Put off until tomorrow':'Put off '+hours+' hour'+(hours===1?'':'s'));
 }
@@ -7592,9 +7979,9 @@ function renderDiary(){
   $('diaryBody').querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>{
     DIARY_DONE=b.dataset.dv==='done'; renderDiary(); });
   $('diaryBody').querySelectorAll('[data-done]').forEach(b=>
-    b.onclick=()=>toggleDone(Number(b.dataset.done)));
+    b.onclick=()=>toggleDone(Number(b.dataset.done),b.dataset.occ));
   $('diaryBody').querySelectorAll('[data-item]').forEach(b=>
-    b.onclick=()=>openItem(ITEMS.find(x=>x.id===Number(b.dataset.item))));
+    b.onclick=()=>{ RPT_OCC=b.dataset.occ||null; openItem(ITEMS.find(x=>x.id===Number(b.dataset.item))); });
   $('diaryBody').querySelectorAll('[data-dly]').forEach(b=>b.onclick=ev=>{
     ev.stopPropagation();
     const [id,hrs]=b.dataset.dly.split(':');
@@ -8191,7 +8578,8 @@ function dphWire(el){
 
 /* ---------- list ---------- */
 function diaryList(){
-  const live=ITEMS.filter(it=>DIARY_DONE ? it.done_at : !it.done_at);
+  const live=ITEMS.filter(it=>DIARY_DONE ? it.done_at : !it.done_at)
+    .concat(DIARY_DONE?rptDoneRows():[]);    // each date of a repeating one ticked off (ML433)
   live.sort((a,b)=>{
     const wa=whenOf(a), wb=whenOf(b);
     if(!wa&&!wb) return a.title.localeCompare(b.title);
@@ -8853,8 +9241,176 @@ function showWeekday(form, names){
   });
 }
 
+
+/* ---------- the Repeat part of the form (ML433) ---------- */
+let RPT_FORM={days:new Set(), notin:new Set(), auto:false};
+function rptFormHtml(){
+  const pick=(attr,list)=>`<div class="kindpick rptpick">${list.map(([v,l])=>
+    `<button type="button" data-${attr}="${v}" aria-pressed="false">${l}</button>`).join('')}</div>`;
+  return `<fieldset id="fsRpt"><legend>Repeat</legend>
+      <label>Repeats<select name="rpt_unit">
+        ${RPT_UNITS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}
+      </select></label>
+      <div id="rptMore" style="display:none">
+        <label>How often<select name="rpt_every"><option value="1">1</option></select></label>
+        <div id="rptDaysW"><p class="coords rpthd">On these days</p>
+          ${pick('rday',[1,2,3,4,5,6,0].map(n=>[n,RPT_DAYS[n].slice(0,3)]))}</div>
+        <label id="rptByW">Which day of the month<select name="rpt_by"><option value="date">date</option></select></label>
+        <div id="rptNotW"><p class="coords rpthd">Leave out these months</p>
+          ${pick('rmon',RPT_MONTHS.slice(0,6).map((m,i)=>[i+1,m]))}
+          ${pick('rmon',RPT_MONTHS.slice(6).map((m,i)=>[i+7,m]))}</div>
+        <label>Until (leave empty to keep going)<input type="date" name="rpt_until"></label>
+        <p class="weekday rptsay" id="rptSay"></p>
+        <div id="rptSkip"></div>
+      </div>
+    </fieldset>`;
+}
+// The day the rule counts from: the date in the form. One put off by an hour
+// or a day and left as it was counts from the date it was put off from, so
+// saving it (a new note, say) leaves the rest where they were.
+function rptAnchor(f,old){
+  const v=f.elements[ITEM_KIND==='appointment'?'starts_at':'due_at'].value;
+  if(!v) return null;
+  const it=EDIT_ITEM, t=new Date(v).getTime();
+  if(old&&old.cur&&it&&whenOf(it)&&t===new Date(whenOf(it)).getTime()
+    &&t!==new Date(whenOf(Object.assign({kind:it.kind},rptDates(it,old,old.cur)))).getTime())
+    return {k:old.cur, put:true};
+  return {k:v.slice(0,10), put:false};
+}
+// The rule as the form has it. The first date "every 2 weeks" counts from is
+// kept when the date still fits it, so the same weeks carry on.
+function rptFromForm(f,old){
+  const unit=f.elements['rpt_unit'].value, a=rptAnchor(f,old);
+  if(!unit||!a) return null;
+  const k=a.k;
+  const r=old?rptCopy(old):{past:{},skip:[],reminds:[],notin:[],days:[]};
+  r.unit=unit;
+  r.every=Number(f.elements['rpt_every'].value)||1;
+  r.days=unit==='week'?[...RPT_FORM.days].sort((x,y)=>x-y):[];
+  if(unit==='week'&&!r.days.length) r.days=[rptDow(k)];
+  r.by=unit==='month'?(f.elements['rpt_by'].value||'date'):'date';
+  r.notin=unit==='year'?[]:[...RPT_FORM.notin].sort((x,y)=>x-y);
+  r.until=f.elements['rpt_until'].value||null;
+  const keep=old&&old.start&&old.start<=k
+    &&rptHits(Object.assign({},r,{start:old.start,skip:[],notin:[],until:null}),k);
+  r.start=keep?old.start:k;
+  // A date that doesn't fit (a Wednesday for Tuesdays): count from the
+  // first one after it, so "every 2 weeks" starts that week.
+  if(!keep&&!rptHits(r,k)){ const x=rptNext(Object.assign({},r,{every:1}),k); if(x) r.start=x; }
+  return {r,k,put:a.put};
+}
+// The first date the rule gives from day k: k itself if it fits.
+const rptFirstFrom = (r,k) => rptHits(r,k)&&!RPT_OVER.includes((r.past||{})[k]) ? k : rptNextOpen(r,k);
+const rptDayWords = k => rptLocal(k).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+
+function rptPaint(f){
+  if(!f||!f.elements['rpt_unit']) return;
+  const unit=f.elements['rpt_unit'].value, a=rptAnchor(f,EDIT_ITEM&&EDIT_ITEM.rpt), k=a&&a.k;
+  $('rptMore').style.display=unit?'':'none';
+  if(!unit) return;
+  const ev=f.elements['rpt_every'], was=Number(ev.value)||1, max=unit==='day'?14:12;
+  ev.innerHTML=Array.from({length:max},(_,i)=>i+1).map(n=>`<option value="${n}">${
+    n===1?(unit==='day'?'Every day':'Every '+RPT_WORD[unit]):`Every ${n} ${RPT_WORD[unit]}s`}</option>`).join('');
+  ev.value=String(Math.min(was,max));
+  $('rptDaysW').style.display=unit==='week'?'':'none';
+  $('rptByW').style.display=unit==='month'&&k?'':'none';
+  $('rptNotW').style.display=unit==='year'?'none':'';
+  // Weekly starts on the form's own day, and follows it until a day is tapped.
+  if(unit==='week'&&k&&(!RPT_FORM.days.size||RPT_FORM.auto)){
+    RPT_FORM.days=new Set([rptDow(k)]); RPT_FORM.auto=true;
+  }
+  f.querySelectorAll('[data-rday]').forEach(b=>
+    b.setAttribute('aria-pressed',RPT_FORM.days.has(Number(b.dataset.rday))));
+  f.querySelectorAll('[data-rmon]').forEach(b=>
+    b.setAttribute('aria-pressed',RPT_FORM.notin.has(Number(b.dataset.rmon))));
+  if(k){
+    const by=f.elements['rpt_by'], had=by.value||'date', d=+k.slice(8,10), dow=RPT_DAYS[rptDow(k)];
+    const opts=[['date','On the '+rptOrdinal(d)]];
+    if(d<=28) opts.push(['nth',`On the ${RPT_NTH[Math.ceil(d/7)-1]} ${dow}`]);
+    if(d+7>rptDim(+k.slice(0,4),+k.slice(5,7))) opts.push(['last','On the last '+dow]);
+    by.innerHTML=opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+    by.value=opts.some(o=>o[0]===had)?had:'date';
+  }
+  const x=rptFromForm(f,EDIT_ITEM&&EDIT_ITEM.rpt);
+  let say='Choose a date first, and it repeats from there.';
+  if(x){
+    const first=rptFirstFrom(x.r,x.k);
+    say=rptSays(x.r)+'. '+(!first?'Nothing comes up: the end date is before it.'
+      :first!==x.k?'The first one is '+rptDayWords(first)+'.':'');
+  }
+  $('rptSay').textContent=say.trim();
+}
+
+// Skip a single date, or put one back. Saved straight away, and the form shuts.
+function rptSkipHtml(it,occ){
+  const r=it&&it.rpt&&it.rpt.unit?it.rpt:null;
+  if(!r||!r.cur||it.done_at) return '';
+  const today=dayKeyOf(new Date()), k=occ&&rptHits(r,occ)?occ:r.cur;
+  const back=(r.skip||[]).filter(x=>x>=today);
+  return `${k===r.cur||k>=today?`<button type="button" class="btn rptskipbtn" id="rptSkipOne" data-k="${k}">Skip ${
+      esc(rptDayWords(k))} only</button>`:''}
+    ${back.length?`<p class="coords rpthd">Skipped. Tap one to put it back.</p><div class="rptskips">${back.map(x=>
+      `<button type="button" data-runskip="${x}">${esc(rptLocal(x).toLocaleDateString('en-GB',
+        {weekday:'short',day:'numeric',month:'short'}))} &times;</button>`).join('')}</div>`:''}`;
+}
+async function rptQuick(it,res,said){
+  const {error}=await sb.from('items').update(res.patch).eq('id',it.id);
+  if(error){ toast(rptStepMissing(res.patch,error)||'Could not change that'); console.error(error); return; }
+  await dphCancel();
+  $('itemEd').classList.add('hidden'); lockBackground();
+  await loadAll();
+  if(!$('diary').classList.contains('hidden')) renderDiary();
+  if(!$('detail').classList.contains('hidden')&&CURRENT) openDetail(CURRENT.id,true);
+  toast(said);
+}
+function rptFormWire(f,it,occ){
+  const r=it?rptOf(it):null;
+  RPT_FORM={days:new Set(r&&r.unit==='week'?r.days||[]:[]), notin:new Set(r?r.notin||[]:[]), auto:false};
+  f.elements['rpt_unit'].value=r?r.unit:'';
+  rptPaint(f);
+  if(r){
+    f.elements['rpt_every'].value=String(Math.max(1,Number(r.every)||1));
+    if(r.unit==='month') f.elements['rpt_by'].value=r.by||'date';
+    f.elements['rpt_until'].value=r.until||'';
+  }
+  rptPaint(f);
+  $('rptSkip').innerHTML=rptSkipHtml(it,occ);
+  ['rpt_unit','rpt_every','rpt_by'].forEach(n=>f.elements[n].addEventListener('change',()=>rptPaint(f)));
+  f.addEventListener('input',e=>{
+    if(/^(starts_at|due_at|rpt_until)$/.test((e.target&&e.target.name)||'')) rptPaint(f); });
+  f.querySelectorAll('[data-rday]').forEach(b=>b.onclick=()=>{
+    const n=Number(b.dataset.rday);
+    RPT_FORM.auto=false;
+    if(RPT_FORM.days.has(n)){ if(RPT_FORM.days.size>1) RPT_FORM.days.delete(n); }
+    else RPT_FORM.days.add(n);
+    rptPaint(f);
+  });
+  f.querySelectorAll('[data-rmon]').forEach(b=>b.onclick=()=>{
+    const n=Number(b.dataset.rmon);
+    if(RPT_FORM.notin.has(n)) RPT_FORM.notin.delete(n);
+    else if(RPT_FORM.notin.size<11) RPT_FORM.notin.add(n);
+    rptPaint(f);
+  });
+  const one=$('rptSkipOne');
+  if(one) one.onclick=async()=>{
+    const k=one.dataset.k;
+    if(!confirm('Skip '+rptDayWords(k)+'? Only that one; the rest stay.')) return;
+    const res=rptSkipPatch(it,it.rpt,k);
+    if(res.last){ alert('That is the last one. To get rid of it, use Delete this.'); return; }
+    one.disabled=true;
+    await rptQuick(it,res,res.next?'Skipped. The next one is '+whenText(res.next):'Skipped '+rptDayWords(k));
+  };
+  $('rptSkip').querySelectorAll('[data-runskip]').forEach(b=>b.onclick=async()=>{
+    const k=b.dataset.runskip;
+    if(!confirm('Put '+rptDayWords(k)+' back?')) return;
+    b.disabled=true;
+    await rptQuick(it,rptUnskipPatch(it,it.rpt,k),'Put back: '+rptDayWords(k));
+  });
+}
+
 function openItem(it, presetContact, presetDay, presetKind){
   EDIT_ITEM = it || null;
+  const occ=RPT_OCC; RPT_OCC=null;         // the date tapped, for Skip
   ITEM_KIND = it ? it.kind : (presetKind==='appointment' ? 'appointment' : 'todo');
   const meProfile = (typeof MY_PROFILE!=='undefined' && MY_PROFILE) ? MY_PROFILE : null;
   const cid = it ? it.contact_id
@@ -8897,6 +9453,7 @@ function openItem(it, presetContact, presetDay, presetKind){
       <label>Not before (leave empty if it can be done now)
         <input type="datetime-local" name="due_from"></label>
     </fieldset>
+    ${rptFormHtml()}
     <fieldset><legend>Who else to remind</legend>
       ${USERS.length?`<div class="checks ppl">${USERS.map(u=>`<label>
           <input type="checkbox" name="alsoremind" value="${u.id}">
@@ -8911,9 +9468,6 @@ function openItem(it, presetContact, presetDay, presetKind){
     <fieldset><legend>Reminder</legend>
       <label>Remind me<select name="remind_mins">
         ${REMIND_CHOICES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}
-      </select></label>
-      <label>Repeat<select name="repeat_every">
-        ${REPEATS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}
       </select></label>
     </fieldset>
 
@@ -8936,7 +9490,6 @@ function openItem(it, presetContact, presetDay, presetKind){
     f.elements['away'].value=it.away||'';
     f.elements['status'].value=apptStatus(it.status)?it.status:'';
     f.elements['remind_mins'].value=it.remind_mins==null?'':String(it.remind_mins);
-    f.elements['repeat_every'].value=it.repeat_every||'none';
     $('itDelete').onclick=()=>deleteItem(it);
     $('itSend').onclick=()=>sendOpen(itemSendWhat(it));
   }else{
@@ -8985,6 +9538,7 @@ function openItem(it, presetContact, presetDay, presetKind){
     const b=f.querySelector(`input[name="alsoremind"][value="${x.user_id}"]`);
     if(b) b.checked=true;
   });
+  rptFormWire(f,it,occ);
 
   // Two different jobs, so they look different while you are doing them.
   const KIND_COLOUR={todo:'#4A5340', appointment:'#6B3F2A'};
@@ -8998,12 +9552,13 @@ function openItem(it, presetContact, presetDay, presetKind){
     $('itemEd').style.setProperty('--hull-dark', shade(col,.3));
     $('itTitle').textContent=(EDIT_ITEM?'Edit ':'New ')
       + (ITEM_KIND==='appointment'?'appointment':'to-do');
+    rptPaint(f);
   };
   $('itBody').querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{
     ITEM_KIND=b.dataset.kind; applyKind(); });
   applyKind();
 
-  useWhenPicker(f,['starts_at','ends_at','due_at','due_from']);
+  useWhenPicker(f,['starts_at','ends_at','due_at','due_from','rpt_until'],{dateOnly:['rpt_until']});
   showSheet('itemEd'); $('itBody').scrollTop=0; lockBackground();
 }
 
@@ -9016,7 +9571,7 @@ async function saveItem(){
     kind:ITEM_KIND, title,
     notes:f.elements['notes'].value.trim()||null,
     contact_id:f.elements['contact_id'].value?Number(f.elements['contact_id'].value):null,
-    repeat_every:f.elements['repeat_every'].value,
+    repeat_every:'none',
     all_day:f.elements['all_day'].checked,
     starts_at:null, ends_at:null, due_at:null, due_from:null
   };
@@ -9041,6 +9596,21 @@ async function saveItem(){
     d.due_at  =isoValue(f.elements['due_at'].value);
     d.due_from=isoValue(f.elements['due_from'].value);
   }
+  // Repeating (ML433): the rule from the form, and the first date it gives
+  // from the one in the form. Only sent when it means something, so ordinary
+  // saves still work before step 71.
+  const rOld=EDIT_ITEM&&EDIT_ITEM.rpt&&EDIT_ITEM.rpt.unit?EDIT_ITEM.rpt:null;
+  let rptSaid='', rptWhen=null;
+  if(f.elements['rpt_unit'].value){
+    const x=rptFromForm(f,rOld);
+    if(!x){ toast('Give it a date to repeat from'); return; }
+    if(!x.put) rptTimes(x.r,d);
+    const cur=rptFirstFrom(x.r,x.k);
+    if(!cur){ toast('Nothing comes up: the end date is before it'); return; }
+    if(cur!==x.k){ Object.assign(d,rptDates(d,x.r,cur));
+      rptSaid=EDIT_ITEM?'Saved. The next one is ':'Saved. The first one is '; }
+    x.r.cur=cur; d.rpt=x.r; d.repeat_every=rptLegacy(x.r);
+  }else if(EDIT_ITEM&&EDIT_ITEM._rdb) d.rpt=null;
 
   const mins=f.elements['remind_mins'].value;
   d.remind_mins = mins===''?null:Number(mins);
@@ -9048,6 +9618,18 @@ async function saveItem(){
   d.remind_at = (d.remind_mins!=null && anchor && !status)
     ? new Date(new Date(anchor).getTime() - d.remind_mins*60000).toISOString()
     : null;
+  if(d.rpt){
+    d.rpt.reminds=rptRemindList(d,d.rpt,new Date());
+    rptWhen=Object.assign({},d);
+    // Completed, Missed or Cancelled on a repeating appointment: that date is
+    // done with, and the next takes its place.
+    if(RPT_OVER.includes(status)){
+      const fin=rptFinishPatch(Object.assign({},d,{status:null,done_at:null}),d.rpt,status);
+      Object.assign(d,fin.patch);
+      if(fin.next){ d.status=null; d.done_at=null; rptWhen=fin.next;
+        rptSaid=apptStatus(status)[1]+' \u2014 the next one is '; }
+    }
+  }
 
   $('itSave').disabled=true;
   let err;
@@ -9071,7 +9653,7 @@ async function saveItem(){
       ? 'Could not save: the appointment status needs step 54 run in Supabase first'
       : 'away' in d && /away/i.test(err.message||'')
       ? 'Could not save: the away colours need step 38 run in Supabase first'
-      : dphStepMissing(d,err)||'Could not save'); console.error(err); return; }
+      : rptStepMissing(d,err)||dphStepMissing(d,err)||'Could not save'); console.error(err); return; }
   await dphSaved();
 
   // who else should see it
@@ -9097,7 +9679,7 @@ async function saveItem(){
   await loadAll();
   if(!$('diary').classList.contains('hidden')) renderDiary();
   if(!$('detail').classList.contains('hidden')&&CURRENT) openDetail(CURRENT.id,true);
-  toast('Saved');
+  toast(rptSaid?rptSaid+whenText(rptWhen):'Saved');
 }
 
 async function deleteItem(it){
@@ -9109,36 +9691,32 @@ async function deleteItem(it){
   await loadAll(); renderDiary(); toast('Deleted');
 }
 
-function nextDate(iso, every){
-  const d=new Date(iso);
-  if(every==='daily')       d.setDate(d.getDate()+1);
-  else if(every==='weekly') d.setDate(d.getDate()+7);
-  else if(every==='fortnightly') d.setDate(d.getDate()+14);
-  else if(every==='monthly')d.setMonth(d.getMonth()+1);
-  else if(every==='yearly') d.setFullYear(d.getFullYear()+1);
-  else return null;
-  return d.toISOString();
-}
-
 // Ticks something off, or back on. True once it has been saved.
-async function toggleDone(id){
+// occ is a date of a repeating entry tapped on a calendar (ML433).
+async function toggleDone(id,occ){
   const it=ITEMS.find(x=>x.id===id);
   if(!it) return false;
-  if(it.done_at){
-    const {error}=await sb.from('items').update(it.status==='done'?{done_at:null,status:null}:{done_at:null}).eq('id',id);
-    if(error){ toast('Could not change that'); return false; }
-  }else if(it.repeat_every&&it.repeat_every!=='none'&&whenOf(it)){
-    // A repeating item rolls forward instead of disappearing
-    const field=it.kind==='appointment'?'starts_at':'due_at';
-    const nxt=nextDate(whenOf(it),it.repeat_every);
-    const patch={[field]:nxt};
-    if(it.kind==='appointment'&&it.ends_at) patch.ends_at=nextDate(it.ends_at,it.repeat_every);
-    if(it.due_from) patch.due_from=nextDate(it.due_from,it.repeat_every);
-    patch.remind_at = it.remind_mins!=null
-      ? new Date(new Date(nxt).getTime()-it.remind_mins*60000).toISOString() : null;
+  const r=it.rpt&&it.rpt.unit&&it.rpt.cur?it.rpt:null;
+  if(r&&occ&&occ!==r.cur){
+    // One date of a repeating entry: only that date is ticked or unticked.
+    const n=rptCopy(r);
+    if(n.past[occ]==='done') delete n.past[occ]; else n.past[occ]='done';
+    const patch=Object.assign({rpt:n},rptRemindPatch(it,n));
     const {error}=await sb.from('items').update(patch).eq('id',id);
-    if(error){ toast('Could not roll it forward'); return false; }
-    toast((it.kind==='appointment'?'Completed — the next one is ':'Done — moved to ')+whenText({...it,[field]:nxt}));
+    if(error){ toast(rptStepMissing(patch,error)||'Could not change that'); return false; }
+  }else if(it.done_at){
+    const patch=it.status==='done'?{done_at:null,status:null}:{done_at:null};
+    if(r&&r.past&&r.past[r.cur]){ const n=rptCopy(r); delete n.past[n.cur]; patch.rpt=n; }
+    const {error}=await sb.from('items').update(patch).eq('id',id);
+    if(error){ toast('Could not change that'); return false; }
+  }else if(r&&whenOf(it)){
+    // A repeating item: this date is ticked off and the next is already
+    // waiting. A Missed or Cancelled one stays that way.
+    const how=it.kind==='appointment'&&(it.status==='missed'||it.status==='cancelled')?it.status:'done';
+    const res=rptFinishPatch(it,r,how);
+    const {error}=await sb.from('items').update(res.patch).eq('id',id);
+    if(error){ toast(rptStepMissing(res.patch,error)||'Could not roll it forward'); return false; }
+    if(res.next) toast((it.kind==='appointment'?'Completed — the next one is ':'Done — moved to ')+whenText(res.next));
   }else{
     // A ticked appointment is Completed, unless it was Missed or Cancelled (ML305).
     const patch={done_at:new Date().toISOString()};
@@ -9157,7 +9735,8 @@ async function toggleDone(id){
 async function finishItem(id){
   const it=ITEMS.find(x=>x.id===id);
   if(!it||it.done_at) return;
-  const rolls=!!(it.repeat_every&&it.repeat_every!=='none'&&whenOf(it));
+  const r=it.rpt&&it.rpt.unit&&it.rpt.cur?it.rpt:null;
+  const rolls=!!(r&&whenOf(it)&&rptNextOpen(r,r.cur));
   const ok=await toggleDone(id);
   if(ok&&!rolls) toast(it.kind==='appointment'?'Completed. It stays on the calendar'
     :'Done. It is under Finished in the List');
@@ -9186,7 +9765,8 @@ function chime(){
   }catch(e){}
 }
 
-function showAlarm(it){
+function showAlarm(live){
+  const it=rptForRemind(live);        // a repeating one: the date this reminder is for
   document.querySelectorAll('.alarm').forEach(a=>a.remove());
   const c=it.contact_id?CONTACTS.find(x=>x.id===it.contact_id):null;
   const box=document.createElement('div');
@@ -9196,7 +9776,7 @@ function showAlarm(it){
     <button data-open>Open it</button><button data-shut>Dismiss</button>`;
   document.body.appendChild(box);
   box.querySelector('[data-shut]').onclick=()=>box.remove();
-  box.querySelector('[data-open]').onclick=()=>{ box.remove(); openDiary(); openItem(it); };
+  box.querySelector('[data-open]').onclick=()=>{ box.remove(); openDiary(); openItem(ITEMS.find(x=>x.id===live.id)||live); };
   if('Notification' in window && Notification.permission==='granted'){
     try{ new Notification(it.title,{body:whenText(it),tag:'item'+it.id}); }catch(e){}
   }
@@ -9206,10 +9786,11 @@ function showAlarm(it){
 setInterval(()=>{
   if(!ME) return;
   const now=Date.now();
-  ITEMS.filter(it=>!it.done_at && it.remind_at && !RUNG.has(it.id))
+  // Kept by reminder, not by entry, so a repeating one rings every time.
+  ITEMS.filter(it=>!it.done_at && it.remind_at && !RUNG.has(it.id+'@'+it.remind_at))
        .forEach(it=>{
          const t=new Date(it.remind_at).getTime();
-         if(t<=now && now-t < 6*60*60*1000 && !it.pushed_at){ remember(it.id); showAlarm(it); }
+         if(t<=now && now-t < 6*60*60*1000 && !it.pushed_at){ remember(it.id+'@'+it.remind_at); showAlarm(it); }
        });
 }, 30*1000);
 
@@ -22951,7 +23532,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.11.27.3';
+const APP_VERSION='2026.11.30.1';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){
@@ -28651,7 +29232,8 @@ function briefItems(){
     const w=whenOf(it); if(!w) return false;
     const d=new Date(w);
     return d<end && (d>=from || isLate(it));      // overdue still wants saying
-  }).sort((a,b)=>new Date(whenOf(a))-new Date(whenOf(b)));
+  }).concat(rptAhead(dayKeyOf(now),dayKeyOf(new Date(end.getTime()-1))))   // repeating ones' other dates
+    .sort((a,b)=>new Date(whenOf(a))-new Date(whenOf(b)));
 }
 function briefAsap(){
   return ROUTINES.filter(r=>!r.done &&
@@ -29396,7 +29978,7 @@ function sendWhen(it){
 }
 function itemSendWhat(it){
   return {what:it.kind==='appointment'?'this appointment':'this to-do', title:it.title||'', subject:it.title||'',
-    text:[it.title, sendWhen(it), String(it.notes||'').trim()].filter(Boolean).join('\n\n'), files:null};
+    text:[it.title, sendWhen(it), it.rpt&&it.rpt.unit?rptSays(it.rpt):'', String(it.notes||'').trim()].filter(Boolean).join('\n\n'), files:null};
 }
 
 function renderBrief(){
@@ -29424,7 +30006,7 @@ function renderBrief(){
   const isToday=it=>dayKeyOf(new Date(whenOf(it)))===todayKey;
   const later=items.filter(it=>!isToday(it)&&!isLate(it));
   const shown=BRIEF_WEEK?items:items.filter(it=>isToday(it)||isLate(it));
-  const itemRows=shown.map(it=>`<button class="brow" data-briefi="${it.id}">
+  const itemRows=shown.map(it=>`<button class="brow" data-briefi="${it.id}"${it._v?` data-bocc="${it._occ}"`:''}>
       <span class="bwhen ${isLate(it)?'past':''}">${esc(whenText(it))}</span>
       <span class="bwhat"><b>${esc(it.title)}</b>
         <span>${it.kind==='appointment'?'Appointment':'To do'}${
@@ -29504,8 +30086,8 @@ function renderBrief(){
     openDetail(Number(b.dataset.briefc)));
   wireBdaySend($('briefBody'));
   $('briefBody').querySelectorAll('[data-briefo]').forEach(b=>b.onclick=()=>openOffers());
-  $('briefBody').querySelectorAll('[data-briefi]').forEach(b=>b.onclick=()=>
-    openItem(ITEMS.find(x=>x.id===Number(b.dataset.briefi))));
+  $('briefBody').querySelectorAll('[data-briefi]').forEach(b=>b.onclick=()=>{
+    RPT_OCC=b.dataset.bocc||null; openItem(ITEMS.find(x=>x.id===Number(b.dataset.briefi))); });
   $('briefBody').querySelectorAll('[data-briefr]').forEach(b=>b.onclick=()=>
     showRoutineJob(Number(b.dataset.briefr)));
 }

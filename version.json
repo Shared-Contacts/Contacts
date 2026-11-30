@@ -1,6 +1,14 @@
 {
-  "version": "2026.11.27.3",
+  "version": "2026.11.30.1",
   "history": [
+    {
+      "version": "2026.11.30.1",
+      "changes": [
+        "Diary: appointments and to-dos can repeat every so many days, weeks, months or years, on the days you tap, or on the 6th, first Tuesday or last Friday.",
+        "Diary: a repeat can leave out some months, stop on an end date, and skip a single date with Skip on the form. Every date gets its own reminder.",
+        "Diary: every date of a repeating one is on the Week and Month calendars, and today's is on Today. Ticking one off ticks that date only."
+      ]
+    },
     {
       "version": "2026.11.27.3",
       "changes": [

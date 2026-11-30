@@ -442,7 +442,7 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ServiceWorker
     && /Skip … only/.test(help), help.slice(help.indexOf('Repeating'), help.indexOf('Repeating') + 120));
   const vj = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
   const appVer = await ev(() => APP_VERSION), V = vj.history.find(h => h.version === '2026.11.30.1');
-  ok('2026.11.30.1 is in version.json', !!V && V.changes.length === 3 && appVer === '2026.11.30.1'
+  ok('2026.11.30.1 is in version.json, and the page is the newest', !!V && V.changes.length === 3
     && vj.version === appVer && vj.history[0].version === appVer, appVer + ' / ' + vj.version);
 
   ok('no page errors', errors.length === 0, errors.join(' / '));

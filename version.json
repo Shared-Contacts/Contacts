@@ -1,6 +1,15 @@
 {
-  "version": "2026.11.30.1",
+  "version": "2026.11.30.2",
   "history": [
+    {
+      "version": "2026.11.30.2",
+      "changes": [
+        "Finances: a credit card account has a box for the card number and expiry date, locked with a card password and shown as **** **** **** 1234 until then.",
+        "Finances: one card password does all your cards, a new card too. Your first card gives you a recovery code: the way back in if the password is forgotten.",
+        "Finances: each kind of account shows just the boxes it needs: bank details for a current or savings account, the card number for a credit card.",
+        "Diary: the date chooser stays the same size from month to month, so the arrows stay under your thumb, and a greyed day picks the date it shows."
+      ]
+    },
     {
       "version": "2026.11.30.1",
       "changes": [

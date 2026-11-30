@@ -1,6 +1,13 @@
 {
-  "version": "2026.11.30.2",
+  "version": "2026.11.30.3",
   "history": [
+    {
+      "version": "2026.11.30.3",
+      "changes": [
+        "Finances: the current type is now called current / debit. It has the bank details and the debit cards both, a card each for two of you, each with its name.",
+        "Finances: each card has its own Show, Change the card and Remove it, with + Add another card underneath, all locked with your one card password."
+      ]
+    },
     {
       "version": "2026.11.30.2",
       "changes": [

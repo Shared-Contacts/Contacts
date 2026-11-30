@@ -1620,6 +1620,11 @@ body:has(#lkPlay:not(.hidden)) #verBar{display:none}
 .cardbtn{flex:0 0 auto;padding:8px 16px;border-radius:9px;border:1.5px solid var(--hull);
   color:var(--hull);background:#fff;font-size:16px;font-weight:700}
 .acccard>.cardbtn{align-self:flex-start}
+/* Several cards to an account (ML440): each with the name on it, a line between. */
+.acccard .cardone{display:flex;flex-direction:column;gap:4px}
+.acccard .cardone+.cardone{border-top:1px solid var(--rule);padding-top:8px;margin-top:4px}
+.acccard .cardone:last-of-type{margin-bottom:6px}
+.acccard .cardwho{font-size:16px;font-weight:700;color:var(--hull)}
 .cardlinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px}
 .cardcode{margin:12px 0 10px;padding:12px 6px;border:1.5px dashed var(--hull);border-radius:10px;
   background:#fff;color:var(--ink);text-align:center;white-space:nowrap;user-select:all;
@@ -5853,11 +5858,15 @@ function openHelp(where){
   SWIFT code for a different country from the IBAN, is pointed out. Anyone you share an
   account with sees these too. Those are for a current or savings account; a
   <strong>credit card</strong> has a box for the card number and expiry date
-  instead, and cash has neither (a box with something in it always shows).</p>
+  instead, and cash has neither (a box with something in it always shows).
+  A current account (<strong>current / debit</strong> in the list of types)
+  has its bank details and its <strong>debit cards</strong> both, and any
+  account can hold more than one card, a card each for two of you say, each
+  with the name on it.</p>
   <p>A card number is locked with your <strong>card password</strong> before
   it is saved, and shows as **** **** **** 1234 until the password is typed,
   then for a minute. One password does all your cards, a replacement card
-  too. Your first card also gives you a <strong>recovery code</strong>: keep
+  too, and anyone you share the account with needs it to see them. Your first card also gives you a <strong>recovery code</strong>: keep
   it safe, as it is the way back in if the password is forgotten. The 3-digit
   security code on the back is never saved.</p>
   <p>To put the accounts in order, hold the
@@ -23560,7 +23569,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.11.30.2';
+const APP_VERSION='2026.11.30.3';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){
@@ -25585,6 +25594,10 @@ const FIN_KINDS=[
 // Most-used first, so the one that is right most of the time is already showing.
 const PAY_METHODS=['debit card','credit card','cash','auto','cheque','transfer','other'];
 const ACC_KINDS=['current','savings','credit card','cash','processor'];
+// What each type is called on the screen. A current account is the one a
+// debit card takes its money from, and holds both its bank details and its
+// debit cards, so it says so (ML440). What is saved stays 'current'.
+const accKindWord = k => k==='current' ? 'current / debit' : k;
 
 function kindOf(k){ return FIN_KINDS.find(x=>x.k===k)||FIN_KINDS[0]; }
 function curSym(code){
@@ -25880,7 +25893,7 @@ function renderMoney(){
     const r=reconState(a.id);
     return `<button class="acct ${MONEY_ACC===a.id?'on':''}" data-acc="${a.id}">
       <span class="an"><b>${esc(a.name)}</b>
-        <span>${esc(a.kind)}${a.currency!=='GBP'?' &middot; '+esc(a.currency):''}${
+        <span>${esc(accKindWord(a.kind))}${a.currency!=='GBP'?' &middot; '+esc(a.currency):''}${
           r?` &middot; <i class="recon ${r.cls}">${esc(r.words)}</i>`:''}</span></span>
       <span class="ab ${bad?'neg':''}">${moneyTag(bal,a.currency)}</span></button>`;
   };
@@ -28786,8 +28799,8 @@ function finAccountRows(){
     <input data-afield="${a.id}:group_name" value="${esc(a.group_name||'')}"
       list="dlAccGroups" placeholder="Group" style="flex:0 1 120px"
       aria-label="Which bank it belongs to">
-    <select data-afield="${a.id}:kind" style="flex:0 1 130px">${ACC_KINDS.map(k=>
-      `<option value="${k}" ${a.kind===k?'selected':''}>${k}</option>`).join('')}</select>
+    <select data-afield="${a.id}:kind" style="flex:0 1 150px">${ACC_KINDS.map(k=>
+      `<option value="${k}" ${a.kind===k?'selected':''}>${accKindWord(k)}</option>`).join('')}</select>
     <select data-afield="${a.id}:currency" style="flex:0 0 90px">${CURRENCIES.map(c=>
       `<option value="${c.code}" ${a.currency===c.code?'selected':''}>${esc(c.code)}</option>`).join('')}</select>
     <input data-afield="${a.id}:opening_balance" value="${a.opening_balance}"
@@ -28856,20 +28869,28 @@ const BANK_FMT={sort_code:fmtSortCode, account_number:fmtAccNo, iban:fmtIban, sw
 
 /* Which boxes an account shows (ML437): the bank details for a current or
    savings account, the card number for a credit card, neither for cash or a
-   payment service. A box with something in it shows whatever the kind, so
-   nothing already typed is ever out of sight. */
+   payment service. A current account has room for its debit cards too
+   (ML440). A box with something in it shows whatever the kind, so nothing
+   already typed is ever out of sight. */
 const accIsBank = a => ['current','savings'].includes(a.kind||'current');
 const accBankOn = (a,f) => accIsBank(a) || !!a[f];
+const accTakesCards = a => ['current','credit card'].includes(a.kind||'current');
 
-/* A credit card's number and expiry date, locked (ML437, step 72). Both are
+/* Card numbers, locked (ML437, step 72). The number and expiry date are
    scrambled here on the phone before they are saved, with a key that only
    the card password, or the recovery code made with it, opens. The password
    itself is never sent or saved anywhere. One card password does every card
-   of yours, a replacement card too. The last 4 digits stay plain so the
-   cards can be told apart. Once opened a card shows for a minute, and is
-   hidden straight away when the app goes into the background. The 3-digit
-   security code is never asked for. Only the card's owner can change it;
-   anyone it is shared with needs the owner's card password to see it. */
+   of yours, a replacement card too. An account can hold several cards, a
+   debit card each for two people say, each with the name on it and its last
+   4 digits plain so they can be told apart (ML440). Once opened a card shows
+   for a minute, and is hidden straight away when the app goes into the
+   background. The 3-digit security code is never asked for. Only the
+   account's owner can change its cards; anyone it is shared with needs the
+   owner's card password to see them.
+   card_lock: the card key, locked twice (pw, rc), and cards, a list of
+   {i, who, l4, d}, d being the card itself, scrambled. The first ones saved
+   (version 1) held one card as d, with its last 4 in card_last4: read as a
+   list of one, and saved as a list the next time anything changes. */
 const CARD_LOCK_NAME='MY Life card password';   // the name it is saved under in Google Password Manager
 const CARD_ITER=600000;
 const CARD_ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no I, L, O, 0 or 1 to mix up
@@ -28878,10 +28899,17 @@ const cardB64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
 const cardUnb64 = s => Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const cardRand = n => crypto.getRandomValues(new Uint8Array(n));
 const cardMine = a => !!(a && ME && a.created_by===ME.id);
-const cardHas = a => !!(a && a.card_lock && a.card_lock.kid && a.card_lock.d);
+function cardList(a){
+  const l=a&&a.card_lock;
+  if(!l||!l.kid) return [];
+  if(Array.isArray(l.cards)) return l.cards.filter(c=>c&&c.d);
+  return l.d ? [{i:'c0', who:'', l4:a.card_last4||'', d:l.d}] : [];
+}
+const cardHas = a => cardList(a).length>0;
+const cardOf = (a,i) => cardList(a).find(c=>c.i===i) || null;
 const cardMyFirst = () => ACCOUNTS.find(x=>cardMine(x)&&cardHas(x)) || null;
-// The lock without the card in it: the part every card of one person shares.
-const cardRing = l => { const r=Object.assign({},l); delete r.d; return r; };
+// The lock without the cards in it: the part every card of one person shares.
+const cardRing = l => { const r=Object.assign({},l); delete r.d; delete r.cards; return r; };
 
 // A recovery code: 20 letters and numbers in fours, about 99 bits of chance.
 function cardNewCode(){
@@ -28934,16 +28962,16 @@ async function cardNewRing(pw){
   const ring=Object.assign({v:1,kid},await cardLockPw(raw,pw),await cardLockCode(raw,code));
   return {ring,code,k:await cardKeep(kid,raw)};
 }
-async function cardRead(a,k){
+async function cardRead(a,c,k){
   k=k||(cardHas(a)&&CARD_KEYS[a.card_lock.kid]);
-  if(!k||!cardHas(a)) return null;
-  try{ return JSON.parse(new TextDecoder().decode(await cardUnseal(k.key,a.card_lock.d))); }
+  if(!k||!c||!c.d) return null;
+  try{ return JSON.parse(new TextDecoder().decode(await cardUnseal(k.key,c.d))); }
   catch(e){ return null; }
 }
 function cardForgetSoon(){ clearTimeout(CARD_TIMER); CARD_TIMER=setTimeout(cardForget,60000); }
 function cardForget(){
   clearTimeout(CARD_TIMER); CARD_TIMER=null; CARD_KEYS={};
-  document.querySelectorAll('.acccard.shown').forEach(cardMask);
+  document.querySelectorAll('.cardone.shown').forEach(cardMask);
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden') cardForget(); });
@@ -28971,19 +28999,23 @@ function fmtCardExp(v){
   return m ? m[1].padStart(2,'0')+'/'+m[2].slice(-2) : s;
 }
 const cardExpOk = v => /^(0[1-9]|1[0-2])\/\d\d$/.test(v);
-const cardMasked = a => '**** **** **** '+(a.card_last4||'****');
+const cardMasked = c => '**** **** **** '+(c.l4||'****');
 
 function cardBoxHtml(a){
-  const mine=cardMine(a);
-  if(!cardHas(a)) return mine&&a.kind==='credit card'
-    ? `<div class="acccard" data-acard="${a.id}"><span class="cardlbl">Card number</span>
-        <button type="button" class="cardbtn" data-acset="${a.id}">&#128274; Add the card number</button></div>` : '';
-  return `<div class="acccard" data-acard="${a.id}"><span class="cardlbl">Card number &#128274;</span>
-    <div class="cardrow"><span class="cardnum">${esc(cardMasked(a))}</span>
-      <button type="button" class="cardbtn" data-acshow="${a.id}">Show</button></div>
-    <span class="cardexp">Expires **/**</span>
-    ${mine?`<div class="cardlinks"><button type="button" class="stflink" data-acset="${a.id}">Change the card</button>
-      <button type="button" class="stflink" data-acdrop="${a.id}">Remove it</button></div>`:''}</div>`;
+  const mine=cardMine(a), list=cardList(a);
+  if(!list.length&&!(mine&&accTakesCards(a))) return '';
+  const add=mine?`<button type="button" class="cardbtn" data-acadd="${a.id}">${
+    list.length?'+ Add another card':a.kind==='credit card'?'&#128274; Add the card number':'&#128274; Add a debit card'}</button>`:'';
+  return `<div class="acccard" data-acard="${a.id}"><span class="cardlbl">${
+      list.length>1?'Cards':a.kind==='credit card'||list.length?'Card number':'Debit cards'}${list.length?' &#128274;':''}</span>
+    ${list.map(c=>`<div class="cardone" data-acone="${esc(c.i)}">
+      ${c.who?`<span class="cardwho">${esc(c.who)}</span>`:''}
+      <div class="cardrow"><span class="cardnum">${esc(cardMasked(c))}</span>
+        <button type="button" class="cardbtn" data-acshow="${a.id}:${esc(c.i)}">Show</button></div>
+      <span class="cardexp">Expires **/**</span>
+      ${mine?`<div class="cardlinks"><button type="button" class="stflink" data-acset="${a.id}:${esc(c.i)}">Change the card</button>
+        <button type="button" class="stflink" data-acdrop="${a.id}:${esc(c.i)}">Remove it</button></div>`:''}</div>`).join('')}
+    ${add}</div>`;
 }
 // Under the accounts, once you have a card: the password and the recovery code.
 function cardPwLine(){
@@ -28994,19 +29026,25 @@ function cardPwLine(){
     <button type="button" class="stflink" data-cardpw>Change the card password</button>
     <button type="button" class="stflink" data-cardcode>Make a new recovery code</button></span></dd></div>`;
 }
-function cardMask(box){
-  const a=accOf(Number(box.dataset.acard));
-  box.classList.remove('shown');
-  const n=box.querySelector('.cardnum'), x=box.querySelector('.cardexp'), b=box.querySelector('[data-acshow]');
-  if(n&&a) n.textContent=cardMasked(a);
+// One card's place on the screen: the account, and which of its cards.
+function cardWhere(el){
+  const box=el&&el.closest('[data-acard]'), one=el&&el.closest('[data-acone]');
+  const a=box&&accOf(Number(box.dataset.acard));
+  return {a, c:a&&one?cardOf(a,one.dataset.acone):null, one};
+}
+function cardMask(one){
+  const {c}=cardWhere(one);
+  one.classList.remove('shown');
+  const n=one.querySelector('.cardnum'), x=one.querySelector('.cardexp'), b=one.querySelector('[data-acshow]');
+  if(n&&c) n.textContent=cardMasked(c);
   if(x) x.textContent='Expires **/**';
   if(b) b.textContent='Show';
 }
-function cardShowIn(box,v){
-  box.classList.add('shown');
-  box.querySelector('.cardnum').textContent=fmtCardNo(v.n);
-  box.querySelector('.cardexp').textContent=v.x?'Expires '+v.x:'No expiry date saved';
-  box.querySelector('[data-acshow]').textContent='Hide';
+function cardShowIn(one,v){
+  one.classList.add('shown');
+  one.querySelector('.cardnum').textContent=fmtCardNo(v.n);
+  one.querySelector('.cardexp').textContent=v.x?'Expires '+v.x:'No expiry date saved';
+  one.querySelector('[data-acshow]').textContent='Hide';
 }
 
 /* One box at a time over the screen, like the My Stuff password box. A real
@@ -29029,8 +29067,8 @@ function cardStep(o){
         value="${esc(o.user)}" readonly tabindex="-1" style="color:var(--muted)"></label>`:''}
       ${(o.fields||[]).map(x=>`<label>${x.label}<input name="${x.name}" type="${x.type||'text'}"
         autocomplete="${x.auto||'off'}"${x.mode?` inputmode="${x.mode}"`:''}${
-        x.ph?` placeholder="${esc(x.ph)}"`:''}${x.caps?' autocapitalize="characters"':''}
-        spellcheck="false" value="${esc(x.value||'')}"></label>`).join('')}
+        x.ph?` placeholder="${esc(x.ph)}"`:''}${x.caps?' autocapitalize="characters"':''}${
+        x.max?` maxlength="${x.max}"`:''} spellcheck="false" value="${esc(x.value||'')}"></label>`).join('')}
       ${o.html||''}
       ${o.link?`<button type="button" class="stflink" data-clink style="margin-top:10px">${o.link}</button>`:''}
       <div class="pfoot">${o.stay?'':'<button type="button" data-cno>Cancel</button>'}
@@ -29070,9 +29108,9 @@ const cardPwBad = v => v.pw.length<8 ? 'Make it at least 8 characters'
 const cardPwSay = 'At least 8 letters, numbers or signs. Chrome should offer to save it in '
   +'Google Password Manager, as &ldquo;'+CARD_LOCK_NAME+'&rdquo;.';
 
-// The card key for this card: from the last minute, or asked for now. force
-// asks even so (to change the password). Your own card has Forgotten
-// password? for the recovery code.
+// The card key for this account's cards: from the last minute, or asked for
+// now. force asks even so (to change the password). Your own cards have
+// Forgotten password? for the recovery code.
 async function cardUnlock(a,force){
   const ring=cardRing(a.card_lock), mine=cardMine(a);
   if(!force&&CARD_KEYS[ring.kid]){ cardForgetSoon(); return CARD_KEYS[ring.kid]; }
@@ -29108,7 +29146,8 @@ async function cardRecover(a){
   toast('New card password saved. The recovery code still works.');
   return Object.assign({reset:true},k);
 }
-// Puts a new password or recovery code on every card of yours that shares the key.
+// Puts a new password or recovery code on every account of yours with cards
+// locked by the same key. The cards themselves stay as they are.
 async function cardSaveRing(kid,patch){
   let n=0;
   for(const a of ACCOUNTS.filter(x=>cardMine(x)&&cardHas(x)&&x.card_lock.kid===kid)){
@@ -29143,30 +29182,39 @@ function cardShowCode(code){
     check:async()=>true});
 }
 async function cardAfter(msg){ await loadMoney(); openSettings('Finances'); if(msg) toast(msg); }
-
-async function cardShow(box){
-  if(!box) return;
-  if(box.classList.contains('shown')){ cardMask(box); return; }
-  const a=accOf(Number(box.dataset.acard));
-  if(!cardHas(a)) return;
-  const k=await cardUnlock(a); if(!k) return;
-  const v=await cardRead(a,k);
-  if(!v){ toast('Could not open this card'); return; }
-  if(!box.isConnected) box=document.querySelector(`[data-acard="${a.id}"]`);
-  if(box){ cardShowIn(box,v); cardForgetSoon(); }
+// Saves an account's list of cards: its last 4s plain in card_last4 too.
+async function cardWrite(a,ring,cards){
+  const patch=cards.length
+    ? {card_lock:Object.assign({},ring,{v:2,cards}), card_last4:cards.map(c=>c.l4).join(' ')}
+    : {card_lock:null, card_last4:null};
+  return (await sb.from('accounts').update(patch).eq('id',a.id)).error||null;
 }
-// Adds a card's number, or changes it: a replacement card keeps the same
-// card password. Your first card makes the password and the recovery code.
-async function cardEdit(a){
+
+async function cardShow(btn){
+  let {a,c,one}=cardWhere(btn);
+  if(!one||!c) return;
+  if(one.classList.contains('shown')){ cardMask(one); return; }
+  const k=await cardUnlock(a); if(!k) return;
+  const v=await cardRead(a,c,k);
+  if(!v){ toast('Could not open this card'); return; }
+  if(!one.isConnected) one=document.querySelector(`[data-acard="${a.id}"] [data-acone="${CSS.escape(c.i)}"]`);
+  if(one){ cardShowIn(one,v); cardForgetSoon(); }
+}
+// Adds a card to an account, or changes one: a replacement card keeps the
+// same card password. Your first card makes the password and the recovery code.
+async function cardEdit(a,c){
   if(!cardMine(a)) return;
   const own=cardHas(a)?a:cardMyFirst();
   let k=null, was=null;
-  if(own){ k=await cardUnlock(own); if(!k) return; if(own===a) was=await cardRead(a,k); }
+  if(own){ k=await cardUnlock(own); if(!k) return; if(c) was=await cardRead(a,c,k); }
+  const me=String((MY_PROFILE&&MY_PROFILE.display_name)||'').trim().split(/\s+/)[0];
   const v=await cardStep({title:'&#128179; '+esc(a.name),
     say:'The long number on the front, and the month and year it runs out. The 3-digit '
       +'security code on the back is never asked for or saved.',
     fields:[{name:'n',label:'Card number',mode:'numeric',ph:'1234 5678 9012 3456',value:was?fmtCardNo(was.n):''},
-      {name:'x',label:'Expires (month and year)',mode:'numeric',ph:'MM/YY',value:was?was.x||'':''}],
+      {name:'x',label:'Expires (month and year)',mode:'numeric',ph:'MM/YY',value:was?was.x||'':''},
+      {name:'who',label:'Whose card',ph:'The name on it',max:40,
+        value:c?c.who||'':cardHas(a)?'':me}],
     ok:own?'Save':'Next',
     wire:f=>{
       const n=f.querySelector('[name="n"]'), x=f.querySelector('[name="x"]');
@@ -29177,8 +29225,10 @@ async function cardEdit(a){
       const d=cardDigits(v.n), x=fmtCardExp(v.x);
       if(d.length<12||d.length>19) return 'A card number is usually 15 or 16 numbers';
       if(x&&!cardExpOk(x)) return 'Type the expiry as month and year, like 08/29';
+      if(cardList(a).some(o=>o.l4===d.slice(-4)&&(!c||o.i!==c.i))
+        &&!confirm('This account already has a card ending '+d.slice(-4)+'. Add this one as well?')) return null;
       if(!cardNoOk(d)&&!confirm('That card number doesn’t add up, so one of the numbers may be wrong. Save it anyway?')) return null;
-      return {n:d,x};
+      return {n:d,x,who:String(v.who||'').trim().slice(0,40)};
     }});
   if(!v) return;
   let ring=own?cardRing(own.card_lock):null, code=null;
@@ -29191,8 +29241,11 @@ async function cardEdit(a){
     if(!made) return;
     ({ring,k,code}=made);
   }
-  const lock=Object.assign({},ring,{d:await cardSeal(k.key,new TextEncoder().encode(JSON.stringify(v)))});
-  const {error}=await sb.from('accounts').update({card_lock:lock,card_last4:v.n.slice(-4)}).eq('id',a.id);
+  const one={i:c?c.i:cardB64(cardRand(6)), who:v.who, l4:v.n.slice(-4),
+    d:await cardSeal(k.key,new TextEncoder().encode(JSON.stringify({n:v.n,x:v.x})))};
+  const list=cardList(a).map(o=>c&&o.i===c.i?one:o);
+  if(!c) list.push(one);
+  const error=await cardWrite(a,ring,list);
   if(error){
     console.error(error);
     toast(/card_lock|card_last4|PGRST204|42703/i.test((error.message||'')+(error.code||''))
@@ -29200,16 +29253,17 @@ async function cardEdit(a){
     return;
   }
   if(code) await cardShowCode(code);
-  await cardAfter(was?'Card changed':'Card saved');
+  await cardAfter(c?'Card changed':'Card saved');
 }
-async function cardDrop(a){
-  if(!cardMine(a)) return;
-  const last=ACCOUNTS.filter(x=>cardMine(x)&&cardHas(x)).length===1;
-  if(!confirm('Remove the card number from "'+a.name+'"? The account and its transactions stay.'
+async function cardDrop(a,c){
+  if(!cardMine(a)||!c) return;
+  const last=ACCOUNTS.reduce((n,x)=>n+(cardMine(x)?cardList(x).length:0),0)===1;
+  if(!confirm('Remove '+(c.who?c.who+'’s card':'the card')+' ending '+(c.l4||'****')+' from "'+a.name
+    +'"? The account and its transactions stay.'
     +(last?' It is your only card, so the next one you add gets a new card password and recovery code.':''))) return;
-  const {error}=await sb.from('accounts').update({card_lock:null,card_last4:null}).eq('id',a.id);
+  const error=await cardWrite(a,cardRing(a.card_lock),cardList(a).filter(o=>o.i!==c.i));
   if(error){ console.error(error); toast('Could not remove it'); return; }
-  await cardAfter('Card number removed');
+  await cardAfter('Card removed');
 }
 async function cardChangePw(){
   const a=cardMyFirst(); if(!a) return;
@@ -29416,12 +29470,14 @@ function wireFinance(){
     const [id,f]=el.dataset.afield.split(':'); await saveField('accounts',id,f,el);
     // Each kind shows the boxes it needs (ML437).
     if(f==='kind') openSettings('Finances'); });
-  // A credit card's number, locked (ML437).
-  body.querySelectorAll('[data-acshow]').forEach(b=>b.onclick=()=>cardShow(b.closest('[data-acard]')));
+  // Card numbers, locked (ML437); several to an account, and debit cards (ML440).
+  body.querySelectorAll('[data-acshow]').forEach(b=>b.onclick=()=>cardShow(b));
+  body.querySelectorAll('[data-acadd]').forEach(b=>b.onclick=()=>{
+    const a=accOf(Number(b.dataset.acadd)); if(a) cardEdit(a,null); });
   body.querySelectorAll('[data-acset]').forEach(b=>b.onclick=()=>{
-    const a=accOf(Number(b.dataset.acset)); if(a) cardEdit(a); });
+    const {a,c}=cardWhere(b); if(a&&c) cardEdit(a,c); });
   body.querySelectorAll('[data-acdrop]').forEach(b=>b.onclick=()=>{
-    const a=accOf(Number(b.dataset.acdrop)); if(a) cardDrop(a); });
+    const {a,c}=cardWhere(b); if(a&&c) cardDrop(a,c); });
   const cpw=body.querySelector('[data-cardpw]'); if(cpw) cpw.onclick=cardChangePw;
   const ccd=body.querySelector('[data-cardcode]'); if(ccd) ccd.onclick=cardMakeCode;
   body.querySelectorAll('[data-cfield]').forEach(el=>el.onchange=()=>{

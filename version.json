@@ -1,6 +1,13 @@
 {
-  "version": "2026.12.01.4",
+  "version": "2026.12.01.5",
   "history": [
+    {
+      "version": "2026.12.01.5",
+      "changes": [
+        "Finances: Business is ticked line by line, beside each Description, so one purchase can be part business and part not.",
+        "Finances: a line's Business tick starts as its category's own setting; another line starts as the one above."
+      ]
+    },
     {
       "version": "2026.12.01.4",
       "changes": [

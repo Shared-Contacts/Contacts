@@ -1687,8 +1687,8 @@ body:has(#lkPlay:not(.hidden)) #verBar{display:none}
 /* The item lines on a transaction. One amount a line since ML443 (no Qty):
    an older line with a quantity shows its total, so nothing adds up
    differently. */
-.lhead,.lrow{display:grid;grid-template-columns:1fr 1fr 96px 26px;gap:6px;
-  align-items:center;padding:7px 14px}
+.lhead,.lrow{display:grid;grid-template-columns:minmax(0,1fr) 108px minmax(0,1fr) 96px 26px;
+  gap:6px;align-items:center;padding:7px 14px}
 .lhead{color:var(--muted);font-size:13px;letter-spacing:.04em;text-transform:uppercase;
   background:#F4F2EB;border-bottom:1px solid var(--rule);padding:8px 14px}
 .lrow{border-bottom:1px solid #F0EEE7}
@@ -1697,16 +1697,25 @@ body:has(#lkPlay:not(.hidden)) #verBar{display:none}
   border:1.5px solid var(--rule);border-radius:8px;background:#fff;
   font:inherit;font-size:15px}
 .lrow input[data-la]{text-align:right;font-variant-numeric:tabular-nums}
-.lhead>span:nth-child(3){text-align:right}
+.lhead>span:nth-child(4){text-align:right}
 .lrow .x{color:var(--red);font-size:21px;padding:0}
 .lrow .x:disabled{opacity:.25}
+/* Business, line by line (ML455), beside the description; a ticked one has
+   the light green wash. */
+.lrow .lbiz{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;
+  padding:0 10px;min-height:40px;border:1.5px solid var(--rule);border-radius:8px;
+  background:#fff;color:var(--ink);font-size:14px;white-space:nowrap;cursor:pointer}
+.lrow .lbiz:has(input:checked){background:#E9F1EC;border-color:#C5D8CC;color:var(--hull)}
+.lrow .lbiz input{width:18px;height:18px;flex:none;margin:0;padding:0;border:0;
+  accent-color:var(--hull)}
 /* On a phone the description goes across the top, with the category and the
    amount side by side under it (ML443). One box of figures, so it needs no
    caption of its own. */
 @media (max-width:460px){
   .lhead{display:none}
   .lrow{grid-template-columns:minmax(0,1fr) 92px 26px;gap:6px;padding:9px 12px 10px}
-  .lrow>[data-ld]{grid-column:1 / -1}
+  .lrow>[data-ld]{grid-column:1 / 2}
+  .lrow>.lbiz{grid-column:2 / -1}
 }
 
 /* The top of a transaction (ML443): each label over its box, two to a row
@@ -5963,11 +5972,14 @@ function openHelp(where){
   own accounts was not spent on anything.</p>
   <p>On a transaction, <strong>What it was for</strong> has a line for each
   thing, with its category and amount; <strong>Another line</strong> splits one
-  amount across several. The last choice in every Category list is
+  amount across several. The first choice in every Category list is
   <strong>+ New category&hellip;</strong>: give it a name, a code if you like,
   Expense, Income or Both, and Business, and it goes straight onto that line.
   Anything you already have with a name like it shows as you type, so you can
-  use that instead.</p>
+  use that instead. Each line has its own <strong>Business</strong> tick, so
+  one shop can be part business and part not: it starts as the category's own
+  Business setting, another line starts as the one above, and changing it on a
+  line never changes the category.</p>
   <p>Finances is there for everyone using the app, and <strong>an account
   belongs to whoever made it</strong>. Yours is private: nobody else sees a penny
   of it until you say so under <strong>Settings &rsaquo; Finances &rsaquo;
@@ -23651,7 +23663,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.01.4';
+const APP_VERSION='2026.12.01.5';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){
@@ -25993,6 +26005,10 @@ function renderMoney(){
       || t.reference
       || (t.kind==='transfer'?'Transfer':kindOf(t.kind).label);
     const cats=[...new Set(lines.map(l=>fcatName(l.category_id)).filter(Boolean))];
+    // Business line by line (ML455): all of it, some of it, or none.
+    const bl=lines.filter(l=>l.business).length;
+    const biz=lines.length ? (bl===lines.length?'business':bl?'part business':'')
+                           : (t.business?'business':'');
     const todo=needsCat(t,lines);
     const on=MONEY_PICKED.has(t.id);
     return `<button class="txn ${todo?'nocat':''} ${MONEY_PICKING?'rec':''} ${on?'on':''}"
@@ -26001,7 +26017,7 @@ function renderMoney(){
       <span class="td">${esc(shortDate(t.tdate))}</span>
       <span class="tn"><b>${photoDot(t)}${esc(what)}</b>
         <span>${esc(a?a.name:'')}${cats.length?' &middot; '+esc(cats.join(', ')):''}${
-          t.business?' &middot; business':''}${
+          biz?' &middot; '+biz:''}${
           todo?'<i class="todo">'+(cats.length?'part done':'no category yet')+'</i>':''}</span></span>
       <span class="ta ${Number(t.total)<0?'neg':''}">${money(t.total,a?a.currency:'GBP')}
         ${t.reconciled?'<i class="recdot" title="Reconciled" aria-label="Reconciled"></i>':''}</span>
@@ -26309,9 +26325,11 @@ function renderTxnEditor(){
 
   // Description, category and one amount (ML443: no Qty). On a phone the
   // description goes across the top and the other two share the row under it.
+  // Business is ticked line by line (ML455), so one shop can be part business.
   const line=(l,i)=>`<div class="lrow">
     <input data-ld="${i}" value="${esc(l.description)}" placeholder="What was it?"
       list="descList" aria-label="Description">
+    <label class="lbiz"><input type="checkbox" data-lb="${i}" ${l.business?'checked':''}>Business</label>
     <select data-lc="${i}" aria-label="Category">${catOpts(l.category_id,TX.kind)}</select>
     <input data-la="${i}" value="${l.amount?l.amount:''}" inputmode="decimal"
       placeholder="0.00" aria-label="Amount">
@@ -26353,10 +26371,8 @@ function renderTxnEditor(){
         esc(payeeName(TX.payee_id)||'Choose…')}</button></div>`}
 
     <div class="wide"><span>Reference</span>
-      <span class="refrow"><input id="txRef" value="${esc(TX.reference||'')}"
-          placeholder="Optional" aria-label="Reference">
-        <label class="bizbox"><input type="checkbox" id="txBiz" ${TX.business?'checked':''}>
-          Business</label></span></div>
+      <input id="txRef" value="${esc(TX.reference||'')}"
+          placeholder="Optional" aria-label="Reference"></div>
   </div></div>
 
   ${TX.id&&!TX.transfer_id?`
@@ -26382,7 +26398,7 @@ function renderTxnEditor(){
       &mdash; which is rarely the rate you would find published anywhere.</dd></div>`:''}
   </div>`:`
   <div class="card"><h3>What it was for</h3>
-    <div class="lhead"><span>Description</span><span>Category</span>
+    <div class="lhead"><span>Description</span><span></span><span>Category</span>
       <span>Amount</span><span></span></div>
     <div class="lines" id="txLines">${TXL.map(line).join('')}</div>
     <div class="setadd">
@@ -26523,7 +26539,6 @@ function flushTxn(){
   if(g('txMethod')) TX.pay_method=g('txMethod').value;
   if(g('txRef'))    TX.reference=g('txRef').value.trim();
   if(g('txNotes'))  TX.notes=g('txNotes').value.trim();
-  if(g('txBiz'))    TX.business=g('txBiz').checked;
   if(g('txOrig'))   TX.orig_amount=g('txOrig').value?Math.abs(num(g('txOrig').value)):null;
   if(g('txOrigCur'))TX.orig_currency=g('txOrigCur').value||null;
 
@@ -26534,6 +26549,7 @@ function flushTxn(){
     TX.to_amount = inn || out;
   } else {
     b.querySelectorAll('[data-ld]').forEach(el=>{ TXL[+el.dataset.ld].description=el.value.trim(); });
+    b.querySelectorAll('[data-lb]').forEach(el=>{ TXL[+el.dataset.lb].business=el.checked; });
     // "+ New category…" is not a category: the line keeps what it had.
     b.querySelectorAll('[data-lc]').forEach(el=>{ if(el.value==='new') return;
       TXL[+el.dataset.lc].category_id=el.value?Number(el.value):null; });
@@ -26560,7 +26576,8 @@ async function saveTxn(){
   const head={ account_id:TX.account_id, tdate:TX.tdate, kind:TX.kind,
     pay_method:TX.kind==='transfer'?'transfer':TX.pay_method,
     payee_id:TX.kind==='transfer'?null:TX.payee_id,
-    reference:TX.reference||null, notes:TX.notes||null, business:!!TX.business,
+    reference:TX.reference||null, notes:TX.notes||null,
+    business:TX.kind==='transfer' ? !!TX.business : TXL.some(l=>l.amount&&l.business),
     orig_amount:TX.orig_amount, orig_currency:TX.orig_currency };
 
   try{
@@ -26583,7 +26600,7 @@ async function saveTxn(){
         transaction_id:id, category_id:l.category_id,
         description:l.description||null, qty:1,
         amount:Math.round(sign*(Number(l.qty)||1)*Number(l.amount)*100)/100,
-        business:TX.business, sort:i }));
+        business:!!l.business, sort:i }));
       const {error:le}=await sb.from('transaction_items').insert(rows);
       if(le) throw le;
       await rememberPayee(TX.payee_id, rows[0]&&rows[0].category_id);
@@ -26891,15 +26908,19 @@ async function splitTransfer(tx){
 function catSuits(c,kind){
   return kind==='income' ? c.kind!=='expense' : (kind==='expense' ? c.kind!=='income' : true);
 }
-// Picking a category that is marked as business ticks the box for you. It can
-// always be unticked — it is a head start, not a ruling.
-function catTicksBusiness(id){
-  const cat=FCATS.find(x=>String(x.id)===String(id));
-  const box=$('txBiz');
-  if(cat&&cat.business&&box&&!box.checked){
-    box.checked=true; TX.business=true;
-    toast('Marked as business — untick it if that is wrong');
-  }
+// A line's Business tick follows its category's own Business setting
+// (ML455): picking a category ticks or unticks it to match. It is a head
+// start, not a ruling: change it on the line, and the category stays as it is.
+function lineBizFromCat(i,id){
+  const cat=FCATS.find(x=>String(x.id)===String(id)), l=TXL[i];
+  if(!cat||!l) return;
+  const biz=!!cat.business;
+  const box=$('moneyEdBody').querySelector(`[data-lb="${i}"]`);
+  const was=box?box.checked:!!l.business;
+  l.business=biz;
+  if(box) box.checked=biz;
+  if(was!==biz) toast(biz?'Business ticked, as that category is business'
+                          :'Business unticked, as that category is not business');
 }
 
 /* ---------- A new category, from a line of a transaction (ML443) ----------
@@ -26910,12 +26931,12 @@ function catTicksBusiness(id){
 async function newCatForLine(i,sel){
   sel.value=TXL[i]&&TXL[i].category_id?String(TXL[i].category_id):'';
   flushTxn();
-  const id=await newCategoryBox(TX.kind, !!TX.business);
+  const id=await newCategoryBox(TX.kind, !!(TXL[i]&&TXL[i].business));
   if(id==null||!TXL[i]) return;
   flushTxn();
   TXL[i].category_id=id;
   renderTxnEditor();
-  catTicksBusiness(id);
+  lineBizFromCat(i,id);
 }
 
 function newCategoryBox(kind,biz){
@@ -28670,6 +28691,8 @@ $('moneyEdBody').addEventListener('click',async ev=>{
   if(ev.target.id==='txAddLine'){
     flushTxn();
     const l=blankLine();
+    // Business starts as the line above (ML455); its category can change it.
+    l.business=!!(TXL.length&&TXL[TXL.length-1].business);
     // Splitting one amount across several lines: whatever is left over starts
     // in the new line, so a three-way split is two numbers typed, not three.
     if(TX.target){
@@ -28686,8 +28709,11 @@ $('moneyEdBody').addEventListener('click',async ev=>{
       TX.payee_id=v;
       // A payee that always means the same thing fills the category in.
       const p=PAYEES.find(y=>y.id===v);
-      if(p&&p.category_id&&TXL.length===1&&!TXL[0].category_id)
+      if(p&&p.category_id&&TXL.length===1&&!TXL[0].category_id){
         TXL[0].category_id=p.category_id;
+        const pc=FCATS.find(x=>x.id===p.category_id);
+        if(pc) TXL[0].business=!!pc.business;
+      }
       renderTxnEditor();
     }
     return;
@@ -28741,7 +28767,7 @@ $('moneyEdBody').addEventListener('change',ev=>{
   if(c.value==='new'){ newCatForLine(+c.dataset.lc, c); return; }
   // Kept straight away, so the line knows its category whatever happens next.
   TXL[+c.dataset.lc].category_id=c.value?Number(c.value):null;
-  if(c.value) catTicksBusiness(c.value);
+  if(c.value) lineBizFromCat(+c.dataset.lc, c.value);
 });
 
 $('reconBody').addEventListener('click',async ev=>{
@@ -29568,7 +29594,7 @@ function finCatRows(){
     for living, and so on — puts the list in your own order. The ones you
     leave blank stay as they are, underneath. Marking one
     <strong>business</strong> means anything put against it counts as business
-    by default — you can still change it on the transaction itself.</dd></div>
+    by default — you can still change it on each line of a transaction.</dd></div>
   ${FCATS.map(c=>`<div class="setrow fieldrow">
     <input data-cfield="${c.id}:code" value="${esc(c.code||'')}" placeholder="Code"
       style="flex:0 0 80px">

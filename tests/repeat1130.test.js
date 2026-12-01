@@ -108,6 +108,29 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ServiceWorker
     JSON.stringify(c.list.slice(0, 3)));
   ok('a list of the next ones, not every one for ever', c.list.length > 10 && c.list.length <= 40, c.list.length);
 
+  // ML453: a day is midnight to midnight. Sunday 31 Oct 2027 is 25 hours long
+  // (the clocks go back) and Sunday 28 Mar 2027 is 23 (they go forward).
+  const dst = await ev(() => {
+    const at = (y, m, d, h, mi) => new Date(y, m - 1, d, h, mi).toISOString();
+    const late = { id: 99101, kind: 'appointment', title: 'Late', created_by: 'me',
+      starts_at: at(2027, 10, 31, 23, 30), ends_at: at(2027, 10, 31, 23, 45) };
+    const pills = { id: 99102, kind: 'todo', title: 'Pills', created_by: 'me', due_at: at(2027, 10, 27, 23, 30),
+      rpt: { every: 1, unit: 'day', days: [], by: 'date', notin: [], until: null, skip: [], past: {}, reminds: [],
+        start: '2027-10-27', cur: '2027-10-27', time: '23:30' } };
+    const early = { id: 99103, kind: 'appointment', title: 'Early', created_by: 'me',
+      starts_at: at(2027, 3, 29, 0, 30), ends_at: at(2027, 3, 29, 0, 45) };
+    ITEMS.push(late, pills, early);
+    const has = (y, m, d, id) => itemsOn(new Date(y, m - 1, d)).filter(x => x.id === id).map(x => x._occ || 'own');
+    const out = { lateSun: has(2027, 10, 31, 99101), lateMon: has(2027, 11, 1, 99101),
+      pillsSun: has(2027, 10, 31, 99102), pillsMon: has(2027, 11, 1, 99102),
+      earlySun: has(2027, 3, 28, 99103), earlyMon: has(2027, 3, 29, 99103) };
+    [late, pills, early].forEach(x => ITEMS.splice(ITEMS.indexOf(x), 1));
+    return out;
+  });
+  ok('11:30pm on the Sunday the clocks go back is on that Sunday', dst.lateSun.length === 1 && !dst.lateMon.length, JSON.stringify(dst));
+  ok('  and so is a daily one\'s, once a day', dst.pillsSun.join() === '2027-10-31' && dst.pillsMon.join() === '2027-11-01', JSON.stringify(dst));
+  ok('half past midnight after the clocks go forward is on the Monday only', !dst.earlySun.length && dst.earlyMon.length === 1, JSON.stringify(dst));
+
   console.log('\nBrought up to date as it loads');
   const n = await ev(() => {
     const R = o => Object.assign({ every: 1, days: [], by: 'date', notin: [], until: null, skip: [], past: {}, reminds: [] }, o);
@@ -310,27 +333,32 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ServiceWorker
   await closeAll();
 
   console.log('\nA new one');
+  // It leaves out the month after next: never the month it starts in, whenever
+  // the test is run (ML446: leaving out January failed every December).
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+    'August', 'September', 'October', 'November', 'December'];
+  const leaveOut = K.laterMonth, leaveOutName = MONTHS[leaveOut - 1];
   await ev(k => openItem(null, null, k, 'appointment'), K.six); await settle(200);
-  const f2 = await ev(k => { const f = $('itForm');
+  const f2 = await ev(([k, m]) => { const f = $('itForm');
     f.elements.title.value = 'Committee meeting';
     const set = (n, v) => { f.elements[n].value = v; f.elements[n].dispatchEvent(new Event('input', { bubbles: true })); };
     set('starts_at', k + 'T19:00'); set('ends_at', k + 'T23:00');
     f.elements.rpt_unit.value = 'month'; f.elements.rpt_unit.dispatchEvent(new Event('change'));
-    f.querySelector('[data-rmon="1"]').click();
+    f.querySelector(`[data-rmon="${m}"]`).click();
     return { by: [...f.elements.rpt_by.options].map(o => o.textContent), say: $('rptSay').textContent,
-      days: $('rptDaysW').style.display, months: $('rptNotW').style.display }; }, K.six);
+      days: $('rptDaysW').style.display, months: $('rptNotW').style.display }; }, [K.six, leaveOut]);
   ok('monthly offers the date or the day', f2.by.length === 2 && f2.by[0] === 'On the 6th' && /^On the first \w+day$/.test(f2.by[1]), JSON.stringify(f2.by));
   ok('  no days of the week for a monthly one, but months to leave out', f2.days === 'none' && f2.months === '', JSON.stringify(f2));
-  ok('  and says it', f2.say === 'Every month on the 6th, not in January.', f2.say);
+  ok('  and says it', f2.say === `Every month on the 6th, not in ${leaveOutName}.`, f2.say);
   await clearWrites();
   await ev(() => $('itSave').click()); await settle(500);
   let ins = await writes('insert');
   const row = ins[0] && ins[0].rows;
-  ok('saved with its rule', !!row && row.rpt.unit === 'month' && row.rpt.by === 'date' && row.rpt.notin.join() === '1'
+  ok('saved with its rule', !!row && row.rpt.unit === 'month' && row.rpt.by === 'date' && row.rpt.notin.join() === String(leaveOut)
     && row.rpt.time === '19:00' && row.rpt.dur === 240 && row.rpt.cur === K.six && row.rpt.start === K.six
     && row.repeat_every === 'none', JSON.stringify(row && row.rpt));
-  ok('  and its reminders, none in January', !!row && row.rpt.reminds.length >= 9
-    && row.rpt.reminds.every(x => new Date(x[1]).getMonth() !== 0) && row.remind_at === new Date(new Date(K.six + 'T19:00') - 36e5).toISOString(),
+  ok(`  and its reminders, none in ${leaveOutName}`, !!row && row.rpt.reminds.length >= 9
+    && row.rpt.reminds.every(x => new Date(x[1]).getMonth() !== leaveOut - 1) && row.remind_at === new Date(new Date(K.six + 'T19:00') - 36e5).toISOString(),
     JSON.stringify(row && row.rpt.reminds.slice(0, 3)));
 
   await ev(k => openItem(null, null, k, 'todo'), K.W1); await settle(200);

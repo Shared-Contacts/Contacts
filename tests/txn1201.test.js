@@ -100,7 +100,7 @@ const sameRow = (a, b) => a && b && Math.abs(a.t - b.t) < 4;
   // ---------------------------------------------------------------
   console.log('\n+ New category… on a line');
   const opts = await p.evaluate(() => [...document.querySelectorAll('[data-lc="0"] option')].map(o => o.textContent));
-  ok('it is the last choice in the Category list', opts[opts.length - 1] === '+ New category…', JSON.stringify(opts));
+  ok('it is in the Category list, straight under Category… (since ML447)', opts[1] === '+ New category…', JSON.stringify(opts));
   await p.fill('[data-la="0"]', '8.20');
   await p.selectOption('[data-lc="0"]', 'new'); await settle(p, 300);
   ok('choosing it opens the New category box', await p.isVisible('#fcName'));

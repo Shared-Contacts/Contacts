@@ -100,7 +100,8 @@ const ok=(w,c,e='')=>{ if(c){pass++;console.log('  ✓ '+w);}else{fail++;console
   ok('the pencil opens the transaction', await p.isVisible('#moneyEd'));
   ok('it is the right one', await p.evaluate(()=>TX&&TX.id===720));
   ok('without ticking it', await p.evaluate(()=>!RECON.tick[720]));
-  ok('its line came with it', await p.evaluate(()=>TXL.length===1&&TXL[0].description==='SHOP 20'),
+  // Its description only repeated the Reference, so it shows empty (ML447).
+  ok('its line came with it', await p.evaluate(()=>TXL.length===1&&TXL[0].id===1620&&TXL[0].amount===25),
      await p.evaluate(()=>JSON.stringify(TXL)));
   await p.evaluate(()=>{ window.__writes=[]; });
   await p.click('#moneyEdSave'); await p.waitForTimeout(1000);

@@ -7962,8 +7962,11 @@ function openDiary(){
 // say what happened; a done to-do comes off it (ML305).
 // A repeating one shows on every date it comes up (ML433).
 function itemsOn(day,all){
+  // Midnight to midnight, not 24 hours: the day the clocks go back is 25
+  // hours long, and its last hour was being left out (ML453).
   const a=new Date(day.getFullYear(),day.getMonth(),day.getDate()).getTime();
-  const b=a+86400000, k=dayKeyOf(day), out=[];
+  const b=new Date(day.getFullYear(),day.getMonth(),day.getDate()+1).getTime();
+  const k=dayKeyOf(day), out=[];
   ITEMS.forEach(it=>{
     const r=it.rpt;
     if(r&&r.unit&&r.cur) out.push(...rptOn(it,r,k,a,b,all));
@@ -23648,7 +23651,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.01.3';
+const APP_VERSION='2026.12.01.4';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){

@@ -1,6 +1,12 @@
 {
-  "version": "2026.12.01.3",
+  "version": "2026.12.01.4",
   "history": [
+    {
+      "version": "2026.12.01.4",
+      "changes": [
+        "Diary: on the nights the clocks change, an entry just before or just after midnight now shows on the right day."
+      ]
+    },
     {
       "version": "2026.12.01.3",
       "changes": [

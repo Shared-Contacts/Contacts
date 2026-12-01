@@ -1730,7 +1730,46 @@ body:has(#lkPlay:not(.hidden)) #verBar{display:none}
   background:#fff;color:var(--ink);font-size:15px;min-height:40px}
 .txf .bizbox input{display:inline-block;width:auto;margin:0;padding:0}
 .txf .txnote{grid-column:1 / -1;margin:0;color:var(--muted);font-size:14px}
-.btn.pairslim{padding:9px 12px;font-size:15px;border:1.5px solid var(--rule);margin:0 0 12px}
+/* Money moved between accounts (ML447): a light green wash, raised off the
+   page, and it presses in when tapped. */
+.btn.pairslim{padding:9px 12px;font-size:15px;margin:0 0 14px;color:var(--hull);
+  background:#E9F1EC;border:1.5px solid #C5D8CC;border-bottom-color:#A9C2B2;
+  box-shadow:0 2px 0 #A9C2B2,0 4px 10px rgba(16,35,28,.14);
+  transition:transform .08s,box-shadow .08s}
+.btn.pairslim:active{transform:translateY(2px);
+  box-shadow:0 0 0 #A9C2B2,0 1px 3px rgba(16,35,28,.14)}
+
+/* Finances on a phone (ML447): the dropdown lists drawn by the app, in its own
+   text size, instead of Android's big pop-up. Phones whose Chrome can't do it
+   keep the pop-up. Finances only, to try it first. */
+@supports (appearance: base-select){
+  @media (pointer:coarse){
+    :is(#moneyBody,#moneyEdBody,#pairsBody,#repBody,#reconBody,#impBody) select,
+    :is(#moneyBody,#moneyEdBody,#pairsBody,#repBody,#reconBody,#impBody) select::picker(select){
+      appearance:base-select}
+    :is(#moneyBody,#moneyEdBody,#pairsBody,#repBody,#reconBody,#impBody) select{
+      display:inline-flex;align-items:center;justify-content:space-between;gap:6px;
+      background:#fff;color:var(--ink)}
+    :is(#moneyBody,#moneyEdBody,#pairsBody,#repBody,#reconBody,#impBody) select::picker-icon{
+      color:var(--muted)}
+    :is(#moneyBody,#moneyEdBody,#pairsBody,#repBody,#reconBody,#impBody) select::picker(select){
+      font:inherit;font-size:16px;color:var(--ink);background:#fff;
+      border:1.5px solid var(--rule);border-radius:10px;padding:4px 0;
+      box-shadow:0 8px 24px rgba(16,35,28,.2);max-height:min(60vh,440px);
+      overflow-y:auto}
+    :is(#moneyBody,#moneyEdBody,#pairsBody,#repBody,#reconBody,#impBody) option{
+      padding:9px 12px;font-size:16px;line-height:1.3;white-space:normal;
+      border-bottom:1px solid #F0EEE7}
+    :is(#moneyBody,#moneyEdBody,#pairsBody,#repBody,#reconBody,#impBody) option:last-child{
+      border-bottom:none}
+    :is(#moneyBody,#moneyEdBody,#pairsBody,#repBody,#reconBody,#impBody) option:checked{
+      background:#E9F1EC;font-weight:600}
+    :is(#moneyBody,#moneyEdBody,#pairsBody,#repBody,#reconBody,#impBody) option::checkmark{
+      color:var(--hull)}
+    :is(#moneyBody,#moneyEdBody,#pairsBody,#repBody,#reconBody,#impBody) option:focus-visible{
+      outline:2px solid var(--brass);outline-offset:-2px}
+  }
+}
 /* The New category box: Expense, Income or Both as three buttons. */
 .fckind{display:flex;gap:6px}
 .fckind button{flex:1;min-width:0;padding:9px 2px;border-radius:8px;
@@ -6011,7 +6050,7 @@ function openHelp(where){
   for themselves.</p>
   <p>Across currencies there is nothing dependable to match on &mdash; £100 and
   €120.83 are not the same number, and guessing would join the wrong things. For
-  those, open either side and use <strong>"This is money moved between my own
+  those, open either side and use <strong>"This money moved between
   accounts"</strong>. It offers everything in your other accounts moving the
   other way within ten days, floats same-amount matches to the top, and works
   the rate out from the two amounts once you pick one.</p>
@@ -23604,7 +23643,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.01.1';
+const APP_VERSION='2026.12.01.2';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){
@@ -26216,8 +26255,13 @@ async function editTxn(id){
   // total, the right way round for this kind of transaction. A line that took
   // something off, such as a discount, keeps its minus.
   const sg=kindOf(t.kind).sign;
+  // A description that only repeats the bank's Reference is left empty
+  // (ML447): the list then calls it by Paid to, or the Reference.
+  const sameAs=(a,b)=>String(a||'').replace(/\s+/g,' ').trim().toLowerCase()
+    ===String(b||'').replace(/\s+/g,' ').trim().toLowerCase();
   TXL=lines
-    .map(l=>({id:l.id, category_id:l.category_id, description:l.description||'',
+    .map(l=>({id:l.id, category_id:l.category_id,
+              description:l.description&&!sameAs(l.description,t.reference)?l.description:'',
               qty:1, amount:Math.round(sg*(Number(l.qty)||1)*Number(l.amount||0)*100)/100,
               business:!!l.business}));
   if(!TXL.length) TXL=[blankLine()];
@@ -26246,13 +26290,14 @@ function renderTxnEditor(){
   const isTransfer = TX.kind==='transfer';
   const live=ACCOUNTS.filter(a=>a.active||a.id===TX.account_id);
 
-  // The last choice makes a new category on the spot (ML443).
+  // The first choice makes a new category on the spot (ML443; at the top
+  // since ML447, so it is there without scrolling a long list).
   const catOpts=(sel,kind)=>`<option value="">Category…</option>`+
+    `<option value="new">+ New category…</option>`+
     FCATS.filter(c=>c.active!==false)
       .filter(c=>catSuits(c,kind))
       .map(c=>`<option value="${c.id}" ${String(sel)===String(c.id)?'selected':''}>${
-        esc((c.code?c.code+' — ':'')+c.name)}</option>`).join('')+
-    `<option value="new">+ New category…</option>`;
+        esc((c.code?c.code+' — ':'')+c.name)}</option>`).join('');
 
   // Description, category and one amount (ML443: no Qty). On a phone the
   // description goes across the top and the other two share the row under it.
@@ -26309,7 +26354,7 @@ function renderTxnEditor(){
   ${TX.id&&!TX.transfer_id?`
     <button class="btn pairslim" id="txPair"
       title="Joins it to the other side, wherever that landed.">
-      This is money moved between my own accounts&hellip;</button>`:''}
+      This money moved between accounts&hellip;</button>`:''}
 
   ${isTransfer?`
   <div class="card"><h3>Amount</h3>
@@ -27181,7 +27226,7 @@ function repLines(txns,items){
       return;
     }
     its.forEach(it=>lines.push({...base, cat:it.category_id??null,
-      desc:it.description||'',
+      desc:it.description||t.reference||'',
       value:Number(it.line_total!=null ? it.line_total : (Number(it.qty||1)*Number(it.amount||0))),
       business:!!it.business}));
   });
@@ -27688,7 +27733,7 @@ function pairsFootnote(){
     Only accounts in the same currency are matched here, because two halves in
     different currencies are different numbers and there is nothing dependable
     to match on. For one of those, open either side and use
-    <strong>&ldquo;This is money moved between my own accounts&rdquo;</strong>.
+    <strong>&ldquo;This money moved between accounts&rdquo;</strong>.
     </dd></div></div><div style="height:20px"></div>`;
 }
 
@@ -28367,9 +28412,11 @@ async function doMoneyImport(){
   // A fee gets its own line rather than being folded into the amount, so you
   // can see what the bank took and put it against a category of its own.
   const lines=[];
+  // The bank's words go in the Reference only (ML447); the line's description
+  // is left for your own words.
   data.forEach((t,i)=>{
     const x=rows[i];
-    lines.push({transaction_id:t.id, description:x.desc||null,
+    lines.push({transaction_id:t.id, description:null,
                 qty:1, amount:x.amount, sort:0});
     if(x.fee) lines.push({transaction_id:t.id, description:'Fee',
                 qty:1, amount:-Math.abs(x.fee), sort:1});

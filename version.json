@@ -1,6 +1,15 @@
 {
-  "version": "2026.12.01.1",
+  "version": "2026.12.01.2",
   "history": [
+    {
+      "version": "2026.12.01.2",
+      "changes": [
+        "Finances: the button is now This money moved between accounts…, on one line, raised, with a light green wash.",
+        "Finances: + New category… is at the top of every Category list, so there is no scrolling to find it.",
+        "Finances: a line's Description is left empty when it only repeats the bank's Reference; lists use Paid to, or the Reference.",
+        "Finances: on a phone, the dropdown lists open under the box in the app's own text size, smaller and easier to read."
+      ]
+    },
     {
       "version": "2026.12.01.1",
       "changes": [

@@ -147,8 +147,8 @@ const pic = n => ({ name: 'photo' + n + '.png', mimeType: 'image/png', buffer: P
   ok('above What it was for', await ev(() => {
     const h = [...document.querySelectorAll('h3')].find(x => x.textContent === 'What it was for');
     return !!h && !!(document.getElementById('txPair').compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING); }));
-  ok('and below the account and Business box', await ev(() =>
-    !!(document.getElementById('txBiz').compareDocumentPosition(document.getElementById('txPair')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+  ok('and below the account and Reference', await ev(() =>
+    !!(document.getElementById('txRef').compareDocumentPosition(document.getElementById('txPair')) & Node.DOCUMENT_POSITION_FOLLOWING)));
 
   console.log('\nFinances: Clear beside Search');
   await ev(() => { $('moneyEd').classList.add('hidden'); openMoney(); }); await settle(600);

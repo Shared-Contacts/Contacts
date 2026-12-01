@@ -102,11 +102,12 @@ const left  = p => p.textContent('#txLeft');
   ok('putting it right clears the warning', await p.evaluate(() =>
      $('txLeftRow').classList.contains('ok')));
 
-  console.log('\nA business category ticks the business box');
-  ok('it starts unticked', !(await p.isChecked('#txBiz')));
+  console.log('\nA business category ticks that line\'s business box (ML455)');
+  ok('it starts unticked', !(await p.isChecked('[data-lb="2"]')));
   await p.selectOption('[data-lc="2"]', { label:'Photography expenses' });
   await p.waitForTimeout(300);
-  ok('picking a business category ticks it', await p.isChecked('#txBiz'));
+  ok('picking a business category ticks it', await p.isChecked('[data-lb="2"]'));
+  ok('  and only that line', !(await p.isChecked('[data-lb="0"]')) && !(await p.isChecked('[data-lb="1"]')));
 
   console.log('\nSaving keeps all three lines and the right signs');
   await p.evaluate(() => { window.__writes = []; });

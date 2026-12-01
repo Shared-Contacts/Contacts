@@ -65,7 +65,7 @@ const sameRow = (a, b) => a && b && Math.abs(a.t - b.t) < 4;
   ok('  and so do its line and the total', ((await box(p, '#txTotal')) || {}).b < 800,
     JSON.stringify(await box(p, '#txTotal')));
   ok('Date and How share a row', sameRow(await box(p, '#txDate'), await box(p, '#txMethod')));
-  ok('Business sits beside Reference', sameRow(await box(p, '#txRef'), await box(p, '.bizbox')));
+  ok('Business sits beside each line\'s Description (ML455)', sameRow(await box(p, '[data-ld="0"]'), await box(p, '.lrow .lbiz')));
   ok('each label is over its box', await p.evaluate(() =>
     [...document.querySelectorAll('.txf > label, .txf > div')].every(f =>
       f.firstChild && f.querySelector('input,select,button') &&
@@ -76,10 +76,11 @@ const sameRow = (a, b) => a && b && Math.abs(a.t - b.t) < 4;
     return b.height < 50 && b.bottom <= h.getBoundingClientRect().top; }));
   ok('  with no help line under it', !/Joins it to the other side/.test(await p.textContent('#moneyEdBody')));
   ok('no Qty box any more', (await p.$$('[data-lq]')).length === 0);
-  ok('the description goes across the top of the line', await p.evaluate(() => {
+  ok('the description goes along the top of the line, Business beside it (ML455)', await p.evaluate(() => {
     const d = document.querySelector('[data-ld="0"]').getBoundingClientRect();
     const c = document.querySelector('[data-lc="0"]').getBoundingClientRect();
-    return d.bottom <= c.top + 1 && d.width > c.width; }));
+    const z = document.querySelector('.lrow .lbiz').getBoundingClientRect();
+    return d.bottom <= c.top + 1 && d.width >= c.width - 1 && Math.abs(z.top - d.top) < 6; }));
   ok('Category and the amount share the row under it',
     sameRow(await box(p, '[data-lc="0"]'), await box(p, '[data-la="0"]')));
   ok('the amount is the bank\'s', (await p.inputValue('[data-la="0"]')) === '8.2');
@@ -92,7 +93,7 @@ const sameRow = (a, b) => a && b && Math.abs(a.t - b.t) < 4;
     ok(`at ${w} wide nothing runs off the side`, await q.evaluate(() => {
       const body = $('moneyEdBody'), edge = body.getBoundingClientRect().right;
       return body.scrollWidth <= body.clientWidth &&
-        [...body.querySelectorAll('.txf input, .txf select, .txf button, .txf .bizbox, .lrow > *')]
+        [...body.querySelectorAll('.txf input, .txf select, .txf button, .lrow > *')]
           .every(e => e.getBoundingClientRect().right <= edge - 10); }));
     if (q !== p) await q.close();
   }
@@ -140,7 +141,7 @@ const sameRow = (a, b) => a && b && Math.abs(a.t - b.t) < 4;
   ok('the line now has it, code and all', await p.evaluate(() =>
     document.querySelector('[data-lc="0"]').selectedOptions[0].textContent === '450 — Prizes'));
   ok('what was typed in the line is kept', (await p.inputValue('[data-la="0"]')) === '8.2');
-  ok('a business category ticks Business on the transaction', await p.isChecked('#txBiz'));
+  ok('a business category ticks Business on that line', await p.isChecked('[data-lb="0"]'));
   ok('it is in every other line\'s list too', await p.evaluate(() => {
     $('txAddLine').click();
     return [...document.querySelectorAll('[data-lc="1"] option')].some(o => o.textContent === '450 — Prizes'); }));

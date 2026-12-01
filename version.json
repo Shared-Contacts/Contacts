@@ -1,6 +1,12 @@
 {
-  "version": "2026.12.01.2",
+  "version": "2026.12.01.3",
   "history": [
+    {
+      "version": "2026.12.01.3",
+      "changes": [
+        "Every dropdown in the app now opens like the Finances ones on a phone: next to the box, in smaller, easier text."
+      ]
+    },
     {
       "version": "2026.12.01.2",
       "changes": [

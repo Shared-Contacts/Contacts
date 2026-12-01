@@ -165,10 +165,11 @@ const phone = { viewport:{ width:412, height:860 }, isMobile:true, hasTouch:true
     return s.length > 0 && s.every(x => getComputedStyle(x).appearance === 'base-select'); }));
   ok('  with the arrow on the same line as the words', await p.evaluate(() =>
     [...$('reconBody').querySelectorAll('select')].every(x => x.getBoundingClientRect().height < 50)));
-  ok('dropdowns outside Finances are left alone for now', await p.evaluate(() => {
+  // Every other screen followed in ML450 (drop1201.test.js).
+  ok('dropdowns outside Finances too, since ML450', await p.evaluate(() => {
     const s = document.createElement('select'); s.innerHTML = '<option>a</option>';
     document.body.appendChild(s); const a = getComputedStyle(s).appearance; s.remove();
-    return a !== 'base-select'; }));
+    return a === 'base-select'; }));
   await p.close();
 
   console.log('\nOn the laptop');

@@ -1684,8 +1684,10 @@ body:has(#lkPlay:not(.hidden)) #verBar{display:none}
   justify-content:center;font-size:14px;color:transparent}
 .rcall .tick.on{background:var(--hull);border-color:var(--hull);color:#F2EFE4}
 
-/* The item lines on a transaction */
-.lhead,.lrow{display:grid;grid-template-columns:1fr 1fr 48px 82px 26px;gap:6px;
+/* The item lines on a transaction. One amount a line since ML443 (no Qty):
+   an older line with a quantity shows its total, so nothing adds up
+   differently. */
+.lhead,.lrow{display:grid;grid-template-columns:1fr 1fr 96px 26px;gap:6px;
   align-items:center;padding:7px 14px}
 .lhead{color:var(--muted);font-size:13px;letter-spacing:.04em;text-transform:uppercase;
   background:#F4F2EB;border-bottom:1px solid var(--rule);padding:8px 14px}
@@ -1694,22 +1696,48 @@ body:has(#lkPlay:not(.hidden)) #verBar{display:none}
 .lrow input,.lrow select{min-width:0;width:100%;padding:9px 8px;
   border:1.5px solid var(--rule);border-radius:8px;background:#fff;
   font:inherit;font-size:15px}
-.lrow input[data-lq],.lrow input[data-la]{text-align:right;font-variant-numeric:tabular-nums}
+.lrow input[data-la]{text-align:right;font-variant-numeric:tabular-nums}
+.lhead>span:nth-child(3){text-align:right}
 .lrow .x{color:var(--red);font-size:21px;padding:0}
 .lrow .x:disabled{opacity:.25}
-/* Wide enough for the headings, so the boxes sit straight in the grid. */
-.ll{display:contents}
-.ll>span{display:none}
+/* On a phone the description goes across the top, with the category and the
+   amount side by side under it (ML443). One box of figures, so it needs no
+   caption of its own. */
 @media (max-width:460px){
   .lhead{display:none}
-  .lrow{grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px 14px}
-  .lrow>[data-ld],.lrow>[data-lc]{grid-column:1 / -1}
-  /* Each number gets its own caption once the headings have gone. */
-  .ll{display:flex;flex-direction:column;gap:3px}
-  .ll>span{display:block;font-size:12px;letter-spacing:.05em;
-    text-transform:uppercase;color:var(--muted)}
-  .lrow .x{grid-column:1 / -1;justify-self:end;margin-top:-4px}
+  .lrow{grid-template-columns:minmax(0,1fr) 92px 26px;gap:6px;padding:9px 12px 10px}
+  .lrow>[data-ld]{grid-column:1 / -1}
 }
+
+/* The top of a transaction (ML443): each label over its box, two to a row
+   where they fit, so What it was for is on a phone's first screen. */
+#moneyEdBody .kindpick{margin:0 0 10px}
+#moneyEdBody .kindpick button{padding:8px 4px}
+.txf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;
+  padding:10px 14px 12px}
+.txf>label,.txf>div{display:flex;flex-direction:column;gap:3px;min-width:0;
+  margin:0;font-size:13px;color:var(--muted)}
+.txf>.wide{grid-column:1 / -1}
+.txf input,.txf select{display:block;width:100%;min-width:0;margin:0;padding:8px 10px;
+  border:1.5px solid var(--rule);border-radius:8px;background:#fff;font:inherit;
+  font-size:16px;color:var(--ink)}
+.txf .btn.pick{border:1.5px solid var(--rule);border-radius:8px;text-align:left;
+  padding:8px 10px;font-size:16px;font-weight:400;background:#fff;color:var(--ink)}
+.txf .refrow{display:flex;gap:8px;align-items:stretch}
+.txf .refrow input{flex:1 1 auto}
+.txf .bizbox{flex:0 0 auto;display:flex;flex-direction:row;align-items:center;gap:7px;
+  margin:0;padding:0 11px;border:1.5px solid var(--rule);border-radius:8px;
+  background:#fff;color:var(--ink);font-size:15px;min-height:40px}
+.txf .bizbox input{display:inline-block;width:auto;margin:0;padding:0}
+.txf .txnote{grid-column:1 / -1;margin:0;color:var(--muted);font-size:14px}
+.btn.pairslim{padding:9px 12px;font-size:15px;border:1.5px solid var(--rule);margin:0 0 12px}
+/* The New category box: Expense, Income or Both as three buttons. */
+.fckind{display:flex;gap:6px}
+.fckind button{flex:1;min-width:0;padding:9px 2px;border-radius:8px;
+  border:1.5px solid var(--rule);background:#fff;color:var(--ink);font-size:15px}
+.fckind button[aria-pressed="true"]{background:var(--hull);border-color:var(--hull);color:#F2EFE4}
+#fcHits:empty{display:none}
+#fcHits .menuitem{padding:10px 12px;font-size:16px}
 
 /* How much of an imported amount is still unaccounted for. Green when the
    split adds up, red when it has gone past. */
@@ -5889,6 +5917,13 @@ function openHelp(where){
   so a batch you were halfway through is easy to pick up again. Each one you sort
   out drops off the list. Transfers are never flagged: money moving between your
   own accounts was not spent on anything.</p>
+  <p>On a transaction, <strong>What it was for</strong> has a line for each
+  thing, with its category and amount; <strong>Another line</strong> splits one
+  amount across several. The last choice in every Category list is
+  <strong>+ New category&hellip;</strong>: give it a name, a code if you like,
+  Expense, Income or Both, and Business, and it goes straight onto that line.
+  Anything you already have with a name like it shows as you type, so you can
+  use that instead.</p>
   <p>Finances is there for everyone using the app, and <strong>an account
   belongs to whoever made it</strong>. Yours is private: nobody else sees a penny
   of it until you say so under <strong>Settings &rsaquo; Finances &rsaquo;
@@ -23569,7 +23604,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.11.30.3';
+const APP_VERSION='2026.12.01.1';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){
@@ -26177,9 +26212,14 @@ async function editTxn(id){
   // A bank file says nothing about how you paid. Debit card is right far more
   // often than not; nothing is written until you save.
   if(!TX.pay_method) TX.pay_method='debit card';
+  // One amount a line (ML443): a line saved with a quantity comes in as its
+  // total, the right way round for this kind of transaction. A line that took
+  // something off, such as a discount, keeps its minus.
+  const sg=kindOf(t.kind).sign;
   TXL=lines
     .map(l=>({id:l.id, category_id:l.category_id, description:l.description||'',
-              qty:Number(l.qty), amount:Number(l.amount), business:!!l.business}));
+              qty:1, amount:Math.round(sg*(Number(l.qty)||1)*Number(l.amount||0)*100)/100,
+              business:!!l.business}));
   if(!TXL.length) TXL=[blankLine()];
   if(arr(TX.photos).length) await signPaths(arr(TX.photos).map(x=>x.path));
   // The other half of a transfer, so it can be shown and kept in step.
@@ -26198,7 +26238,7 @@ function showTxnEditor(title){
 }
 
 function txnTotal(){
-  return TXL.reduce((s,l)=>s+Math.round(Number(l.qty||0)*Number(l.amount||0)*100)/100,0);
+  return TXL.reduce((s,l)=>s+Math.round(Number(l.qty||1)*Number(l.amount||0)*100)/100,0);
 }
 
 function renderTxnEditor(){
@@ -26206,24 +26246,22 @@ function renderTxnEditor(){
   const isTransfer = TX.kind==='transfer';
   const live=ACCOUNTS.filter(a=>a.active||a.id===TX.account_id);
 
+  // The last choice makes a new category on the spot (ML443).
   const catOpts=(sel,kind)=>`<option value="">Category…</option>`+
     FCATS.filter(c=>c.active!==false)
-      .filter(c=>kind==='income'?c.kind!=='expense':(kind==='expense'?c.kind!=='income':true))
+      .filter(c=>catSuits(c,kind))
       .map(c=>`<option value="${c.id}" ${String(sel)===String(c.id)?'selected':''}>${
-        esc((c.code?c.code+' — ':'')+c.name)}</option>`).join('');
+        esc((c.code?c.code+' — ':'')+c.name)}</option>`).join('')+
+    `<option value="new">+ New category…</option>`;
 
-  // The headings only fit on a wide screen, so on a phone each number carries
-  // its own little label. An unlabelled box of digits is a guess waiting to
-  // happen.
+  // Description, category and one amount (ML443: no Qty). On a phone the
+  // description goes across the top and the other two share the row under it.
   const line=(l,i)=>`<div class="lrow">
     <input data-ld="${i}" value="${esc(l.description)}" placeholder="What was it?"
       list="descList" aria-label="Description">
     <select data-lc="${i}" aria-label="Category">${catOpts(l.category_id,TX.kind)}</select>
-    <label class="ll"><span>Qty</span>
-      <input data-lq="${i}" value="${l.qty}" inputmode="decimal" aria-label="Quantity"></label>
-    <label class="ll"><span>Each</span>
-      <input data-la="${i}" value="${l.amount?Math.abs(l.amount):''}" inputmode="decimal"
-        placeholder="0.00" aria-label="Amount each"></label>
+    <input data-la="${i}" value="${l.amount?l.amount:''}" inputmode="decimal"
+      placeholder="0.00" aria-label="Amount">
     <button class="x" data-lx="${i}" aria-label="Remove this line"
       ${TXL.length<2?'disabled':''}>&times;</button>
   </div>`;
@@ -26237,51 +26275,41 @@ function renderTxnEditor(){
   <div class="kindpick">${FIN_KINDS.map(k=>`<button class="chip" data-kind="${k.k}"
     aria-pressed="${TX.kind===k.k}">${k.label}</button>`).join('')}</div>
 
-  <div class="card">
-    <div class="setrow"><label style="flex:0 0 38%;color:var(--muted)">Date</label>
-      <input type="date" id="txDate" value="${esc(TX.tdate)}"></div>
+  <div class="card"><div class="txf">
+    <label>Date<input type="date" id="txDate" value="${esc(TX.tdate)}"></label>
+    ${isTransfer?`
+    <label>Arrived on<input type="date" id="txDate2" value="${esc(TX.to_date||TX.tdate)}"></label>`:`
+    <label>How<select id="txMethod">${PAY_METHODS.map(m=>`<option value="${m}"
+      ${TX.pay_method===m?'selected':''}>${m.charAt(0).toUpperCase()+m.slice(1)}</option>`).join('')}</select></label>`}
 
-    <div class="setrow"><label style="flex:0 0 38%;color:var(--muted)">${
-      isTransfer?'Out of':'Account'}</label>
+    <label class="wide">${isTransfer?'Out of':'Account'}
       <select id="txAcc">${live.map(a=>`<option value="${a.id}"
-        ${a.id===TX.account_id?'selected':''}>${esc(a.name)} (${esc(a.currency)})</option>`).join('')}</select></div>
+        ${a.id===TX.account_id?'selected':''}>${esc(a.name)} (${esc(a.currency)})</option>`).join('')}</select></label>
 
     ${isTransfer?`
-    <div class="setrow"><label style="flex:0 0 38%;color:var(--muted)">Into</label>
+    <label class="wide">Into
       <select id="txAcc2"><option value="">Choose…</option>${live
         .filter(a=>a.id!==TX.account_id)
         .map(a=>`<option value="${a.id}" ${String(TX.to_account_id)===String(a.id)?'selected':''}>${
-          esc(a.name)} (${esc(a.currency)})</option>`).join('')}</select></div>
-    <div class="setrow"><label style="flex:0 0 38%;color:var(--muted)">Arrived on</label>
-      <input type="date" id="txDate2" value="${esc(TX.to_date||TX.tdate)}"></div>
-    <div class="field"><dd style="color:var(--muted);font-size:14px">
-      Money often leaves one bank a day or two before it reaches the other, and
-      the two sides reconcile against their own statements. Leave the arrival
-      date as it is if they landed together.</dd></div>`:''}
+          esc(a.name)} (${esc(a.currency)})</option>`).join('')}</select></label>
+    <p class="txnote">Money often leaves one bank a day or two before it reaches
+      the other, and the two sides reconcile against their own statements. Leave
+      the arrival date as it is if they landed together.</p>`:`
+    <div class="wide"><span>${TX.kind==='income'?'From':'Paid to'}</span>
+      <button class="btn pick" id="txPayee">${
+        esc(payeeName(TX.payee_id)||'Choose…')}</button></div>`}
 
-    ${!isTransfer?`
-    <div class="setrow"><label style="flex:0 0 38%;color:var(--muted)">${
-      TX.kind==='income'?'From':'Paid to'}</label>
-      <button class="btn" id="txPayee" style="border:1.5px solid var(--rule);text-align:left;
-        padding:9px 10px;font-size:16px;font-weight:400">${
-        esc(payeeName(TX.payee_id)||'Choose…')}</button></div>
-
-    <div class="setrow"><label style="flex:0 0 38%;color:var(--muted)">How</label>
-      <select id="txMethod">${PAY_METHODS.map(m=>`<option value="${m}"
-        ${TX.pay_method===m?'selected':''}>${m.charAt(0).toUpperCase()+m.slice(1)}</option>`).join('')}</select></div>`:''}
-
-    <div class="setrow"><label style="flex:0 0 38%;color:var(--muted)">Reference</label>
-      <input id="txRef" value="${esc(TX.reference||'')}" placeholder="Optional"></div>
-
-    <div class="checks" style="padding:10px 14px"><label>
-      <input type="checkbox" id="txBiz" ${TX.business?'checked':''}> Business</label></div>
-  </div>
+    <div class="wide"><span>Reference</span>
+      <span class="refrow"><input id="txRef" value="${esc(TX.reference||'')}"
+          placeholder="Optional" aria-label="Reference">
+        <label class="bizbox"><input type="checkbox" id="txBiz" ${TX.business?'checked':''}>
+          Business</label></span></div>
+  </div></div>
 
   ${TX.id&&!TX.transfer_id?`
-    <button class="btn" id="txPair" style="border:1.5px solid var(--rule)">
-      This is money moved between my own accounts&hellip;</button>
-    <p class="coords" style="text-align:center;margin:8px 0 18px">
-      Joins it to the other side, wherever that landed.</p>`:''}
+    <button class="btn pairslim" id="txPair"
+      title="Joins it to the other side, wherever that landed.">
+      This is money moved between my own accounts&hellip;</button>`:''}
 
   ${isTransfer?`
   <div class="card"><h3>Amount</h3>
@@ -26301,11 +26329,11 @@ function renderTxnEditor(){
       &mdash; which is rarely the rate you would find published anywhere.</dd></div>`:''}
   </div>`:`
   <div class="card"><h3>What it was for</h3>
-    <div class="lhead"><span>Description</span><span>Category</span><span>Qty</span>
-      <span>Each</span><span></span></div>
+    <div class="lhead"><span>Description</span><span>Category</span>
+      <span>Amount</span><span></span></div>
     <div class="lines" id="txLines">${TXL.map(line).join('')}</div>
     <div class="setadd">
-      <button class="btn" id="txAddLine" style="border:1.5px solid var(--rule)">Another line</button>
+      <button class="btn" id="txAddLine" style="border:1.5px solid var(--rule);padding:10px;font-size:16px">Another line</button>
     </div>
     <div class="field" style="font-weight:700;font-size:17px">
       <dt style="color:var(--muted)">Total</dt>
@@ -26401,7 +26429,9 @@ function rateWords(outCur,inCur,out,inn){
 
 function paintTotals(){
   const cur=accCur(TX.account_id), sign=kindOf(TX.kind).sign;
-  const sum=Math.round(Math.abs(txnTotal())*100)/100;
+  // The lines are kept the right way round for the kind (ML443), so a line
+  // with a minus in front, a discount say, comes off the total.
+  const sum=Math.round(txnTotal()*100)/100;
   const t=$('txTotal'); if(t) t.textContent=money(sign*sum,cur);
 
   const rr=$('trRate');
@@ -26451,10 +26481,13 @@ function flushTxn(){
     TX.to_amount = inn || out;
   } else {
     b.querySelectorAll('[data-ld]').forEach(el=>{ TXL[+el.dataset.ld].description=el.value.trim(); });
-    b.querySelectorAll('[data-lc]').forEach(el=>{
+    // "+ New category…" is not a category: the line keeps what it had.
+    b.querySelectorAll('[data-lc]').forEach(el=>{ if(el.value==='new') return;
       TXL[+el.dataset.lc].category_id=el.value?Number(el.value):null; });
-    b.querySelectorAll('[data-lq]').forEach(el=>{ TXL[+el.dataset.lq].qty=num(el.value)||1; });
-    b.querySelectorAll('[data-la]').forEach(el=>{ TXL[+el.dataset.la].amount=Math.abs(num(el.value)); });
+    // One amount a line (ML443). A minus in front keeps it: a line that takes
+    // something off, which a minus quantity used to do.
+    b.querySelectorAll('[data-la]').forEach(el=>{
+      const l=TXL[+el.dataset.la]; l.qty=1; l.amount=num(el.value); });
   }
 }
 
@@ -26492,10 +26525,11 @@ async function saveTxn(){
         if(error) throw error;
         id=data.id;
       }
+      // Each line is one amount, the right way round for the kind (ML443).
       const rows=TXL.filter(l=>l.amount).map((l,i)=>({
         transaction_id:id, category_id:l.category_id,
-        description:l.description||null, qty:Number(l.qty)||1,
-        amount:sign*Math.abs(Number(l.amount)),
+        description:l.description||null, qty:1,
+        amount:Math.round(sign*(Number(l.qty)||1)*Number(l.amount)*100)/100,
         business:TX.business, sort:i }));
       const {error:le}=await sb.from('transaction_items').insert(rows);
       if(le) throw le;
@@ -26797,6 +26831,131 @@ async function splitTransfer(tx){
   for(const r of (rows||[])) if(Number(r.total)>0)
     await sb.from('transactions').update({kind:'income'}).eq('id',r.id);
   return true;
+}
+
+/* Which categories belong in a transaction's list: income ones on income,
+   spending ones on an expense, all of them on a refund. */
+function catSuits(c,kind){
+  return kind==='income' ? c.kind!=='expense' : (kind==='expense' ? c.kind!=='income' : true);
+}
+// Picking a category that is marked as business ticks the box for you. It can
+// always be unticked — it is a head start, not a ruling.
+function catTicksBusiness(id){
+  const cat=FCATS.find(x=>String(x.id)===String(id));
+  const box=$('txBiz');
+  if(cat&&cat.business&&box&&!box.checked){
+    box.checked=true; TX.business=true;
+    toast('Marked as business — untick it if that is wrong');
+  }
+}
+
+/* ---------- A new category, from a line of a transaction (ML443) ----------
+   The last choice in every Category list. Name, code, type and business in
+   one go, so there is no trip to Settings and back, and it is the same
+   category Settings > Finances makes. Anything already called something like
+   it shows as you type, so a near-copy is one tap from being avoided. */
+async function newCatForLine(i,sel){
+  sel.value=TXL[i]&&TXL[i].category_id?String(TXL[i].category_id):'';
+  flushTxn();
+  const id=await newCategoryBox(TX.kind, !!TX.business);
+  if(id==null||!TXL[i]) return;
+  flushTxn();
+  TXL[i].category_id=id;
+  renderTxnEditor();
+  catTicksBusiness(id);
+}
+
+function newCategoryBox(kind,biz){
+  return new Promise(resolve=>{
+    let K = kind==='income' ? 'income' : 'expense';
+    const box=document.createElement('div');
+    box.className='daypick typing';
+    box.innerHTML=`<div class="inner">
+      <p class="dsec" style="padding-top:0">New category</p>
+      <div class="txf" style="padding:0">
+        <label class="wide">Name<input id="fcName" autocomplete="off"
+          placeholder="Competitions"></label>
+        <div class="wide" id="fcHits"></div>
+        <label>Code<input id="fcCode" autocomplete="off" placeholder="Optional"></label>
+        <div><span>&nbsp;</span><label class="bizbox"><input type="checkbox" id="fcBiz"
+          ${biz?'checked':''}> Business</label></div>
+        <div class="wide"><span>Type</span><span class="fckind">${
+          [['expense','Expense'],['income','Income'],['both','Both']].map(([k,w])=>
+            `<button type="button" data-fck="${k}" aria-pressed="${k===K}">${w}</button>`).join('')
+        }</span></div>
+      </div>
+      <button class="btn primary" id="fcAdd" style="margin-top:14px">Add and use it</button>
+      <button class="btn" id="fcCancel" style="margin-top:8px">Cancel</button></div>`;
+    document.body.appendChild(box);
+    const q=box.querySelector('#fcName'), hits=box.querySelector('#fcHits');
+    const done=v=>{ box.remove(); resolve(v); };
+    const low=s=>String(s||'').trim().toLowerCase();
+
+    const draw=()=>{
+      const s=low(q.value);
+      const list=s?FCATS.filter(c=>low(c.name).includes(s)||(c.code&&low(c.code).includes(s))).slice(0,6):[];
+      hits.innerHTML=list.length?`<span>You already have (tap one to use it):</span>`+
+        list.map(c=>`<button type="button" class="menuitem" data-fcuse="${c.id}">${
+          esc((c.code?c.code+' — ':'')+c.name)}${catSuits(c,kind)?'':
+          ` <span style="color:var(--muted)">(${c.kind==='income'?'income':'spending'} only)</span>`
+        }</button>`).join(''):'';
+    };
+    q.oninput=draw;
+
+    // An existing one that doesn't belong in this list is made "both" first, or
+    // brought back if it had been put away, so it can show on this line.
+    const useOld=async c=>{
+      const fix={};
+      if(!catSuits(c,kind)) fix.kind='both';
+      if(c.active===false) fix.active=true;
+      if(fix.kind&&!confirm(`"${c.name}" is for ${c.kind==='income'?'income':'spending'}`
+        +' only. Make it both, so it can go here too?')) return;
+      if(Object.keys(fix).length){
+        const {error}=await sb.from('categories').update(fix).eq('id',c.id);
+        if(error){ toast('Could not change that'); console.error(error); return; }
+        Object.assign(c,fix);
+      }
+      done(c.id);
+    };
+
+    let busy=false;
+    const add=async()=>{
+      if(busy) return;
+      const name=q.value.trim();
+      if(!name){ toast('Type a name first'); q.focus(); return; }
+      const same=FCATS.find(c=>low(c.name)===low(name));
+      if(same) return useOld(same);
+      busy=true;
+      const rec={name, code:box.querySelector('#fcCode').value.trim()||null, kind:K,
+        business:box.querySelector('#fcBiz').checked, created_by:ME.id};
+      const {data,error}=await sb.from('categories').insert(rec).select().single();
+      if(error||!data){
+        // Someone else may have just made one with that name: use theirs.
+        const all=await sb.from('categories').select('*').order('sort').order('name');
+        if(all&&!all.error&&all.data) FCATS=catsInOrder(all.data);
+        const hit=FCATS.find(c=>low(c.name)===low(name));
+        busy=false;
+        if(hit) return useOld(hit);
+        toast('Could not add that'); console.error(error); return;
+      }
+      FCATS=catsInOrder(FCATS.concat(data));
+      toast('Category added');
+      done(data.id);
+    };
+
+    q.onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); add(); } };
+    box.onclick=ev=>{
+      const u=ev.target.closest('[data-fcuse]');
+      if(u){ const c=FCATS.find(x=>String(x.id)===u.dataset.fcuse); if(c) useOld(c); return; }
+      const k=ev.target.closest('[data-fck]');
+      if(k){ K=k.dataset.fck;
+        box.querySelectorAll('[data-fck]').forEach(b=>b.setAttribute('aria-pressed',String(b===k)));
+        return; }
+      if(ev.target.id==='fcAdd') return add();
+      if(ev.target.id==='fcCancel'||ev.target===box) return done(undefined);
+    };
+    setTimeout(()=>q.focus(),60);
+  });
 }
 
 /* ---------- Choosing a payee ---------- */
@@ -28459,7 +28618,7 @@ $('moneyEdBody').addEventListener('click',async ev=>{
     // Splitting one amount across several lines: whatever is left over starts
     // in the new line, so a three-way split is two numbers typed, not three.
     if(TX.target){
-      const left=Math.round((TX.target-Math.abs(txnTotal()))*100)/100;
+      const left=Math.round((TX.target-txnTotal())*100)/100;
       if(left>0) l.amount=left;
     }
     TXL.push(l); renderTxnEditor();
@@ -28521,17 +28680,13 @@ $('moneyEdBody').addEventListener('input',ev=>{
 // The account and the kind change what the rest of the form looks like.
 $('moneyEdBody').addEventListener('change',ev=>{
   if(['txAcc','txAcc2'].includes(ev.target.id)){ flushTxn(); renderTxnEditor(); return; }
-  // Picking a category that is marked as business ticks the box for you. It can
-  // always be unticked — it is a head start, not a ruling.
   const c=ev.target.closest('[data-lc]');
-  if(c&&ev.target.value){
-    const cat=FCATS.find(x=>String(x.id)===String(ev.target.value));
-    const box=$('txBiz');
-    if(cat&&cat.business&&box&&!box.checked){
-      box.checked=true; TX.business=true;
-      toast('Marked as business — untick it if that is wrong');
-    }
-  }
+  if(!c) return;
+  // The last choice in the list makes a new category for this line (ML443).
+  if(c.value==='new'){ newCatForLine(+c.dataset.lc, c); return; }
+  // Kept straight away, so the line knows its category whatever happens next.
+  TXL[+c.dataset.lc].category_id=c.value?Number(c.value):null;
+  if(c.value) catTicksBusiness(c.value);
 });
 
 $('reconBody').addEventListener('click',async ev=>{

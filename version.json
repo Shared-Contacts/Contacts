@@ -1,6 +1,12 @@
 {
-  "version": "2026.12.02.1",
+  "version": "2026.12.02.2",
   "history": [
+    {
+      "version": "2026.12.02.2",
+      "changes": [
+        "Cargo: put your letters in your own order by holding one and sliding it along your rack. The order stays as you left it."
+      ]
+    },
     {
       "version": "2026.12.02.1",
       "changes": [

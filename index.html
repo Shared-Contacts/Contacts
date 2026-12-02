@@ -1224,6 +1224,9 @@ body:has(#lkPlay:not(.hidden)) #verBar{display:none}
 .cgtile.swap{transform:translateY(-7px);box-shadow:0 0 0 3px #F08A80,0 9px 12px rgba(0,0,0,.4)}
 .cgtile.swap::after{content:'Swap';position:absolute;left:0;right:0;bottom:-18px;font-size:12px;font-weight:800;color:#FFD6D1}
 .cgtile.gone{background:transparent;color:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.28)}
+/* Held and slid along the rack (ML462): it lifts and follows the finger. */
+.cgtile{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cgtile.drag{z-index:5;transition:none;box-shadow:0 0 0 3px #E8BE2E,0 12px 16px rgba(0,0,0,.45)}
 .cgempty{color:#F2EFE4;font-size:14px;padding:12px 0}
 .cgctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:600px;margin:0 auto 8px}
 .cgctl button{min-height:42px;padding:0 15px;border-radius:10px;border:1.5px solid var(--rule);background:#fff;
@@ -6969,7 +6972,9 @@ function openHelp(where){
   making and what they score. Then tap <strong>Play &hellip;</strong> at the bottom:
   your letters are filled up from the bag and the turn passes on. <strong>Zoom
   in</strong> makes the board twice the size, in a box you can scroll about;
-  <strong>Shuffle</strong> mixes up your letters.</p>
+  <strong>Shuffle</strong> mixes up your letters. To put them in your own order,
+  press and hold a letter and slide it along your rack; this phone keeps that
+  order for the game.</p>
   <p><strong>A word:</strong> the first goes across or down the middle square
   (&#9670;) and is at least two letters. After that, your letters go in one line,
   across or down, with no gaps, and must join what is already on the board. Every
@@ -18566,13 +18571,102 @@ const cgKnown = w => !!CG_WORDS && CG_WORDS.has(String(w).toLowerCase());
 // only). Each has a key, so a letter put on the board knows which it was.
 function cgSetRack(id,tiles){
   const want=String(tiles||'').replace(/[^A-Z?]/g,'').split('');
-  const old=CG_RACK&&CG_RACK.id===Number(id)?CG_RACK.list:[], left=want.slice(), list=[];
-  old.forEach(t=>{ const i=left.indexOf(t.l); if(i>=0){ list.push(t); left.splice(i,1); } });
+  // Opened afresh: the letters in the order you last left them (ML462).
+  const old=CG_RACK&&CG_RACK.id===Number(id)?CG_RACK.list:cgSavedOrder(id).split('').map(l=>({l})),
+    left=want.slice(), list=[];
+  old.forEach(t=>{ const i=left.indexOf(t.l); if(i>=0){ list.push(t.k?t:{k:++CG_KEY, l:t.l}); left.splice(i,1); } });
   left.forEach(l=>list.push({k:++CG_KEY, l}));
   CG_RACK={id:Number(id), list};
   CG_PUT=CG_PUT.filter(p=>list.some(t=>t.k===p.k));
   if(CG_SEL!=null&&!list.some(t=>t.k===CG_SEL)) CG_SEL=null;
+  cgSaveOrder();
 }
+/* ---------- your letters in your own order (ML462, 2 Dec 2026) ----------
+   Hold a letter on the rack, slide it along and let go. The order is this
+   phone's alone (nobody else sees your rack), kept for each game, so it is
+   as you left it when the app is opened again. A quick tap still picks a
+   letter up, and holding one without moving it is a tap too. */
+let CG_DRAG=null;
+const cgOrderKey = id => 'cgRack:'+Number(id)+':'+(ME&&ME.id);
+function cgSaveOrder(){
+  if(!CG_RACK) return;
+  try{ localStorage.setItem(cgOrderKey(CG_RACK.id), CG_RACK.list.map(t=>t.l).join('')); }catch(e){}
+}
+function cgSavedOrder(id){ try{ return localStorage.getItem(cgOrderKey(id))||''; }catch(e){ return ''; } }
+function cgForgetOrder(id){ try{ localStorage.removeItem(cgOrderKey(id)); }catch(e){} }
+const cgRackKeys = rack => [...rack.querySelectorAll('[data-cgk]')].map(x=>Number(x.dataset.cgk));
+function cgTileDown(ev,el){
+  if(ev.button>0||CG_DRAG||el.disabled||CG_BUSY) return;
+  CG_DRAG={el, x0:ev.clientX, y0:ev.clientY, x:ev.clientX, lifted:false, hold:setTimeout(cgTileLift,350)};
+  window.addEventListener('pointermove',cgTileMove);
+  window.addEventListener('pointerup',cgTileUp);
+  window.addEventListener('pointercancel',cgTileUp);
+}
+function cgTileLift(){
+  const d=CG_DRAG; if(!d) return;
+  d.hold=null;
+  if(!d.el.isConnected){ cgTileDrop(); return; }
+  const r=d.el.getBoundingClientRect();
+  d.lifted=true; d.rack=d.el.parentElement; d.off=d.x0-(r.left+r.width/2);
+  d.before=cgRackKeys(d.rack).join(',');
+  d.el.classList.add('drag'); document.body.classList.add('jobdrag');
+  try{ if(navigator.vibrate) navigator.vibrate(15); }catch(e){}
+  cgTilePlace(d);
+}
+// The held letter goes between the two whose middles it is between, and
+// sits under the finger, lifted.
+function cgTilePlace(d){
+  const el=d.el, rack=d.rack, mid=d.x-d.off;
+  el.style.transform='';
+  for(let moved=true;moved;){
+    moved=false;
+    const p=el.previousElementSibling, n=el.nextElementSibling;
+    if(p&&p.dataset.cgk){ const b=p.getBoundingClientRect();
+      if(mid<b.left+b.width/2){ rack.insertBefore(el,p); moved=true; continue; } }
+    if(n&&n.dataset.cgk){ const b=n.getBoundingClientRect();
+      if(mid>b.left+b.width/2){ rack.insertBefore(n,el); moved=true; } }
+  }
+  const r=el.getBoundingClientRect(), box=rack.getBoundingClientRect();
+  const dx=Math.max(box.left-r.left,Math.min(box.right-r.right,mid-(r.left+r.width/2)));
+  el.style.transform='translate('+dx+'px,-9px) scale(1.06)';
+}
+function cgTileMove(ev){
+  const d=CG_DRAG; if(!d) return;
+  if(!d.lifted){ if(Math.hypot(ev.clientX-d.x0,ev.clientY-d.y0)>8) cgTileDrop(); return; }
+  d.x=ev.clientX; cgTilePlace(d);
+}
+function cgTileDrop(){
+  const d=CG_DRAG; CG_DRAG=null;
+  window.removeEventListener('pointermove',cgTileMove);
+  window.removeEventListener('pointerup',cgTileUp);
+  window.removeEventListener('pointercancel',cgTileUp);
+  if(!d) return null;
+  clearTimeout(d.hold);
+  if(d.lifted){ d.el.style.transform=''; d.el.classList.remove('drag'); document.body.classList.remove('jobdrag'); }
+  return d;
+}
+function cgTileUp(){
+  const d=cgTileDrop();
+  if(!d||!d.lifted) return;
+  const keys=cgRackKeys(d.rack);
+  if(keys.join(',')!==d.before){
+    // The letting go must not also pick the letter up; a tap on another
+    // letter straight after is a tap as usual.
+    const eat=ev=>{ if(!d.el.contains(ev.target)) return; ev.preventDefault(); ev.stopPropagation(); };
+    document.addEventListener('click',eat,true);
+    setTimeout(()=>document.removeEventListener('click',eat,true),400);
+    const at=new Map(keys.map((k,i)=>[k,i]));
+    if(CG_RACK&&CG_RACK.list.every(t=>at.has(t.k))){
+      CG_RACK.list.sort((a,b)=>at.get(a.k)-at.get(b.k)); cgSaveOrder(); }
+  }
+  // Drawn again once the click has been and gone: held still and let go is a
+  // tap, and the letter it lands on must still be there to pick up.
+  setTimeout(cgPaint,0);
+}
+// While a letter is lifted the finger moves it, not the screen. This has to
+// be in place before the touch starts, or the phone will not let it stop a scroll.
+window.addEventListener('touchmove',ev=>{
+  if(CG_DRAG&&CG_DRAG.lifted&&ev.cancelable) ev.preventDefault(); },{passive:false});
 const cgMyTiles = id => CG_RACK&&CG_RACK.id===Number(id) ? CG_RACK.list : null;
 async function cgFetchRack(id){
   const {data,error}=await sb.rpc('cargo_rack',{g:Number(id)});
@@ -18664,6 +18758,7 @@ function cgTakeBack(){ CG_PUT=[]; CG_SEL=null; cgPaint(); }
 function cgShuffle(){
   const list=CG_RACK&&CG_RACK.list; if(!list) return;
   for(let i=list.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [list[i],list[j]]=[list[j],list[i]]; }
+  cgSaveOrder();
   cgPaint();
 }
 // A blank: which letter it is to be. Resolves the letter, or null.
@@ -18929,6 +19024,7 @@ function cgOverHtml(g){
 const CG_ZOOM_ICON=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>`;
 function cgPaint(){
   const b=$('cgBody'); if(!b||$('cgPlay').classList.contains('hidden')) return;
+  if(CG_DRAG&&CG_DRAG.lifted) return;   // painted again when it is let go
   const g=lkGame(CG_CUR), me=g&&lkMe(g.id);
   const ask=b.querySelector('.lkask');
   if(!g||!me){
@@ -18938,7 +19034,7 @@ function cgPaint(){
   }
   const ps=lkPlayers(g.id), playing=g.status==='playing', roller=playing?lkRoller(g):null, mine=playing&&roller===ME.id;
   const bd=cgBoard(g), tiles=cgMyTiles(g.id);
-  if(!playing){ CG_PUT=[]; CG_SEL=null; CG_SWAP=null; }
+  if(!playing){ CG_PUT=[]; CG_SEL=null; CG_SWAP=null; cgForgetOrder(g.id); }
   if(!mine) CG_SWAP=null;
   const put=CG_PUT, m=cgMove(bd.cells,put);
   const lastAt=new Set(bd.last&&bd.last.k==='play'?bd.last.t.map(([r,c])=>r+','+c):[]);
@@ -19005,7 +19101,8 @@ function cgPaint(){
   const wrap=b.querySelector('.cgwrap');
   if(wrap&&CG_ZOOM){ wrap.scrollLeft=sx; wrap.scrollTop=sy; }
   b.querySelectorAll('[data-cg]').forEach(x=>x.onclick=()=>{ const [r,c]=x.dataset.cg.split(',').map(Number); cgTapSquare(r,c); });
-  b.querySelectorAll('[data-cgk]').forEach(x=>x.onclick=()=>cgTapTile(Number(x.dataset.cgk)));
+  b.querySelectorAll('[data-cgk]').forEach(x=>{ x.onclick=()=>cgTapTile(Number(x.dataset.cgk));
+    x.onpointerdown=ev=>cgTileDown(ev,x); x.oncontextmenu=ev=>ev.preventDefault(); });
   const on=(id,f)=>{ const e=$(id); if(e) e.onclick=f; };
   on('cgZoom',()=>cgZoom(!CG_ZOOM)); on('cgBack1',cgTakeBack); on('cgMix',cgShuffle); on('cgSwap',cgSwapStart);
   on('cgSwapNo',cgSwapStop); on('cgSwapGo',cgSwapGo); on('cgPass',cgPass); on('cgGo',cgPlay); on('cgStop',cgStop);
@@ -24407,7 +24504,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.02.1';
+const APP_VERSION='2026.12.02.2';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){

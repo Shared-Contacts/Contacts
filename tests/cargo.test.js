@@ -1,8 +1,9 @@
 // MY Games: Cargo (ML458, step 73, 2 Dec 2026): a word game of our own for 2
 // to 6 players, a phone each. Seven letters each from a bag of 100, words
 // across and down a board of 15 by 15, bonus squares, a blank or two, and a
-// British word list that can be overruled ("Play it anyway", marked for
-// everyone). lkfake.js stands in for step 73's functions here, with the same
+// British word list: only words in it can be played (ML465, 2026.12.02.3;
+// before that "Play it anyway" let one through, marked for everyone, and old
+// moves still show the star). lkfake.js stands in for step 73's functions here, with the same
 // rules; window.__who plays Sandra. And (ML462, 2026.12.02.2) your letters put
 // in your own order by holding one and sliding it along the rack. twocargo.test.js plays it on two phones
 // against the real SQL.
@@ -303,10 +304,10 @@ const worth = s => s.split('').reduce((a, l) => a + (WORTH[l] ?? 1), 0);
   console.log('\nPlaying a word');
   await word('CANAL', 7, 5);
   await ev(() => { CG_WORDS = null; CG_WORDS_P = null; window.__realFetch = window.fetch; window.fetch = () => Promise.reject(new TypeError('Failed to fetch')); });
-  answer = false; asked.length = 0; await clear();
+  answer = true; asked.length = 0; await clear(); await clearToasts();
   await tap('#cgGo'); await settle(400);
-  ok('with no word list to check against, it asks before playing', asked.some(a => /The word list couldn’t be fetched to check your words: check your signal\. Play it anyway\?/.test(a))
-    && !(await rpcs('cargo_play')).length && await status() === 'CANAL 14 = 14');
+  ok('with no word list to check against, nothing is played: it says to try again, nothing asked', /The word list couldn’t be fetched to check your words: check your signal and try again/.test(await toasts())
+    && !asked.length && !(await rpcs('cargo_play')).length && await status() === 'CANAL 14 = 14' && await ev(() => CG_PUT.length === 5 && !CG_BUSY));
   await ev(() => { window.fetch = window.__realFetch; CG_WORDS = new Set(['canal', 'canals', 'boaters', 'at', 'aa']); });
   answer = true; asked.length = 0; await clear();
   await tap('#cgGo'); await settle(700);
@@ -355,16 +356,22 @@ const worth = s => s.split('').reduce((a, l) => a + (WORTH[l] ?? 1), 0);
   ok('  E: it goes down as an E, marked as a blank, with no worth on it', /blank/.test(s.cls) && s.t === 'E' && /\(a blank\)/.test(s.l));
   await put('T', 9, 10);
   ok('SET down from Sandra’s S: 1 + 0 + 1 is 2', await status() === 'SET 2 = 2' && await text('#cgGo') === 'Play SET for 2');
-  answer = false; asked.length = 0; await clear();
+  answer = true; asked.length = 0; await clear(); await clearToasts();
   await tap('#cgGo'); await settle(400);
-  ok('SET isn’t in this word list, so it asks first', asked.some(a => a === 'SET isn’t in the word list. Play it anyway? Everyone will see it marked.'));
-  ok('  Change it plays nothing and leaves your letters where they are', !(await rpcs('cargo_play')).length && await status() === 'SET 2 = 2');
-  answer = true; asked.length = 0; await clear();
+  ok('SET isn’t in this word list: it says so, with nothing to ask and no way to play it anyway', /SET isn’t in the word list/.test(await toasts())
+    && !asked.length && !(await there('#cgBody .lkask')));
+  ok('  nothing is played, and your letters stay where they are to change', !(await rpcs('cargo_play')).length && await status() === 'SET 2 = 2'
+    && await ev(() => CG_PUT.length === 2 && !CG_BUSY) && await text('#cgGo') === 'Play SET for 2');
+  await ev(() => { CG_WORDS.add('set'); });
+  await clear(); await clearToasts();
   await tap('#cgGo'); await settle(700);
   const p2 = await rpcs('cargo_play');
-  ok('  Play it anyway plays it, the blank as a small e, SET marked as not in the list', p2.length === 1 && JSON.stringify(p2[0].m) === JSON.stringify({
-    t: [[8, 10, 'e'], [9, 10, 'T']], s: 2, w: ['SET'], odd: ['SET'] }), JSON.stringify(p2[0]));
-  ok('  everyone sees it marked with a star', await lastLine() === 'You played SET* for 2 (* not in the word list)' && await there('#cgBody .pdjust .odd'));
+  ok('  once SET is in the list it plays, the blank as a small e, nothing marked', p2.length === 1 && JSON.stringify(p2[0].m) === JSON.stringify({
+    t: [[8, 10, 'e'], [9, 10, 'T']], s: 2, w: ['SET'], odd: [] }), JSON.stringify(p2[0]));
+  ok('  and it says so without a star', await lastLine() === 'You played SET for 2' && !(await there('#cgBody .pdjust .odd')));
+  const oldStar = await ev(g => { const x = JSON.parse(JSON.stringify(lkGame(g))); x.board.last = Object.assign({}, x.board.last, { w: ['SET'], odd: ['SET'] });
+    const d = document.createElement('div'); d.innerHTML = cgLastLine(x, lkPlayers(g)); return d.textContent; }, G1);
+  ok('a word played with a star before this rule still shows its star', oldStar === 'You played SET* for 2 (* not in the word list)', oldStar);
   const await_r = await rack();
   ok('  the blank and the T are off your rack, two new letters in their place', await_r.length === 7 && 'SEIOU'.split('').every(l => await_r.includes(l)) && !await_r.includes('T'), await_r);
   ok('the server was told only what was put down, never the rack', await ev(() => !window.__writes.some(w => w.op === 'rpc' && /^cargo_(play|pass)$/.test(w.name) && 'rack' in (w.args || {}))));
@@ -520,7 +527,7 @@ const worth = s => s.split('').reduce((a, l) => a + (WORTH[l] ?? 1), 0);
   await ev(() => { window.__rpc = window.__rpcWas; });
   await ev(async id => { await cgReload(id); await cgFetchRack(id); cgPaint(); }, G4); await settle(200);
   ok('  and the refresh brings them back', await rack() === 'CANALS?');
-  await clear(); await word('AN', 7, 7);
+  await clear(); await word('AN', 7, 7); await ev(() => CG_WORDS.add('an'));
   await ev(g => { window.__who = 'sandra'; window.__rpc('stop_game', { g }); window.__who = null; }, G4);
   await clearToasts(); await tap('#cgGo'); await settle(600);
   ok('a game stopped on another phone meanwhile: nothing is played, it says the game is over', (await rpcs('cargo_play')).length === 1

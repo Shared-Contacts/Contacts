@@ -200,18 +200,23 @@ const worth = s => s.split('').reduce((a, l) => a + (WORTH[l] ?? 1), 0);
   ok('  her rack filled up with the D', await rack(S) === 'BOATERD' && /Sandra 8/.test(await txt(B, '.pdwho')));
 
   // ---------------------------------------------------------------
-  console.log('\nBarry plays a blank, in a word not in the list');
+  console.log('\nBarry plays a blank: first in a word not in the list, which is refused');
   await B.evaluate(() => { CG_WORDS = new Set(['canal', 'canals']); });
   const k = await keyOf(B, '?'); await B.click(`[data-cgk="${k}"]`); await B.click('[data-cg="8,10"]');
   await B.waitForSelector('#cgBody .lkask [data-cgl="E"]', { timeout: 3000 }); await B.click('#cgBody .lkask [data-cgl="E"]'); await wait(B, 150);
   await put(B, 'T', 9, 10);
-  B.asked.length = 0;
+  B.asked.length = 0; await clearToasts(B);
   await B.click('#cgGo'); await both(1300);
-  ok('his phone asked about SET first; Play it anyway played it', B.asked.includes('SET isn’t in the word list. Play it anyway? Everyone will see it marked.')
-    && (await held(G)).me.length === 7);
-  ok('the database has the blank as a small e, worth nothing, and SET marked', await db.query('select board from games where id = $1', [G]).then(r => {
-    const bd = r.rows[0].board; return bd.cells['8,10'] === 'e' && bd.cells['9,10'] === 'T' && bd.last.s === 2 && JSON.stringify(bd.last.odd) === '["SET"]'; }));
-  ok('Sandra sees it marked: Barry played SET* for 2', await lastLine(S) === 'Barry played SET* for 2 (* not in the word list)'
+  ok('SET isn’t in his word list: his phone says so, asks nothing, and plays nothing', /SET isn’t in the word list/.test(await toasts(B))
+    && !B.asked.length && (await held(G)).me.length === 7
+    && await db.query('select board from games where id = $1', [G]).then(r => !r.rows[0].board.cells['8,10']));
+  ok('  Sandra sees nothing yet: still his turn', /^Barry’s turn\./.test(await status(S)) && await lastLine(S) === 'You played CANALS for 8');
+  await B.evaluate(() => { CG_WORDS.add('set'); });
+  await B.click('#cgGo'); await both(1300);
+  ok('with SET in the list it plays: his rack filled up again', (await held(G)).me.length === 7);
+  ok('the database has the blank as a small e, worth nothing, and nothing marked', await db.query('select board from games where id = $1', [G]).then(r => {
+    const bd = r.rows[0].board; return bd.cells['8,10'] === 'e' && bd.cells['9,10'] === 'T' && bd.last.s === 2 && JSON.stringify(bd.last.odd) === '[]'; }));
+  ok('Sandra sees it: Barry played SET for 2', await lastLine(S) === 'Barry played SET for 2'
     && await S.evaluate(() => { const e = document.querySelector('[data-cg="8,10"]'); return e.classList.contains('blank') && e.textContent === 'E'; }));
   ok('  the blank came off his rack, not a letter he still has', !(await held(G)).me.includes('T') && (await held(G)).me.startsWith('SEIOU'));
 

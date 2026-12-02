@@ -86,7 +86,7 @@ const ok = (what, cond, extra='') => {
   await page.waitForTimeout(400);
   const one = await page.evaluate(() => navigator.clipboard.readText());
   ok('query 1 reaches the clipboard', /QUERY 1/.test(one), one.slice(0, 60));
-  // 56 union alls = 57 selects: the 37 rows it returned when it was run in
+  // 60 union alls = 61 selects: the 37 rows it returned when it was run in
   // Supabase, plus log_shares (step 39), the two URL Links tables (step 42),
   // recipes (step 43), shopping_aisle_memory (step 48), the two My Stuff
   // tables (step 50), the two week's menu tables (step 55), app_owners
@@ -97,11 +97,13 @@ const ok = (what, cond, extra='') => {
   // messages tables, bday_wordings and bday_sends (step 66), and the two
   // Slideshow tables, slideshows and slideshow_photos (step 67, missing here
   // until 25 Nov 2026), and tree_shares for sharing the Family Tree (step
-  // 70), matching backup.sql. One row per table, so a missing table shows up here.
-  ok('all 60 tables are in it', one.split('union all').length - 1 === 59,
+  // 70), and game_letters for Cargo's letters (step 73, 2 Dec 2026), matching
+  // backup.sql. One row per table, so a missing table shows up here.
+  ok('all 61 tables are in it', one.split('union all').length - 1 === 60,
      String(one.split('union all').length - 1) + ' union alls');
   ok('and the slideshows, and who can see whose family tree', /from slideshows t\b/.test(one)
      && /from slideshow_photos t\b/.test(one) && /from tree_shares t\b/.test(one));
+  ok('and Cargo’s letters, the bag and each player’s (step 73)', /from game_letters t\b/.test(one));
   ok('it ends at the photographs',
      /bucket_id = 'photos';$/.test(one.trim()), one.trim().slice(-50));
   ok('and the cashbook is in it', /transactions/.test(one) && /bank_files/.test(one));

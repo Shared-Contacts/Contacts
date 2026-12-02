@@ -91,8 +91,8 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|
   ok('MY Games has a Pounds card with New game and How to play', await ev(() =>
     /Pounds/.test($('gamesBody').textContent) && !!$('pdNew') && !!$('pdHow')));
   ok('  Loxx’s card is still there, first', await ev(() => !!$('lkNew') && $('gamesBody').textContent.indexOf('Loxx') < $('gamesBody').textContent.indexOf('Pounds')));
-  ok('the Games menu has New game of Pounds, beside Loxx’s', await ev(() =>
-    areaItems('games').map(x => x.label).join('|') === 'New game of Loxx|New game of Pounds'));
+  ok('the Games menu has New game of Pounds, between Loxx’s and Cargo’s', await ev(() =>
+    areaItems('games').map(x => x.label).join('|') === 'New game of Loxx|New game of Pounds|New game of Cargo'));
   await p.click('#pdHow'); await settle(400);
   ok('How to play opens Help at the Pounds rules, in a box of their own', await ev(() => {
     const h = document.getElementById('h-pounds'); if (!h) return false;

@@ -1,6 +1,12 @@
 {
-  "version": "2026.12.02.2",
+  "version": "2026.12.02.3",
   "history": [
+    {
+      "version": "2026.12.02.3",
+      "changes": [
+        "Cargo: only words in the word list can be played now. If one of yours isn’t, it says so and your letters stay put for you to change."
+      ]
+    },
     {
       "version": "2026.12.02.2",
       "changes": [

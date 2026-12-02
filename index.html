@@ -6988,9 +6988,10 @@ function openHelp(where){
   <p><strong>Blanks:</strong> two of the letters are blank. Put one down and choose
   which letter it is to be. It scores nothing, but makes the word.</p>
   <p><strong>The word list:</strong> the phone checks your words against about
-  189,000 British English words, with a few canal ones added (gongoozler included). If
-  a word isn&rsquo;t in it, it asks first: you can still play it, and everyone sees it
-  marked with a star. Settle it between you.</p>
+  189,000 British English words, with a few canal ones added (gongoozler included).
+  Only words in the list can be played: if one of yours isn&rsquo;t, it says so and
+  your letters stay where they are for you to change. (A word with a star by it was
+  played before this rule.)</p>
   <p><strong>Swap or pass:</strong> instead of a word, <strong>Swap</strong> puts the
   letters you tap back in the bag for new ones (while there are at least 7 in the bag),
   and <strong>Pass</strong> does nothing. Either way the turn passes on.</p>
@@ -18497,8 +18498,10 @@ $('pdHelp').onclick=()=>openHelp('pounds');
    yours and the squares empty, then fill you up from the bag. The
    phone works out the words and the score, and checks the words
    against cargo-words.txt (British English, fetched the first time a
-   game opens). A word that isn't in it can still be played: everyone
-   sees it marked. Stop game, Clear it away and matches are Loxx's own.
+   game opens). Only words in it can be played (ML465, 2026.12.02.3:
+   before that, one not in it could be played anyway, marked with a
+   star, and old games still show those stars). Stop game, Clear it away
+   and matches are Loxx's own.
    ============================================================ */
 const CG_N=15, CG_FULL=50;
 const CG_VAL={A:1,B:3,C:3,D:2,E:1,F:4,G:3,H:4,I:1,J:8,K:5,L:1,M:3,N:1,O:1,P:3,Q:10,R:1,S:1,T:1,U:2,V:5,W:4,X:8,Y:4,Z:9};
@@ -18789,15 +18792,11 @@ async function cgPlay(){
   CG_BUSY=true; cgPaint();
   const have=await cgLoadWords();
   CG_BUSY=false;
-  let odd=[];
-  if(!have){
-    if(!await cgAsk('The word list couldn’t be fetched to check your words: check your signal. Play it anyway?',
-      'Play it anyway','Not yet')) { cgPaint(); return; }
-  } else {
-    odd=m.words.map(x=>x.w).filter((w,i,a)=>!cgKnown(w)&&a.indexOf(w)===i);
-    if(odd.length&&!await cgAsk((odd.length===1?odd[0]+' isn’t':lkAnd(odd)+' aren’t')
-        +' in the word list. Play it anyway? Everyone will see it marked.','Play it anyway','Change it')){ cgPaint(); return; }
-  }
+  // Only words in the list (ML465): one that isn't stays on the board for
+  // you to change, and with no list to check against, nothing is played.
+  if(!have){ toast('The word list couldn’t be fetched to check your words: check your signal and try again'); cgPaint(); return; }
+  const odd=m.words.map(x=>x.w).filter((w,i,a)=>!cgKnown(w)&&a.indexOf(w)===i);
+  if(odd.length){ toast((odd.length===1?odd[0]+' isn’t':lkAnd(odd)+' aren’t')+' in the word list'); cgPaint(); return; }
   const now=lkGame(CG_CUR);
   if(!now||Number(now.id)!==Number(g.id)||cgSnap(now)!==before){ toast('The game moved on while you were deciding: have another look'); cgPaint(); return; }
   CG_BUSY=true; cgPaint();
@@ -24504,7 +24503,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.02.2';
+const APP_VERSION='2026.12.02.3';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){

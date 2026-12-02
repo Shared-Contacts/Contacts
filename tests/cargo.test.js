@@ -3,7 +3,8 @@
 // across and down a board of 15 by 15, bonus squares, a blank or two, and a
 // British word list that can be overruled ("Play it anyway", marked for
 // everyone). lkfake.js stands in for step 73's functions here, with the same
-// rules; window.__who plays Sandra. twocargo.test.js plays it on two phones
+// rules; window.__who plays Sandra. And (ML462, 2026.12.02.2) your letters put
+// in your own order by holding one and sliding it along the rack. twocargo.test.js plays it on two phones
 // against the real SQL.
 const { chromium } = require('playwright');
 const path = require('path');
@@ -233,6 +234,72 @@ const worth = s => s.split('').reduce((a, l) => a + (WORTH[l] ?? 1), 0);
     && !(await rpcs('cargo_play')).length && !(await rpcs('cargo_swap')).length);
 
   // ---------------------------------------------------------------
+  console.log('\nYour letters in your own order (ML462)');
+  const sortedL = s => s.split('').sort().join('');
+  const tileBox = l => ev(l => { const t = CG_RACK.list.find(t => t.l === l && !CG_PUT.some(p => p.k === t.k));
+    const r = document.querySelector(`[data-cgk="${t.k}"]`).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, l);
+  // Press, hold, slide in steps, let go (with something to do while it is held).
+  const slide = async (from, toX, o = {}) => { await p.mouse.move(from.x, from.y); await p.mouse.down(); await settle(o.hold ?? 500);
+    for (let i = 1; i <= 8; i++) await p.mouse.move(from.x + (toX - from.x) * i / 8, from.y + (o.dy || 0) * i / 8);
+    if (o.mid) await o.mid(); await p.mouse.up(); await settle(200); };
+  const domOrder = () => ev(() => [...document.querySelectorAll('.cgrack [data-cgk]')].map(x => CG_RACK.list.find(t => t.k === Number(x.dataset.cgk)).l).join(''));
+  const saved = () => ev(g => localStorage.getItem('cgRack:' + g + ':me'), G1);
+  const rk = await ev(() => { const r = document.querySelector('.cgrack').getBoundingClientRect(); return { l: r.left, r: r.right }; });
+  const start = await rack(); await clear();
+  await slide(await tileBox('S'), rk.l + 4);
+  ok('hold a letter, slide it to the left end and let go: it goes first', (await rack())[0] === 'S' && sortedL(await rack()) === sortedL(start)
+    && await domOrder() === await rack(), start + ' -> ' + await rack());
+  ok('  and that is all: nothing picked up, nothing on the board, nothing still lifted', await ev(() => CG_SEL === null && !CG_PUT.length
+    && !document.querySelector('.cgtile.drag') && !document.body.classList.contains('jobdrag') && !document.querySelector('.cgtile[style*="transform"]')));
+  ok('  this phone keeps the order, for this game; nothing is sent anywhere', await saved() === await rack()
+    && await ev(() => !window.__writes.some(w => w.op === 'rpc')));
+  await slide(await tileBox('C'), rk.r - 4);
+  ok('slid to the right end, it goes last', (await rack()).endsWith('C') && (await rack())[0] === 'S');
+  const r2 = await rack();
+  const two = await ev(() => { const b = [...document.querySelectorAll('.cgrack [data-cgk]')].map(x => x.getBoundingClientRect()); return (b[1].right + b[2].left) / 2; });
+  const atBox = i => ev(i => { const r = document.querySelectorAll('.cgrack [data-cgk]')[i].getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, i);
+  await slide(await atBox(5), two);
+  ok('  and between two others, it goes between them', (await rack())[2] === r2[5] && (await rack()).length === 7, r2 + ' -> ' + await rack());
+  const r3 = await rack(), still = await atBox(3);
+  await p.mouse.move(still.x, still.y); await p.mouse.down(); await settle(500); await p.mouse.up(); await settle(200);
+  ok('held still and let go, it is just a tap: that letter is picked up, the order the same', await rack() === r3
+    && await ev(l => CG_SEL !== null && CG_RACK.list.find(t => t.k === CG_SEL).l === l, r3[3]));
+  await tap(`[data-cgk="${await ev(() => CG_SEL)}"]`); await settle(100);
+  const fast = await atBox(1);
+  await p.mouse.move(fast.x, fast.y); await p.mouse.down(); await p.mouse.move(fast.x + 90, fast.y, { steps: 4 }); await p.mouse.up(); await settle(200);
+  ok('moved straight away without a hold: nothing moves, nothing is picked up', await rack() === r3 && await ev(() => CG_SEL === null));
+  let mid = null;
+  await slide(await atBox(6), rk.l + 4, { mid: async () => { await ev(() => cgPaint());
+    mid = await ev(() => { const e = document.querySelector('.cgtile.drag'); return !!e && e.isConnected; });
+    await p.screenshot({ path: path.join(__dirname, 'cargo-drag.png'), clip: { x: 0, y: 560, width: 390, height: 200 } }); } });
+  ok('the screen is not redrawn under a letter while it is held (a word from another phone waits)', mid === true && (await rack())[0] === r3[6]);
+  let inside = null; const r4 = await rack();
+  await slide(await atBox(0), rk.r + 120, { dy: 40, mid: async () => { inside = await ev(() => {
+    const e = document.querySelector('.cgtile.drag').getBoundingClientRect(), r = document.querySelector('.cgrack').getBoundingClientRect();
+    return e.right <= r.right + 3 && e.left >= r.left - 3; }); } });
+  ok('  a letter slid past the end stays on the rack, and goes last', inside === true && await rack() === r4.slice(1) + r4[0], inside + ' ' + r4 + ' -> ' + await rack());
+  const kept = await rack();
+  await ev(async g => { cgShut(); await cgOpen(g); }, G1); await settle(400);
+  ok('closed and opened again: your order, not the order they came out of the bag', await rack() === kept && kept !== 'CANALS?' && await domOrder() === kept, kept);
+  const cdp = await p.context().newCDPSession(p);
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const ft = await atBox(6), y0 = await ev(() => $('cgBody').scrollTop);
+  await touch('touchStart', ft.x, ft.y); await settle(550);
+  for (let i = 1; i <= 10; i++) await touch('touchMove', ft.x + (rk.l + 4 - ft.x) * i / 10, ft.y + 3 * i);
+  await touch('touchEnd'); await settle(300);
+  ok('with a finger: held, slid to the front (wobbling down a little), and the screen did not scroll', (await rack())[0] === kept[6]
+    && await ev(() => $('cgBody').scrollTop) === y0 && await ev(() => CG_SEL === null), await rack());
+  const tt = await atBox(2);
+  await ev(() => { window.__seen = []; ['pointerdown','pointerup','click'].forEach(n => document.addEventListener(n, e => window.__seen.push(n + ':' + (e.target.dataset && e.target.dataset.cgk || e.target.tagName)), true)); });
+  await touch('touchStart', tt.x, tt.y); await touch('touchEnd'); await settle(250);
+  ok('  and a quick tap with a finger on another letter straight after still picks it up', await ev(() => CG_SEL !== null), await ev(() => window.__seen.join(' ')));
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false }); await cdp.detach();
+  await ev(() => { CG_SEL = null; cgPaint(); });
+  ok('Help says how', await ev(() => /press and hold a letter and slide it along your rack/.test(document.getElementById('h-cargo').parentElement.textContent.replace(/\s+/g, ' '))));
+
+  // ---------------------------------------------------------------
   console.log('\nPlaying a word');
   await word('CANAL', 7, 5);
   await ev(() => { CG_WORDS = null; CG_WORDS_P = null; window.__realFetch = window.fetch; window.fetch = () => Promise.reject(new TypeError('Failed to fetch')); });
@@ -340,6 +407,7 @@ const worth = s => s.split('').reduce((a, l) => a + (WORTH[l] ?? 1), 0);
   ok('  what each was left holding, taken off: Sandra −10 (BOATERD)', held.sandra === 'BOATERD' && over.includes('Sandra−10 (BOATERD)' + saEnd)
     && over.includes(`You−${worth(held.me)} (${held.me})${meEnd}`), over);
   ok('  Play again, Back to games and Clear it away (you started it)', await there('#cgPlayAgain') && await there('#cgOverBack') && await there('#cgClear'));
+  ok('  this phone lets go of your letter order for it', await ev(g => localStorage.getItem('cgRack:' + g + ':me') === null, G1));
   ok('  no rack, no Stop game, the board as it ended', !(await there('.cgrack')) && !(await there('#cgStop')) && await text('.cgbag') === 'The board at the end'
     && (await sq(8, 10)).t === 'E');
 

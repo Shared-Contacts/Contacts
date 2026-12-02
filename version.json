@@ -1,6 +1,13 @@
 {
-  "version": "2026.12.01.5",
+  "version": "2026.12.02.1",
   "history": [
+    {
+      "version": "2026.12.02.1",
+      "changes": [
+        "Games: Cargo, a new word game for 2 to 6 players, a phone each: seven letters each, and words across and down the board, crossword style.",
+        "Cargo: your letters stay private, words are checked against a British word list, and matches of 3, 5 or 7 games work as in Loxx and Pounds."
+      ]
+    },
     {
       "version": "2026.12.01.5",
       "changes": [

@@ -1179,6 +1179,66 @@ body:has(#lkPlay:not(.hidden)) #verBar{display:none}
 .pdrealsw span{display:flex;flex-direction:column;gap:2px}
 .pdrealsw small{color:var(--muted);font-size:13.5px;line-height:1.35}
 #pdPlay .lkask{position:fixed;padding:24px 16px}
+/* Cargo (ML458): the board fills the width, upright; Zoom makes it twice
+   as big in a box that scrolls. Bonus squares in Loxx's yellows (letters)
+   and greens (words); letters as cream tiles; your seven on a wooden rack. */
+.cglogo svg{width:34px;height:34px}
+#cgBody{padding:10px 12px calc(16px + env(safe-area-inset-bottom,0px))}
+#cgPlay .lkask{position:fixed;padding:24px 16px}
+.pdwho .cgchip{display:inline-flex;align-items:center;gap:.35em;max-width:100%;padding:5px 11px;border-radius:99px;
+  background:#fff;border:1.5px solid var(--rule);font-size:14px;color:var(--ink)}
+.pdwho .cgchip.roll{background:#FFF3C4}
+.pdwho .cgchip i{font-style:normal;font-size:11px;line-height:1;color:var(--hull)}
+.cgbar{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:600px;margin:0 auto 6px}
+.cgbag{color:var(--muted);font-size:14px}
+.cgzoom{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:99px;
+  border:1.5px solid var(--rule);background:#fff;color:var(--hull);font-weight:700;font-size:14px}
+.cgzoom svg{width:18px;height:18px}
+.cgwrap{max-width:600px;margin:0 auto;padding:3px;border-radius:10px;background:var(--hull);overflow:auto;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.cgwrap.zoom{max-height:min(50vh,600px)}
+.cgboard{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:1.5px;width:100%;container-type:inline-size}
+.cgwrap.zoom .cgboard{width:210%}
+.cgsq{position:relative;aspect-ratio:1;min-width:0;min-height:0;padding:0;border-radius:2px;background:#EEF1EA;
+  color:#5F6B65;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  font-size:2.3cqw;font-weight:800;line-height:1;letter-spacing:-.02em}
+.cgsq.l2{background:#FFF0BF;color:#7A5A00}
+.cgsq.l3{background:#E0B21B;color:#3A2C00}
+.cgsq.w2{background:#CFE9D7;color:#22663A}
+.cgsq.w3{background:#2E7D46;color:#fff}
+.cgsq.mid{font-size:4cqw}
+.cgsq.tile{background:#F4E3BC;color:#2A2113;font-size:4.3cqw;box-shadow:inset 0 -.35cqw 0 rgba(0,0,0,.16)}
+.cgsq.tile small{position:absolute;right:7%;bottom:5%;font-size:1.75cqw;font-weight:700}
+.cgsq.blank{color:#9A7B1E}
+.cgsq.last{box-shadow:inset 0 0 0 .5cqw #C99A12}
+.cgsq.put{background:#FFE07A;box-shadow:inset 0 0 0 .5cqw #8A6D12}
+.cgsq.aim{box-shadow:inset 0 0 0 .5cqw var(--hull)}
+.cgrack{display:flex;justify-content:center;gap:clamp(4px,1.5vw,8px);max-width:600px;margin:10px auto 8px;
+  padding:10px 8px 16px;border-radius:14px;background:linear-gradient(#7A5634,#5A3D21)}
+.cgtile{position:relative;flex:0 0 auto;width:clamp(38px,11.4vw,56px);height:clamp(38px,11.4vw,56px);padding:0;
+  border-radius:8px;background:#F4E3BC;color:#2A2113;font-size:clamp(21px,6.6vw,30px);font-weight:800;line-height:1;
+  box-shadow:0 3px 0 #C9AE74,0 5px 9px rgba(0,0,0,.35);transition:transform .12s}
+.cgtile small{position:absolute;right:5px;bottom:4px;font-size:clamp(10px,2.7vw,13px);font-weight:700}
+.cgtile.anyl{color:#9A7B1E;font-size:clamp(15px,4.6vw,20px)}
+.cgtile.sel{transform:translateY(-7px);box-shadow:0 0 0 3px #E8BE2E,0 9px 12px rgba(0,0,0,.4)}
+.cgtile.swap{transform:translateY(-7px);box-shadow:0 0 0 3px #F08A80,0 9px 12px rgba(0,0,0,.4)}
+.cgtile.swap::after{content:'Swap';position:absolute;left:0;right:0;bottom:-18px;font-size:12px;font-weight:800;color:#FFD6D1}
+.cgtile.gone{background:transparent;color:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.28)}
+.cgempty{color:#F2EFE4;font-size:14px;padding:12px 0}
+.cgctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:600px;margin:0 auto 8px}
+.cgctl button{min-height:42px;padding:0 15px;border-radius:10px;border:1.5px solid var(--rule);background:#fff;
+  color:var(--hull);font-weight:700;font-size:15px}
+.cgctl button.go{background:var(--hull);border-color:var(--hull);color:#F2EFE4}
+.cgctl button:disabled{opacity:.45}
+.cgsay{max-width:600px;margin:0 auto 8px;font-size:15px;line-height:1.35}
+.cgsay .bad{color:var(--red)}
+.cgsay .odd,.pdjust .odd{color:var(--red);font-weight:700}
+.cgwords{color:var(--muted);font-size:14px}
+.cgletters{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.cgletters button{min-height:44px;border-radius:9px;background:#F4E3BC;color:#2A2113;font-weight:800;font-size:19px;
+  box-shadow:0 2px 0 #C9AE74}
+.cgleft{color:var(--muted);font-size:13px;font-weight:600;margin-left:6px}
+.cgover .lkres li{align-items:baseline}
 /* Hold a row (or the grip) and slide it, instead of up and down arrows */
 .grip{flex:0 0 auto;color:var(--muted);font-size:22px;line-height:1;padding:6px 4px;
   cursor:grab;touch-action:none}
@@ -2326,6 +2386,12 @@ input.tmlkname{width:0;flex:1 1 auto;padding:9px 10px;border:1.5px solid var(--r
   <div class="sheetbody" id="pdBody"></div>
 </div>
 
+<div id="cgPlay" class="sheet hidden" aria-label="Cargo">
+  <div class="sheetbar"><button id="cgBack">Back</button>
+    <span class="title">Cargo</span><span class="bartools"><button class="bt" id="cgHelp" aria-label="How to play Cargo" title="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4"/><circle cx="12" cy="17.5" r=".7" fill="currentColor"/></svg></button></span></div>
+  <div class="sheetbody" id="cgBody"></div>
+</div>
+
 <div id="stuff" class="sheet hidden">
   <div class="sheetbar"><button class="bt" data-home="stuff" aria-label="Home screen" title="Home screen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.4 4.2 2.6 12l7.8 7.8 1.9-1.9-4.6-4.6H21v-2.6H7.7l4.6-4.6z"/></svg></button><button class="bt" id="stuffMenu" data-menu="stuff" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <span class="title">My Stuff</span><span class="bartools"><button class="bt" data-barref="1" aria-label="Refresh Data and Images" title="Refresh Data and Images"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5V9H15"/></svg></button></span></div>
@@ -2684,7 +2750,7 @@ const arr = v => Array.isArray(v) ? v : [];
 const SHEET_IDS=['detail','editor','settings','menu','help','verSheet','brief','invite','diary','itemEd','rtEd','log',
   'logEd','where','wish','links','music','pods','podEps','recipes','recipe','recipeEd','ideas','cook','weekMenu',
   'shop','io','offers','chats','chat',
-  'money','moneyEd','recon','moneyImp','pairs','reports','jig','jigPlay','games','lkPlay','pdPlay','stuff','stuffView','stuffEd',
+  'money','moneyEd','recon','moneyImp','pairs','reports','jig','jigPlay','games','lkPlay','pdPlay','cgPlay','stuff','stuffView','stuffEd',
   'books','bookView','bookEd','tv','tvShow','tvEd','tml','tmlEd','tmlKeys','sld','sldTheme','fam','famPerson','famImp'];
 function sheetsOpen(){
   return SHEET_IDS.some(id=>$(id)&&!$(id).classList.contains('hidden'));
@@ -3515,8 +3581,9 @@ async function refreshAll(){
   if(!$('recipes').classList.contains('hidden')){ await loadRecipes(); renderRecipes();
     if(!$('recipe').classList.contains('hidden')) renderRecipe(); }
   if(!$('reports').classList.contains('hidden')) await repLoad();
-  if(!$('games').classList.contains('hidden')||LK_CUR!=null||PD_CUR!=null){ await lkReload();
-    if(!$('games').classList.contains('hidden')) renderGames(); if(LK_CUR!=null) lkPaint(); if(PD_CUR!=null) pdPaint(); }
+  if(!$('games').classList.contains('hidden')||LK_CUR!=null||PD_CUR!=null||CG_CUR!=null){ await lkReload();
+    if(!$('games').classList.contains('hidden')) renderGames(); if(LK_CUR!=null) lkPaint(); if(PD_CUR!=null) pdPaint();
+    if(CG_CUR!=null){ await cgFetchRack(CG_CUR); cgPaint(); } }
   if(!$('stuff').classList.contains('hidden')){ await loadStuff(); renderStuff();
     if(!$('stuffView').classList.contains('hidden')) renderStuffThing(); }
   if(!$('books').classList.contains('hidden')){ await loadBooks(); renderBooks();
@@ -5815,7 +5882,7 @@ const SCREEN_ORDER=[['invite','settings'],['brief','home'],['chat','chats'],['ch
   ['logEd','log'],['log','log'],['itemEd','diary'],['rtEd','diary'],['diary','diary'],
   ['editor','contacts'],['detail','contacts'],['shop','shop'],['where','where'],
   ['wish','wish'],['cook','recipes'],['recipeEd','recipes'],['ideas','recipes'],['weekMenu','recipes'],['recipe','recipes'],
-  ['recipes','recipes'],['links','links'],['music','music'],['podEps','pods'],['pods','pods'],['jigPlay','jig'],['jig','jig'],['pdPlay','games'],['lkPlay','games'],['games','games'],
+  ['recipes','recipes'],['links','links'],['music','music'],['podEps','pods'],['pods','pods'],['jigPlay','jig'],['jig','jig'],['cgPlay','games'],['pdPlay','games'],['lkPlay','games'],['games','games'],
   ['stuffEd','stuff'],['stuffView','stuff'],['stuff','stuff'],
   ['bookEd','books'],['bookView','books'],['books','books'],['tvEd','tv'],['tvShow','tv'],['tv','tv'],['famImp','fam'],['famPerson','fam'],['fam','fam'],['tmlKeys','tml'],['tmlEd','tml'],['tml','tml'],['sldTheme','sld'],['sld','sld'],['io','io'],['settings','settings'],['menu','menu'],['home','home']];
 function currentScreen(){
@@ -5832,7 +5899,7 @@ const HELP_AT={contacts:'h-contacts', log:'h-log', diary:'h-diary', shop:'h-shop
   where:'h-where', wish:'h-wish', links:'h-urllinks', music:'h-music', pods:'h-music', io:'h-io', settings:'h-settings',
   menu:'h-settings', home:'h-home', sharing:'h-sharing', chats:'h-messages',
   money:'h-money', recon:'h-recon', import:'h-import', pairs:'h-pairs', reports:'h-reports',
-  brief:'h-brief', invite:'h-invite', jig:'h-jig', games:'h-games', pounds:'h-pounds', recipes:'h-recipes', stuff:'h-stuff',
+  brief:'h-brief', invite:'h-invite', jig:'h-jig', games:'h-games', pounds:'h-pounds', cargo:'h-cargo', recipes:'h-recipes', stuff:'h-stuff',
   books:'h-books', tv:'h-tv', tml:'h-tml', sld:'h-sld', fam:'h-fam'};
 // Which settings heading belongs to which screen.
 const SET_AT={contacts:'Contacts', log:'Daily Log', home:'Home screen',
@@ -6886,6 +6953,57 @@ function openHelp(where){
   is taken straight to the new game, with a message saying who started it.</p>
   <p><strong>Results:</strong> games with others are played as matches, best of 3,
   5 or 7, as Loxx&rsquo;s are (see Matches and Results under Loxx).</p>
+
+  <h4 id="h-cargo">MY Games: Cargo</h4>
+  <p><strong>Cargo</strong> is a word game for 2 to 6 players, each on their own
+  phone. Everyone has seven letters from a bag of 100 and takes turns to make words
+  across or down the board, joining the letters already there, crossword style.
+  Nobody else can see your letters.</p>
+  <p><strong>Starting:</strong> Games &rsaquo; <strong>New game</strong> under Cargo.
+  Tick who is playing, choose how many games (see Matches under Loxx), then who goes
+  first. Only one of you starts it: it appears on the others&rsquo; phones under
+  Games &rsaquo; Going on.</p>
+  <p><strong>Your turn:</strong> tap one of your letters, then a square on the board,
+  and so on until your word is down. Tap a letter on the board to take it back, or
+  <strong>Take back</strong> for all of them. As you go it shows the words you are
+  making and what they score. Then tap <strong>Play &hellip;</strong> at the bottom:
+  your letters are filled up from the bag and the turn passes on. <strong>Zoom
+  in</strong> makes the board twice the size, in a box you can scroll about;
+  <strong>Shuffle</strong> mixes up your letters.</p>
+  <p><strong>A word:</strong> the first goes across or down the middle square
+  (&#9670;) and is at least two letters. After that, your letters go in one line,
+  across or down, with no gaps, and must join what is already on the board. Every
+  word you make counts, including any made across yours.</p>
+  <p><strong>Scoring:</strong> each letter shows what it is worth, from 1 for common
+  ones such as E and S up to 10 for Q. On a <strong>2L</strong> or <strong>3L</strong>
+  square, the letter put there counts double or treble; on a <strong>2W</strong> or
+  <strong>3W</strong> square, the whole word does (the middle square is a 2W). A bonus
+  square only counts on the turn a letter is put on it. Use all seven letters in one
+  go for <strong>50 more</strong>.</p>
+  <p><strong>Blanks:</strong> two of the letters are blank. Put one down and choose
+  which letter it is to be. It scores nothing, but makes the word.</p>
+  <p><strong>The word list:</strong> the phone checks your words against about
+  189,000 British English words, with a few canal ones added (gongoozler included). If
+  a word isn&rsquo;t in it, it asks first: you can still play it, and everyone sees it
+  marked with a star. Settle it between you.</p>
+  <p><strong>Swap or pass:</strong> instead of a word, <strong>Swap</strong> puts the
+  letters you tap back in the bag for new ones (while there are at least 7 in the bag),
+  and <strong>Pass</strong> does nothing. Either way the turn passes on.</p>
+  <p><strong>Watching:</strong> everyone sees the board as it changes, the last word
+  picked out, with a line at the top saying who played what for how much. The Games
+  tile shows a number when it is your turn.</p>
+  <p><strong>The end:</strong> when the bag is empty and someone has used their last
+  letter, or when everyone has passed (or swapped) twice in a row. What each player is
+  left holding is taken off their score; if someone used their last letter, it is all
+  added to theirs. The highest score wins. <strong>Stop game</strong> ends one early
+  for everyone, keeping the scores.</p>
+  <p><strong>The letters:</strong> E 11, A 9, I 8, O 7; R, T and N 6 each; S and L 5;
+  U and D 4; C, G and M 3; P, B, H, Y, F and W 2; K, V, J, X, Z and Q 1; and 2 blanks.
+  Worth 1: A, E, I, O, S, R, T, N and L. Worth 2: U and D. 3: C, G, M, P and B. 4: H, Y,
+  F and W. 5: K and V. 8: J and X. 9: Z. 10: Q.</p>
+  <p><strong>Playing again and results:</strong> as for Loxx and Pounds: Next game in a
+  match not finished, or Play again, and finished games are grouped into matches under
+  Finished: Cargo.</p>
 
   <h4 id="h-deceased">Those who have died</h4>
   <p>Anyone with a date in <em>Died</em>, or whose relationship status is set to
@@ -16775,9 +16893,11 @@ async function lkReload(id){
 }
 // Games where you have something to do: your roll, or a mark to make. In
 // Pounds, your turn, in a game with others (on your own, nobody is waiting).
+// In Cargo, your turn.
 function lkWaitingCount(){
   return GAMES.filter(g=>g.status==='playing'&&lkMe(g.id)&&(pdIs(g)
     ?lkRoller(g)===ME.id&&lkPlayers(g.id).length>1
+    :cgIs(g)?lkRoller(g)===ME.id
     :!lkDoneThisRoll(g,lkMe(g.id)))).length;
 }
 
@@ -16796,6 +16916,7 @@ async function openGames(){
 
 function lkGameLine(g){
   if(pdIs(g)) return pdGameLine(g);
+  if(cgIs(g)) return cgGameLine(g);
   const ps=lkPlayers(g.id), me=lkMe(g.id); if(!me) return '';
   const others=lkAnd(ps.filter(p=>p.user_id!==ME.id).map(p=>lkWho(p.user_id)));
   let sub;
@@ -16861,16 +16982,27 @@ function gmSpan(t0,t1){
   return (a.getMonth()===z.getMonth()?String(a.getDate()):A)+' to '+Z;
 }
 function gmWinner(g){
-  const r=pdIs(g)?pdResults(g):lkResults(g), tops=r.list.filter(x=>x.total===r.best);
+  const r=pdIs(g)?pdResults(g):cgIs(g)?cgResults(g):lkResults(g), tops=r.list.filter(x=>x.total===r.best);
   return r.list.length>1&&tops.length===1?tops[0].id:null;
 }
 const gmKey = g => lkPlayers(g.id).map(p=>p.user_id).sort().join(',');
-// Every match of Loxx (pd false) or of Pounds with others (pd true), the
-// newest first. Each: id (its first game), of, need, ids (the players),
+// Which game: 'lockkeeper' (Loxx), 'pounds' or 'cargo'. gmK takes what the
+// older code passes (pd: true for Pounds, false for Loxx) or a kind.
+const gmKind = g => g&&(g.kind==='pounds'||g.kind==='cargo')?g.kind:'lockkeeper';
+const gmK = k => k===true?'pounds':(k==='pounds'||k==='cargo')?k:'lockkeeper';
+const gmCurOf = k => k==='pounds'?PD_CUR:k==='cargo'?CG_CUR:LK_CUR;
+// Open a game of any kind, putting away whichever game is on screen.
+function gmOpenGame(id){
+  const k=gmKind(lkGame(id));
+  if(LK_CUR!=null) lkShut(); if(PD_CUR!=null) pdShut(); if(CG_CUR!=null) cgShut();
+  if(k==='pounds') pdOpen(id); else if(k==='cargo') cgOpen(id); else lkOpen(id);
+}
+// Every match of Loxx (pd false), of Pounds with others (pd true) or of
+// Cargo (pd 'cargo'), the newest first. Each: id (its first game), of, need, ids (the players),
 // games (in order), wins, won (who, or null), live (a game going on in
 // it), and after: how it stood after each game.
 function gmMatches(pd){
-  const mine=GAMES.filter(g=>lkMe(g.id)&&pdIs(g)===!!pd&&lkPlayers(g.id).length>1);
+  const kind=gmK(pd), mine=GAMES.filter(g=>lkMe(g.id)&&gmKind(g)===kind&&lkPlayers(g.id).length>1);
   const by=new Map(), out=[];
   const start=(id,of,key)=>{ const m={id:Number(id), of, need:gmNeed(of), key, ids:key.split(','),
     games:[], wins:{}, won:null, live:null, after:new Map()}; by.set(m.id,m); out.push(m); return m; };
@@ -16897,7 +17029,7 @@ function gmMatches(pd){
   const last=m=>gmWhen(m.games[m.games.length-1]);
   return out.sort((a,b)=>last(b)-last(a));
 }
-const gmMatchOf = g => g?gmMatches(pdIs(g)).find(m=>m.games.some(x=>Number(x.id)===Number(g.id)))||null:null;
+const gmMatchOf = g => g?gmMatches(gmKind(g)).find(m=>m.games.some(x=>Number(x.id)===Number(g.id)))||null:null;
 // On a game going on in a match: " · best of 5, game 2".
 function gmGameNo(g){
   const m=gmTagOf(g)&&gmMatchOf(g); if(!m) return '';
@@ -16922,18 +17054,18 @@ function gmMatchHtml(m){
     : (m.live?'Game going on: ':'Not finished: ')+(tally.every(x=>!x.n)?'no wins yet':list);
   const done=m.games.filter(g=>g.status!=='playing'), n=done.length;
   const span=gmSpan(gmWhen(m.games[0]), gmWhen(m.games[m.games.length-1]));
-  const k=String(m.id), open=GM_OPEN.has(k)?GM_OPEN.get(k):!m.won, pd=pdIs(m.games[0]);
+  const k=String(m.id), open=GM_OPEN.has(k)?GM_OPEN.get(k):!m.won, kind=gmKind(m.games[0]);
   return `<button type="button" class="pplrow gmmatch${m.won?'':' gmnot'}" data-gmmatch="${esc(k)}" aria-expanded="${open}">
       ${m.won?'':'<span class="gmdot" aria-hidden="true"></span>'}<span class="pplwho"><b>Best of ${m.of} with ${esc(others)}</b><small>${sub} · ${esc(span)} · ${n} game${n===1?'':'s'}</small></span>
       <span class="gmchev" aria-hidden="true">${open?'&#9662;':'&#9656;'}</span></button>
     ${open?`<div class="gmgames">${m.won?'':`<div class="gmnext"><button type="button" class="btn primary" data-gmnext="${esc(k)}"
-        data-pd="${pd?1:0}">${m.live?'Back to the game':'Next game'}</button><small>The first to win ${m.need} games wins</small></div>`}${
+        data-kind="${kind}">${m.live?'Back to the game':'Next game'}</button><small>The first to win ${m.need} games wins</small></div>`}${
       done.slice().reverse().map(lkGameLine).join('')}</div>`:''}`;
 }
 function gmFinishedHtml(over){
   const solo=over.filter(g=>pdIs(g)&&lkPlayers(g.id).length===1);
   let h='';
-  [[false,'Loxx'],[true,'Pounds']].forEach(([pd,label])=>{
+  [[false,'Loxx'],[true,'Pounds'],['cargo','Cargo']].forEach(([pd,label])=>{
     const list=gmMatches(pd).filter(m=>m.games.some(g=>g.status!=='playing'));
     if(!list.length) return;
     h+=`<p class="dsec">Finished: ${label}</p><div class="card">${list.map(gmMatchHtml).join('')}</div>`;
@@ -17008,12 +17140,12 @@ async function gmPickMatch(players,pd){
 // Next game in a match, from Games or the end of a game: the same players
 // and dice, straight to who goes first. Back to the game, if one is going on.
 async function gmNext(id,pd){
-  const m=gmMatches(pd).find(x=>x.id===Number(id)); if(!m) return;
-  if(m.live){ const gid=Number(m.live.id);
-    if(pd){ if(PD_CUR!=null) pdShut(); pdOpen(gid); } else { if(LK_CUR!=null) lkShut(); lkOpen(gid); }
-    return; }
+  const kind=gmK(pd), m=gmMatches(kind).find(x=>x.id===Number(id)); if(!m) return;
+  if(m.live){ gmOpenGame(Number(m.live.id)); return; }
   const last=m.games[m.games.length-1], others=m.ids.filter(u=>u!==ME.id), next={of:m.of, first:m.id};
-  if(pd) pdNewGame(others, pdReal(last), next); else lkNewGame(others, lkReal(last), next);
+  if(kind==='pounds') pdNewGame(others, pdReal(last), next);
+  else if(kind==='cargo') cgNewGame(others, null, next);
+  else lkNewGame(others, lkReal(last), next);
 }
 
 function renderGames(){
@@ -17036,6 +17168,13 @@ function renderGames(){
         dice or real ones.</p></div></div>
       <div class="setadd lkbtns"><button class="btn primary" id="pdNew">New game</button>
         <button class="btn" id="pdHow" style="border:1.5px solid var(--rule)">How to play</button></div></div>
+    <div class="card lkintro">
+      <div class="lkhead"><span class="lklogo cglogo">${CG_LOGO}</span>
+        <div><h2>Cargo</h2><p>A word game for 2 to 6 players, a phone each. Seven
+        letters each, words across and down the board, crossword style, and the
+        bonus squares to aim for.</p></div></div>
+      <div class="setadd lkbtns"><button class="btn primary" id="cgNew">New game</button>
+        <button class="btn" id="cgHow" style="border:1.5px solid var(--rule)">How to play</button></div></div>
     ${GAMES_FAILED?`<div class="card"><div class="field"><dd style="color:var(--red)">Could not
       fetch the games just now. Nothing is lost: try the refresh button.</dd></div></div>`:''}
     ${going.length?`<p class="dsec">Going on</p><div class="card">${going.map(lkGameLine).join('')}</div>`:''}
@@ -17045,12 +17184,14 @@ function renderGames(){
   $('lkHow').onclick=()=>openHelp('games');
   $('pdNew').onclick=()=>pdNewGame();
   $('pdHow').onclick=()=>openHelp('pounds');
+  $('cgNew').onclick=()=>cgNewGame();
+  $('cgHow').onclick=()=>openHelp('cargo');
   b.querySelectorAll('[data-lkgame]').forEach(x=>x.onclick=()=>{
-    const id=Number(x.dataset.lkgame); if(pdIs(lkGame(id))) pdOpen(id); else lkOpen(id); });
+    const id=Number(x.dataset.lkgame), g=lkGame(id); if(pdIs(g)) pdOpen(id); else if(cgIs(g)) cgOpen(id); else lkOpen(id); });
   const again=()=>{ const y=b.scrollTop; renderGames(); b.scrollTop=y; };
   b.querySelectorAll('[data-gmmatch]').forEach(x=>x.onclick=()=>{
     GM_OPEN.set(x.dataset.gmmatch, x.getAttribute('aria-expanded')!=='true'); again(); });
-  b.querySelectorAll('[data-gmnext]').forEach(x=>x.onclick=()=>gmNext(Number(x.dataset.gmnext), x.dataset.pd==='1'));
+  b.querySelectorAll('[data-gmnext]').forEach(x=>x.onclick=()=>gmNext(Number(x.dataset.gmnext), x.dataset.kind));
 }
 
 /* ---------- starting one ---------- */
@@ -17108,9 +17249,9 @@ function lkPickFirst(players,words){
   });
 }
 // A game going on with exactly these people, the newest, or null. Loxx
-// unless kind says 'pounds'.
+// unless kind says 'pounds' or 'cargo'.
 function lkSameGame(players,kind){
-  return GAMES.filter(g=>g.status==='playing'&&lkMe(g.id)&&pdIs(g)===(kind==='pounds')).find(g=>{
+  return GAMES.filter(g=>g.status==='playing'&&lkMe(g.id)&&gmKind(g)===gmK(kind)).find(g=>{
     const ids=lkPlayers(g.id).map(p=>p.user_id);
     return ids.length===players.length&&players.every(x=>ids.includes(x)); })||null;
 }
@@ -17124,7 +17265,7 @@ function lkAlready(g){
     box.className='daypick'; box.id='lkAlready';
     box.innerHTML=`<div class="inner">
       <p class="dsec" style="padding-top:0">Already playing</p>
-      <p style="margin:0 0 10px">${others?`You already have ${pdIs(g)?'a game of Pounds':'a game'} going with ${esc(others)},
+      <p style="margin:0 0 10px">${others?`You already have ${pdIs(g)?'a game of Pounds':cgIs(g)?'a game of Cargo':'a game'} going with ${esc(others)},
         started by ${esc(by)} on ${esc(on)}. Only one of you needs to start a game:
         the others play it from Games &rsaquo; Going on.`:`You already have a game of Pounds going on
         your own, started on ${esc(on)}.`}</p>
@@ -17180,6 +17321,7 @@ async function lkNewGame(same,realWas,next){
 
 /* ---------- the sheet ---------- */
 async function lkOpen(id){
+  if(CG_CUR!=null) cgShut();
   LK_CUR=id; gmSeen(id);
   showSheet('lkPlay'); lockBackground();
   // Sideways if the phone allows it (an installed app usually does). If not,
@@ -17237,19 +17379,19 @@ async function gmFollow(id){
   if(!GM_SEEN||GM_SEEN.id!==Number(id)) gmSeen(id);
   if(g.status==='playing'){ GM_SEEN.live=true; return false; }
   if(document.querySelector('.daypick,.lkask')) return false;
-  const pd=pdIs(g), end=new Date(g.ended_at||g.updated_at||g.created_at).getTime();
+  const kind=gmKind(g), end=new Date(g.ended_at||g.updated_at||g.created_at).getTime();
   const was=lkPlayers(id).map(p=>p.user_id);
   if(!await lkReload()) return false;
-  if(Number(pd?PD_CUR:LK_CUR)!==Number(id)||document.querySelector('.daypick,.lkask')) return false;
+  if(Number(gmCurOf(kind))!==Number(id)||document.querySelector('.daypick,.lkask')) return false;
   if(!GM_SEEN.live&&GM_SEEN.max==null){
     GM_SEEN.max=GAMES.reduce((m,x)=>Math.max(m,Number(x.id)||0),0); return false; }
   const at=x=>new Date(x.created_at).getTime();
-  const n=GAMES.filter(x=>Number(x.id)!==Number(id)&&x.status==='playing'&&pdIs(x)===pd
+  const n=GAMES.filter(x=>Number(x.id)!==Number(id)&&x.status==='playing'&&gmKind(x)===kind
       &&x.created_by!==ME.id&&was.includes(x.created_by)&&lkMe(x.id)
       &&(GM_SEEN.live?at(x)>=end-5000&&at(x)-end<=30*60*1000:Number(x.id)>GM_SEEN.max))
     .sort((a,b)=>Number(b.id)-Number(a.id))[0];
   if(!n) return false;
-  if(pd){ pdShut(); pdOpen(Number(n.id)); } else { lkShut(); lkOpen(Number(n.id)); }
+  gmOpenGame(Number(n.id));
   toast(lkWho(n.created_by)+' has started a new game');
   return true;
 }
@@ -17260,6 +17402,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden||!ME||!GAMES_READY) return;
   if(LK_CUR!=null){ const id=LK_CUR; lkReload(id).then(()=>{ if(Number(LK_CUR)===Number(id)){ lkPaint(); gmFollow(id); } }); return; }
   if(PD_CUR!=null){ const id=PD_CUR; pdReload(id).then(()=>{ if(Number(PD_CUR)===Number(id)){ pdPaint(); gmFollow(id); } }); return; }
+  if(CG_CUR!=null){ const id=CG_CUR; cgReload(id).then(()=>{ if(Number(CG_CUR)===Number(id)){ cgPaint(); gmFollow(id); } }); return; }
   lkReload().then(ok=>{ if(!ok) return;
     if($('games')&&!$('games').classList.contains('hidden')) renderGames();
     if($('home')&&!$('home').classList.contains('hidden')) renderHome(); });
@@ -18054,6 +18197,7 @@ function pdUnwatch(){
 }
 async function pdOpen(id){
   if(LK_CUR!=null) lkShut();
+  if(CG_CUR!=null) cgShut();
   PD_CUR=Number(id); PD_PICK=null; PD_VIEW=null; PD_SEEN=null; gmSeen(id);
   showSheet('pdPlay'); $('pdBody').scrollTop=0; lockBackground();
   pdPaint();
@@ -18321,6 +18465,606 @@ async function pdClearAway(id){
 }
 $('pdBack').onclick=pdBackToList;
 $('pdHelp').onclick=()=>openHelp('pounds');
+
+
+
+/* ============================================================
+   Cargo (ML458, 2 Dec 2026): a word game of our own
+   ------------------------------------------------------------
+   For 2 to 6 players, each on their own phone. Everyone has seven
+   letters from a bag of 100 (98 letters and 2 blanks). On your turn
+   you lay a word across or down the board of 15 by 15, joining the
+   letters already there, crossword style; it scores what its letters
+   are worth, more on the bonus squares, and your letters are filled
+   up from the bag. Or you swap some letters, or pass. The game ends
+   when the bag is empty and someone has used their last letter, or
+   when everyone has passed twice in a row; letters still held count
+   against you, and go to whoever finished.
+
+   An original game: its own name, letter values, letter counts
+   (worked out from how often each letter turns up in British words)
+   and pattern of bonus squares. No other game's name goes in the page.
+
+   It uses Loxx's two tables (step 57). Step 73 adds the kind, a board
+   column everyone sees, and game_letters, which nobody reads directly:
+   cargo_rack hands each player their own letters, and cargo_play,
+   cargo_swap and cargo_pass check it is your turn, the letters are
+   yours and the squares empty, then fill you up from the bag. The
+   phone works out the words and the score, and checks the words
+   against cargo-words.txt (British English, fetched the first time a
+   game opens). A word that isn't in it can still be played: everyone
+   sees it marked. Stop game, Clear it away and matches are Loxx's own.
+   ============================================================ */
+const CG_N=15, CG_FULL=50;
+const CG_VAL={A:1,B:3,C:3,D:2,E:1,F:4,G:3,H:4,I:1,J:8,K:5,L:1,M:3,N:1,O:1,P:3,Q:10,R:1,S:1,T:1,U:2,V:5,W:4,X:8,Y:4,Z:9};
+const CG_COUNT={E:11,A:9,I:8,O:7,U:4,S:5,R:6,T:6,N:6,L:5,D:4,C:3,G:3,M:3,P:2,B:2,H:2,Y:2,F:2,W:2,K:1,V:1,J:1,X:1,Z:1,Q:1};
+// The bonus squares: one corner's worth, turned and mirrored into the other
+// seven, and the middle square, where the first word goes.
+const CG_SQ=(()=>{
+  const q={w3:[[0,4]], w2:[[2,2],[5,5],[3,7]], l3:[[1,1],[2,6]], l2:[[0,0],[0,7],[3,4],[6,6],[1,4]]}, m={};
+  Object.entries(q).forEach(([k,list])=>list.forEach(([r,c])=>[[r,c],[c,r]].forEach(([a,b])=>
+    [[a,b],[14-a,b],[a,14-b],[14-a,14-b]].forEach(([x,y])=>{ m[x+','+y]=k; }))));
+  m['7,7']='w2';
+  return m;
+})();
+const CG_SQ_LABEL={l2:'2L', l3:'3L', w2:'2W', w3:'3W'};
+const CG_SQ_NAME={l2:'double letter', l3:'triple letter', w2:'double word', w3:'triple word'};
+let CG_CUR=null, CG_SUB=null, CG_POLL=null, CG_SOON=null, CG_RACK=null, CG_KEY=0, CG_PUT=[], CG_SEL=null,
+    CG_SWAP=null, CG_ZOOM=false, CG_BUSY=false, CG_WORDS=null, CG_WORDS_P=null, CG_RACK_FAILED=false;
+const cgIs = g => !!g && g.kind==='cargo';
+// A blank is kept as a small letter: worth nothing.
+const cgVal = l => /^[a-z]$/.test(l) ? 0 : (CG_VAL[l]||0);
+
+// The board as the game row has it, tidied.
+function cgBoard(g){
+  const b=g&&g.board&&typeof g.board==='object'?g.board:{};
+  const raw=b.cells&&typeof b.cells==='object'?b.cells:{}, cells={};
+  Object.keys(raw).forEach(k=>{
+    const m=/^(\d+),(\d+)$/.exec(k), l=String(raw[k]||'');
+    if(m&&Number(m[1])<CG_N&&Number(m[2])<CG_N&&/^[A-Za-z]$/.test(l)) cells[Number(m[1])+','+Number(m[2])]=l; });
+  const l=b.last&&typeof b.last==='object'?b.last:null;
+  const last=l?{k:['play','swap','pass'].includes(l.k)?l.k:'play', seat:Number(l.seat), at:Number(l.at)||0,
+    s:Math.max(0,parseInt(l.s,10)||0), n:Math.max(0,parseInt(l.n,10)||0),
+    t:arr(l.t).filter(x=>Array.isArray(x)&&x.length===3).map(x=>[Number(x[0]),Number(x[1])]),
+    w:arr(l.w).map(String).filter(w=>/^[A-Za-z]{1,15}$/.test(w)).map(w=>w.toUpperCase()),
+    odd:arr(l.odd).map(String).filter(w=>/^[A-Za-z]{1,15}$/.test(w)).map(w=>w.toUpperCase())}:null;
+  return {cells, last, bag:Math.max(0,parseInt(b.bag,10)||0), idle:Math.max(0,parseInt(b.idle,10)||0)};
+}
+// A player's card: their score, and at the end what they were left holding
+// (taken off) or, for whoever finished, what they gained.
+function cgSheet(raw){
+  const s=raw&&typeof raw==='object'?raw:{};
+  return {score:parseInt(s.score,10)||0, left:Math.max(0,parseInt(s.left,10)||0),
+    held:typeof s.held==='string'?s.held.replace(/[^A-Z?]/g,''):'', out:Math.max(0,parseInt(s.out,10)||0)};
+}
+function cgResults(g){
+  const list=lkPlayers(g.id).map(p=>{ const s=cgSheet(p.sheet);
+    return {id:p.user_id, who:lkWho(p.user_id), total:s.score, left:s.left, held:s.held, out:s.out}; })
+    .sort((a,b)=>b.total-a.total);
+  const best=list.length?list[0].total:0, tops=list.filter(x=>x.total===best);
+  const line=tops.length>1 ? 'A draw on '+best
+    : (tops[0]&&tops[0].id===ME.id?'You won':(tops[0]?tops[0].who+' won':''))+(list[1]?', '+best+' to '+list[1].total:'');
+  return {list, best, line};
+}
+
+/* ---------- the word list ---------- */
+// Fetched once, the first time a game opens (about half a megabyte), from
+// GitHub with the app itself, not from Supabase.
+function cgLoadWords(){
+  if(CG_WORDS) return Promise.resolve(true);
+  if(!CG_WORDS_P) CG_WORDS_P=fetch('cargo-words.txt').then(r=>{
+      if(!r.ok) throw new Error('cargo-words.txt: '+r.status); return r.text(); })
+    .then(t=>{ const i=t.indexOf('\n---\n');
+      CG_WORDS=new Set((i<0?t:t.slice(i+5)).split('\n').map(w=>w.trim()).filter(Boolean)); return true; })
+    .catch(e=>{ console.error(e); CG_WORDS_P=null; return false; });
+  return CG_WORDS_P;
+}
+const cgKnown = w => !!CG_WORDS && CG_WORDS.has(String(w).toLowerCase());
+
+/* ---------- your letters ---------- */
+// In the order they sit on your rack (Shuffle changes it, on this phone
+// only). Each has a key, so a letter put on the board knows which it was.
+function cgSetRack(id,tiles){
+  const want=String(tiles||'').replace(/[^A-Z?]/g,'').split('');
+  const old=CG_RACK&&CG_RACK.id===Number(id)?CG_RACK.list:[], left=want.slice(), list=[];
+  old.forEach(t=>{ const i=left.indexOf(t.l); if(i>=0){ list.push(t); left.splice(i,1); } });
+  left.forEach(l=>list.push({k:++CG_KEY, l}));
+  CG_RACK={id:Number(id), list};
+  CG_PUT=CG_PUT.filter(p=>list.some(t=>t.k===p.k));
+  if(CG_SEL!=null&&!list.some(t=>t.k===CG_SEL)) CG_SEL=null;
+}
+const cgMyTiles = id => CG_RACK&&CG_RACK.id===Number(id) ? CG_RACK.list : null;
+async function cgFetchRack(id){
+  const {data,error}=await sb.rpc('cargo_rack',{g:Number(id)});
+  if(error){ console.error(error); CG_RACK_FAILED=true; return false; }
+  CG_RACK_FAILED=false;
+  if(Number(CG_CUR)===Number(id)) cgSetRack(id,data||'');
+  return true;
+}
+
+/* ---------- a move ---------- */
+// The letters put down so far (put: [{r, c, l}]) against the board's.
+// Answers {ok, why} or {ok, words: [{w, s}], score, full}.
+function cgMove(cells,put){
+  if(!put.length) return {ok:false, why:''};
+  const at={}; put.forEach(p=>{ at[p.r+','+p.c]=p.l; });
+  const get=(r,c)=>at[r+','+c]||cells[r+','+c]||'';
+  const rows=new Set(put.map(p=>p.r)), cols=new Set(put.map(p=>p.c));
+  if(rows.size>1&&cols.size>1) return {ok:false, why:'Your letters go in one line, across or down'};
+  const empty=!Object.keys(cells).length;
+  if(empty&&!at['7,7']) return {ok:false, why:'The first word goes across or down the middle square'};
+  const p0=put[0];
+  // Which way the word goes: along your letters, or for one letter on its
+  // own, whichever way it makes a word.
+  let across=rows.size===1&&(cols.size>1||!!(get(p0.r,p0.c-1)||get(p0.r,p0.c+1)));
+  if(put.length===1&&!across&&!(get(p0.r-1,p0.c)||get(p0.r+1,p0.c))) across=true;
+  const pos=put.map(p=>across?p.c:p.r), lo=Math.min(...pos), hi=Math.max(...pos);
+  for(let i=lo;i<=hi;i++) if(!(across?get(p0.r,i):get(i,p0.c))) return {ok:false, why:'Leave no gaps between your letters'};
+  const run=(r,c,dr,dc)=>{ while(get(r-dr,c-dc)){ r-=dr; c-=dc; }
+    const sq=[]; while(r<CG_N&&c<CG_N&&get(r,c)){ sq.push([r,c]); r+=dr; c+=dc; } return sq; };
+  const worth=sq=>{ let sum=0, times=1;
+    sq.forEach(([r,c])=>{ const k=r+','+c; let v=cgVal(get(r,c));
+      if(at[k]){ const b=CG_SQ[k]; if(b==='l2') v*=2; else if(b==='l3') v*=3; else if(b==='w2') times*=2; else if(b==='w3') times*=3; }
+      sum+=v; });
+    return sum*times; };
+  const found=[], main=across?run(p0.r,p0.c,0,1):run(p0.r,p0.c,1,0);
+  if(main.length>1) found.push(main);
+  put.forEach(p=>{ const x=across?run(p.r,p.c,1,0):run(p.r,p.c,0,1); if(x.length>1) found.push(x); });
+  if(!found.length) return {ok:false, why:'A word is at least two letters'};
+  if(!empty&&!found.some(sq=>sq.some(([r,c])=>!at[r+','+c])))
+    return {ok:false, why:'Your word must join the letters on the board'};
+  const words=found.map(sq=>({w:sq.map(([r,c])=>get(r,c).toUpperCase()).join(''), s:worth(sq)}));
+  const full=put.length===7;
+  return {ok:true, words, full, score:words.reduce((a,x)=>a+x.s,0)+(full?CG_FULL:0)};
+}
+function cgErr(e,other){
+  const t=((e&&e.message)||'')+' '+((e&&e.code)||'');
+  if(/PGRST202|schema cache|Could not find the function|games_kind_check|23514|game_letters/i.test(t))
+    return 'Cargo needs step 73 run in Supabase first';
+  if(/not your turn/i.test(t)) return 'It is not your turn';
+  if(/letter on it already/i.test(t)) return 'One of those squares has a letter on it now: have another look';
+  if(/not all yours/i.test(t)) return 'Those letters aren’t all on your rack: have another look';
+  if(/Fewer than 7/i.test(t)) return 'Fewer than 7 letters are left in the bag, so no more swapping';
+  if(/join the letters|one line|middle square|two letters/i.test(t)) return e.message;
+  return other;
+}
+
+/* ---------- tapping ---------- */
+function cgTapTile(k){
+  const g=lkGame(CG_CUR); if(!g||g.status!=='playing'||CG_BUSY) return;
+  if(CG_SWAP){ CG_SWAP.has(k)?CG_SWAP.delete(k):CG_SWAP.add(k); cgPaint(); return; }
+  if(CG_PUT.some(p=>p.k===k)) return;
+  CG_SEL=CG_SEL===k?null:k;
+  cgPaint();
+}
+async function cgTapSquare(r,c){
+  const g=lkGame(CG_CUR); if(!g||g.status!=='playing'||CG_BUSY||CG_SWAP) return;
+  const key=r+','+c, b=cgBoard(g);
+  if(b.cells[key]){ toast('That square is taken'); return; }
+  if(!lkMyRoll(g)){ toast('Wait for your turn: it is '+lkWho(lkRoller(g))+'’s'); return; }
+  const there=CG_PUT.find(p=>p.r===r&&p.c===c);
+  if(there){ CG_PUT=CG_PUT.filter(p=>p!==there); if(CG_SEL==null){ cgPaint(); return; } }
+  if(CG_SEL==null){
+    if(!there) toast(CG_PUT.length?'Tap another of your letters first':'Tap one of your letters first, then a square');
+    return;
+  }
+  const t=(cgMyTiles(g.id)||[]).find(x=>x.k===CG_SEL); if(!t){ CG_SEL=null; cgPaint(); return; }
+  let l=t.l;
+  if(l==='?'){
+    const at=g.turn_no, pick=await cgPickLetter();
+    if(!pick||Number(CG_CUR)!==Number(g.id)||!lkGame(g.id)||lkGame(g.id).turn_no!==at) return;
+    if(CG_PUT.some(p=>p.r===r&&p.c===c)||cgBoard(lkGame(g.id)).cells[key]) return;
+    l=pick.toLowerCase();
+  }
+  CG_PUT.push({r, c, k:t.k, l});
+  CG_SEL=null;
+  cgPaint();
+}
+function cgTakeBack(){ CG_PUT=[]; CG_SEL=null; cgPaint(); }
+function cgShuffle(){
+  const list=CG_RACK&&CG_RACK.list; if(!list) return;
+  for(let i=list.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [list[i],list[j]]=[list[j],list[i]]; }
+  cgPaint();
+}
+// A blank: which letter it is to be. Resolves the letter, or null.
+function cgPickLetter(){
+  const b=$('cgBody'); cgAskShut();
+  return new Promise(res=>{
+    const box=document.createElement('div');
+    box.className='lkask'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true');
+    box.innerHTML=`<div class="lkaskin"><p>Which letter is your blank to be? It scores nothing, whatever it is.</p>
+      <div class="cgletters">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>`<button type="button" data-cgl="${l}">${l}</button>`).join('')}</div>
+      <div class="lkaskbtns"><button type="button" class="lkback" data-ask="0">Cancel</button></div></div>`;
+    const done=v=>{ box.__done=null; box.remove(); res(v); };
+    box.__done=()=>done(null);
+    box.querySelectorAll('[data-cgl]').forEach(x=>x.onclick=ev=>{ ev.stopPropagation(); done(x.dataset.cgl); });
+    box.querySelector('[data-ask]').onclick=ev=>{ ev.stopPropagation(); done(null); };
+    box.onclick=ev=>{ if(ev.target===box) done(null); };
+    b.appendChild(box);
+  });
+}
+
+/* ---------- playing a word, swapping, passing ---------- */
+const cgSnap = g => JSON.stringify([g&&g.status, g&&g.turn_no]);
+async function cgPlay(){
+  const g=lkGame(CG_CUR); if(!g||!lkMyRoll(g)||CG_BUSY||!CG_PUT.length) return;
+  const b=cgBoard(g), m=cgMove(b.cells,CG_PUT);
+  if(!m.ok){ toast(m.why); return; }
+  const before=cgSnap(g), put=CG_PUT.slice();
+  CG_BUSY=true; cgPaint();
+  const have=await cgLoadWords();
+  CG_BUSY=false;
+  let odd=[];
+  if(!have){
+    if(!await cgAsk('The word list couldn’t be fetched to check your words: check your signal. Play it anyway?',
+      'Play it anyway','Not yet')) { cgPaint(); return; }
+  } else {
+    odd=m.words.map(x=>x.w).filter((w,i,a)=>!cgKnown(w)&&a.indexOf(w)===i);
+    if(odd.length&&!await cgAsk((odd.length===1?odd[0]+' isn’t':lkAnd(odd)+' aren’t')
+        +' in the word list. Play it anyway? Everyone will see it marked.','Play it anyway','Change it')){ cgPaint(); return; }
+  }
+  const now=lkGame(CG_CUR);
+  if(!now||Number(now.id)!==Number(g.id)||cgSnap(now)!==before){ toast('The game moved on while you were deciding: have another look'); cgPaint(); return; }
+  CG_BUSY=true; cgPaint();
+  const {data,error}=await sb.rpc('cargo_play',{g:Number(g.id), at_turn:g.turn_no,
+    m:{t:put.map(p=>[p.r,p.c,p.l]), s:m.score, w:m.words.map(x=>x.w), odd}});
+  CG_BUSY=false;
+  if(error){ console.error(error); toast(cgErr(error,'Could not play that: check your signal')); await cgReload(g.id); cgPaint(); return; }
+  if(data==='moved'){ toast('The game moved on: have another look'); }
+  else {
+    CG_PUT=[]; CG_SEL=null;
+    if(m.full) toast('All seven letters: '+CG_FULL+' more');
+    if(data==='ended') toast('That is the end of the game');
+  }
+  await cgFetchRack(g.id);
+  await cgReload(g.id); cgPaint();
+}
+function cgSwapStart(){
+  const g=lkGame(CG_CUR); if(!g||!lkMyRoll(g)||CG_BUSY) return;
+  if(cgBoard(g).bag<7){ toast('Fewer than 7 letters are left in the bag, so no more swapping'); return; }
+  CG_PUT=[]; CG_SEL=null; CG_SWAP=new Set(); cgPaint();
+}
+function cgSwapStop(){ CG_SWAP=null; cgPaint(); }
+async function cgSwapGo(){
+  const g=lkGame(CG_CUR), tiles=g&&cgMyTiles(g.id); if(!g||!tiles||!lkMyRoll(g)||CG_BUSY||!CG_SWAP) return;
+  const give=tiles.filter(t=>CG_SWAP.has(t.k)).map(t=>t.l).join('');
+  if(!give){ toast('Tap the letters you want to swap'); return; }
+  CG_BUSY=true; cgPaint();
+  const {data,error}=await sb.rpc('cargo_swap',{g:Number(g.id), at_turn:g.turn_no, give});
+  CG_BUSY=false;
+  if(error){ console.error(error); toast(cgErr(error,'Could not swap them: check your signal')); cgPaint(); return; }
+  CG_SWAP=null;
+  if(data==='moved') toast('The game moved on: have another look');
+  else toast(give.length===1?'1 letter swapped':give.length+' letters swapped');
+  await cgFetchRack(g.id);
+  await cgReload(g.id); cgPaint();
+}
+async function cgPass(){
+  const g=lkGame(CG_CUR); if(!g||!lkMyRoll(g)||CG_BUSY) return;
+  const before=cgSnap(g);
+  if(!await cgAsk('Pass your turn? If everyone passes twice in a row, the game ends.','Pass')) return;
+  const now=lkGame(CG_CUR); if(!now||cgSnap(now)!==before) return;
+  CG_BUSY=true; CG_PUT=[]; CG_SEL=null; cgPaint();
+  const {data,error}=await sb.rpc('cargo_pass',{g:Number(g.id), at_turn:g.turn_no});
+  CG_BUSY=false;
+  if(error){ console.error(error); toast(cgErr(error,'Could not pass: check your signal')); cgPaint(); return; }
+  if(data==='ended') toast('Everyone has passed twice: that is the end of the game');
+  await cgReload(g.id); cgPaint();
+}
+
+/* ---------- fetching and watching ---------- */
+async function cgReload(id){
+  const was=lkGame(id), turn=was&&was.turn_no;
+  const ok=await lkReload(id);
+  const now=lkGame(id);
+  if(ok&&was&&now&&Number(CG_CUR)===Number(id)&&now.status==='playing'&&now.turn_no!==turn){
+    // The board has changed: anything you had put down on a square now taken comes back.
+    const cells=cgBoard(now).cells; CG_PUT=CG_PUT.filter(p=>!cells[p.r+','+p.c]);
+    if(lkRoller(now)===ME.id){ toast('Your turn'); try{ navigator.vibrate&&navigator.vibrate(60); }catch(e){} }
+  }
+  if(ok&&now&&Number(CG_CUR)===Number(id)&&(!CG_RACK||CG_RACK.id!==Number(id))) await cgFetchRack(id);
+  return ok;
+}
+function cgWatch(id){
+  cgUnwatch();
+  const soon=()=>{ clearTimeout(CG_SOON);
+    CG_SOON=setTimeout(async()=>{ if(Number(CG_CUR)!==Number(id)) return;
+      await cgReload(id); cgPaint(); gmFollow(id); },200); };
+  if(sb.channel){
+    try{
+      CG_SUB=sb.channel('cargo'+id)
+        .on('postgres_changes',{event:'*',schema:'public',table:'games',filter:'id=eq.'+id},soon)
+        .on('postgres_changes',{event:'*',schema:'public',table:'game_players',filter:'game_id=eq.'+id},soon)
+        // You put in a new game (ML268): the game here may be over, with the next one started.
+        .on('postgres_changes',{event:'INSERT',schema:'public',table:'game_players',filter:'user_id=eq.'+ME.id},soon)
+        .subscribe();
+    }catch(e){ /* no live link: the fetch below keeps up */ }
+  }
+  CG_POLL=setInterval(()=>{ if(!document.hidden) soon(); },10000);
+}
+function cgUnwatch(){
+  if(CG_SUB&&sb.removeChannel){ try{ sb.removeChannel(CG_SUB); }catch(e){} }
+  CG_SUB=null; clearInterval(CG_POLL); CG_POLL=null; clearTimeout(CG_SOON);
+}
+async function cgOpen(id){
+  if(LK_CUR!=null) lkShut();
+  if(PD_CUR!=null) pdShut();
+  if(Number(CG_CUR)!==Number(id)){ CG_PUT=[]; CG_SEL=null; CG_SWAP=null; CG_RACK=null; CG_ZOOM=false; }
+  CG_CUR=Number(id); gmSeen(id);
+  showSheet('cgPlay'); $('cgBody').scrollTop=0; lockBackground();
+  cgLoadWords();
+  cgPaint();
+  cgWatch(id);
+  await cgReload(id);
+  await cgFetchRack(id);
+  cgPaint();
+}
+function cgShut(){
+  cgAskShut(); cgUnwatch();
+  if($('cgPlay')) $('cgPlay').classList.add('hidden');
+  CG_CUR=null; CG_PUT=[]; CG_SEL=null; CG_SWAP=null; CG_RACK=null;
+}
+function cgBackToList(){
+  cgShut(); lockBackground();
+  if(!$('games').classList.contains('hidden')) renderGames();
+  else openGames();
+}
+
+/* ---------- starting one ---------- */
+// Who is playing: one to five others, each on their own phone. Play again
+// comes here too, with last game's players ticked.
+function cgPickPlayers(was){
+  return new Promise(resolve=>{
+    const box=document.createElement('div');
+    const had=new Set((was&&was.who)||[]);
+    box.className='daypick pplbox'; box.id='cgWho';
+    box.innerHTML=`<div class="inner">
+      ${was?`<p class="dsec" style="padding-top:0">Play again</p>
+      <p class="coords" style="margin:0">The same players as last game are ticked.
+        Change anything you like, then Next.</p>`:''}
+      <p class="dsec"${was?'':' style="padding-top:0"'}>Who is playing with you?</p>
+      <p class="coords" style="margin:0 0 10px">One to five others, each on their own
+        phone. Only one of you starts the game: it appears on the others’ phones,
+        under Games &rsaquo; Going on.</p>
+      <div class="checks ppl">${USERS.map(u=>`<label><input type="checkbox"
+        value="${esc(u.id)}"${had.has(u.id)?' checked':''}> ${pplWho(u)}</label>`).join('')}</div>
+      <div class="pfoot"><button id="cgwCancel">Cancel</button>
+        <button id="cgwGo" class="go">Next</button></div></div>`;
+    document.body.appendChild(box);
+    const done=v=>{ box.remove(); resolve(v); };
+    box.onclick=ev=>{ if(ev.target===box) done(null); };
+    box.querySelector('#cgwCancel').onclick=()=>done(null);
+    box.querySelector('#cgwGo').onclick=()=>{
+      const who=[...box.querySelectorAll('.ppl input:checked')].map(i=>i.value);
+      if(!who.length){ toast('Tick at least one person: Cargo is for 2 to 6 players'); return; }
+      if(who.length>5){ toast('Up to five others: Cargo is for 2 to 6 players'); return; }
+      done({who});
+    };
+  });
+}
+// next (ML411): the match to carry on, as lkNewGame's.
+async function cgNewGame(same,_unused,next){
+  if(!GAMES_READY){ toast('Cargo needs steps 57 and 73 run in Supabase first'); return; }
+  if(!USERS.length){ toast('Nobody else has an account yet'); return; }
+  const pick=next&&same&&same.length?{who:same}:await cgPickPlayers(same!=null?{who:same}:null);
+  if(!pick) return;
+  const players=[ME.id].concat(pick.who.filter(x=>x!==ME.id));
+  await lkReload();
+  const dup=lkSameGame(players,'cargo');
+  if(dup){
+    const v=await lkAlready(dup); if(!v) return;
+    if(v==='open'){ cgOpen(Number(dup.id)); return; }
+  }
+  const match=next?(await gmReady()&&next):await gmPickMatch(players,'cargo');
+  if(match===null) return;
+  const first=await lkPickFirst(players,{title:'Who goes first?', note:'The turns then go round in this order.'});
+  if(first==null) return;
+  const {data,error}=await sb.rpc('new_cargo',{players, first_seat:first});
+  if(error){ console.error(error); toast(cgErr(error,'Could not start the game')); return; }
+  const id=Number(data);
+  if(match) await gmSetMatch(id,match);
+  await lkReload(id);
+  cgOpen(id);
+}
+
+/* ---------- the list of games ---------- */
+const CG_LOGO=`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="6"
+  fill="none" stroke="currentColor" stroke-width="3"/><path d="M24.6 14.2a7.4 7.4 0 1 0 0 11.6" fill="none"
+  stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/><path d="M27.5 30.2h3" stroke="currentColor"
+  stroke-width="2.4" stroke-linecap="round"/></svg>`;
+function cgGameLine(g){
+  const ps=lkPlayers(g.id), me=lkMe(g.id); if(!me) return '';
+  const others=lkAnd(ps.filter(p=>p.user_id!==ME.id).map(p=>lkWho(p.user_id)));
+  let sub;
+  if(g.status==='playing'){
+    const r=lkRoller(g), n=cgBoard(g).bag;
+    sub=(r===ME.id?'<b>Your turn</b>':'<b>'+esc(lkWho(r))+'’s turn</b>')+' · '+n+' in the bag'+gmGameNo(g);
+  } else {
+    sub=esc(cgResults(g).line)+' · '+esc(new Date(g.ended_at||g.created_at)
+      .toLocaleDateString('en-GB',{day:'numeric',month:'short'}));
+  }
+  return `<button class="pplrow lkgrow" data-lkgame="${esc(g.id)}" data-cargo="1">
+    <span class="pplwho"><b>Cargo with ${esc(others)}</b><small>${sub}</small></span>
+    <span class="lkpts">${cgSheet(me.sheet).score}</span><span aria-hidden="true">&rsaquo;</span></button>`;
+}
+
+/* ---------- the screen ---------- */
+// What happened last: a word, a swap or a pass, with any word not in the list marked.
+function cgLastLine(g,ps){
+  const l=cgBoard(g).last; if(!l) return '';
+  const p=ps.find(x=>x.seat===l.seat); if(!p) return '';
+  const who=p.user_id===ME.id?'You':lkWho(p.user_id);
+  if(l.k==='pass') return esc(who)+' passed';
+  if(l.k==='swap') return esc(who)+' swapped '+(l.n===1?'a letter':l.n+' letters');
+  const ws=l.w.map(w=>l.odd.includes(w)?`<span class="odd">${esc(w)}*</span>`:'<b>'+esc(w)+'</b>');
+  return esc(who)+' played '+(ws.length?lkAnd(ws):'a word')+' for <b>'+l.s+'</b>'
+    +(l.t.length===7?', all seven letters':'')+(l.odd.length?' <span class="cgwords">(* not in the word list)</span>':'');
+}
+function cgStatus(g,mine,m){
+  if(CG_SWAP) return '<b>Swapping.</b> Tap the letters to put back in the bag, then Swap.';
+  if(!mine){
+    const who=esc(lkWho(lkRoller(g)));
+    return '<b>'+who+'’s turn.</b> Waiting for them to play.';
+  }
+  if(!CG_PUT.length) return '<b>Your turn.</b> '+(CG_SEL!=null?'Now tap a square.':'Tap a letter, then a square.');
+  if(!m.ok) return '<span class="bad">'+esc(m.why)+'</span>';
+  return m.words.map(x=>'<b>'+esc(x.w)+'</b> '+x.s).join(' + ')+(m.full?' + '+CG_FULL+' for all seven':'')
+    +' = <b>'+m.score+'</b>';
+}
+function cgOverHtml(g){
+  const res=cgResults(g), mt=gmOverInfo(g), outP=res.list.find(x=>x.out);
+  const more=g.end_reason==='Stopped'?'The game was stopped.'
+    :g.end_reason==='Everyone passed twice'?'Everyone passed twice in a row. The letters each player was left with are taken off their score.'
+    :(outP?(outP.id===ME.id?'You':outP.who)+' used the last letter. Everyone else’s letters left are taken off their score and added to '
+      +(outP.id===ME.id?'yours':outP.who+'’s')+'.':'The bag is empty and the last letter has been played.');
+  return `<div class="card pdover cgover" role="status">
+    ${mt.win}<h3>${esc(res.line)}</h3><p class="coords">${esc(more)}</p>
+    <ol class="lkres">${res.list.map(x=>`<li class="${x.total===res.best?'win':''}"><span>${esc(x.who)}${
+      x.out?`<span class="cgleft">+${x.out}</span>`:x.left||x.held?`<span class="cgleft">−${x.left}${x.held?' ('+esc(x.held)+')':''}</span>`:''}</span><b>${x.total}</b></li>`).join('')}</ol>
+    ${mt.line}<div class="lkoverbtns">${mt.next?`<button class="btn primary" id="cgNext" data-gm="${mt.next.id}">Next game</button>`
+      :'<button class="btn primary" id="cgPlayAgain">Play again</button>'}
+      <button class="btn" id="cgOverBack">Back to games</button>
+      ${g.created_by===ME.id?'<button class="btn" id="cgClear">Clear it away</button>':''}</div></div>`;
+}
+const CG_ZOOM_ICON=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>`;
+function cgPaint(){
+  const b=$('cgBody'); if(!b||$('cgPlay').classList.contains('hidden')) return;
+  const g=lkGame(CG_CUR), me=g&&lkMe(g.id);
+  const ask=b.querySelector('.lkask');
+  if(!g||!me){
+    b.innerHTML=`<p class="empty">${GAMES_FAILED?'Could not fetch this game just now. Nothing is lost: try the refresh button.':'Fetching the game…'}</p>`;
+    if(ask) b.appendChild(ask);
+    return;
+  }
+  const ps=lkPlayers(g.id), playing=g.status==='playing', roller=playing?lkRoller(g):null, mine=playing&&roller===ME.id;
+  const bd=cgBoard(g), tiles=cgMyTiles(g.id);
+  if(!playing){ CG_PUT=[]; CG_SEL=null; CG_SWAP=null; }
+  if(!mine) CG_SWAP=null;
+  const put=CG_PUT, m=cgMove(bd.cells,put);
+  const lastAt=new Set(bd.last&&bd.last.k==='play'?bd.last.t.map(([r,c])=>r+','+c):[]);
+  const aim=CG_PUT.length?CG_PUT[CG_PUT.length-1]:null;
+
+  const chips=`<div class="pdwho">${ps.map(p=>{
+    const nm=p.user_id===ME.id?'You':lkWho(p.user_id), t=cgSheet(p.sheet).score;
+    return `<span class="cgchip${p.user_id===ME.id?' me':''}${p.user_id===roller?' roll':''}"
+      aria-label="${esc(nm)}, ${t}${p.user_id===roller?', their turn':''}">${
+      p.user_id===roller?'<i aria-hidden="true">&#9654;</i>':''}<span class="pdnm">${esc(nm)}</span> <b>${t}</b></span>`;
+  }).join('')}</div>`;
+  const last=playing?cgLastLine(g,ps):'';
+  let cells='';
+  for(let r=0;r<CG_N;r++) for(let c=0;c<CG_N;c++){
+    const k=r+','+c, on=bd.cells[k], p=put.find(x=>x.r===r&&x.c===c), sq=CG_SQ[k], l=on||(p&&p.l);
+    let cls='cgsq', inner='', lab;
+    if(l){
+      const blank=/^[a-z]$/.test(l), v=cgVal(l);
+      cls+=' tile'+(blank?' blank':'')+(p?' put':'')+(!p&&lastAt.has(k)?' last':'');
+      inner=esc(l.toUpperCase())+(blank?'':`<small>${v}</small>`);
+      lab=(p?'Your ':'')+l.toUpperCase()+(blank?' (a blank)':'')+', row '+(r+1)+' column '+(c+1)+(p?': tap to take it back':'');
+    } else {
+      if(sq) cls+=' '+sq;
+      if(k==='7,7'){ cls+=' mid'; inner='&#9670;'; }
+      else if(sq) inner=CG_SQ_LABEL[sq];
+      lab='Row '+(r+1)+' column '+(c+1)+(sq?', '+CG_SQ_NAME[sq]:'')+(k==='7,7'?', the middle square':'');
+    }
+    if(aim&&aim.r===r&&aim.c===c&&CG_ZOOM) cls+=' aim';
+    cells+=`<button type="button" class="${cls}" data-cg="${k}" aria-label="${esc(lab)}">${inner}</button>`;
+  }
+  let rack='', ctl='';
+  if(playing){
+    if(!tiles) rack=`<div class="cgrack"><span class="cgempty">${CG_RACK_FAILED
+      ?'Could not fetch your letters: check your signal, then the refresh button.':'Fetching your letters…'}</span></div>`;
+    else rack=`<div class="cgrack" role="group" aria-label="Your letters">${tiles.map(t=>{
+      const gone=CG_PUT.some(p=>p.k===t.k), any=t.l==='?';
+      return `<button type="button" class="cgtile${gone?' gone':''}${CG_SEL===t.k?' sel':''}${CG_SWAP&&CG_SWAP.has(t.k)?' swap':''}${any?' anyl':''}"
+        data-cgk="${t.k}" aria-label="${any?'A blank, any letter':esc(t.l)+', '+CG_VAL[t.l]}${gone?', on the board':''}${
+        CG_SEL===t.k?', picked':''}${CG_SWAP&&CG_SWAP.has(t.k)?', to swap':''}" ${gone?'disabled':''}>${any?'any':esc(t.l)}${
+        any?'':`<small>${CG_VAL[t.l]}</small>`}</button>`; }).join('')}${tiles.length?'':'<span class="cgempty">No letters left</span>'}</div>`;
+    if(CG_SWAP) ctl=`<div class="cgctl"><button type="button" id="cgSwapNo">Cancel</button>
+      <button type="button" class="go" id="cgSwapGo" ${CG_SWAP.size&&!CG_BUSY?'':'disabled'}>Swap ${
+        CG_SWAP.size===1?'1 letter':CG_SWAP.size?CG_SWAP.size+' letters':'letters'}</button></div>`;
+    else ctl=`<div class="cgctl">${CG_PUT.length?'<button type="button" id="cgBack1">Take back</button>':''}
+      <button type="button" id="cgMix">Shuffle</button>${mine?`
+      <button type="button" id="cgSwap" ${bd.bag>=7&&!CG_BUSY?'':'disabled'}>Swap</button>
+      <button type="button" id="cgPass" ${CG_BUSY?'disabled':''}>Pass</button>`:''}</div>`;
+  }
+  const go=mine&&!CG_SWAP&&m.ok?`<button class="pdgo" id="cgGo" ${CG_BUSY?'disabled':''}>Play ${
+    esc(m.words[0].w)} for ${m.score}</button>`:'';
+  const y=b.scrollTop, wrapOld=b.querySelector('.cgwrap'), sx=wrapOld?wrapOld.scrollLeft:0, sy=wrapOld?wrapOld.scrollTop:0;
+  b.innerHTML=`${playing?'':cgOverHtml(g)}
+    ${chips}
+    ${last?`<div class="pdjust" role="status">${last}</div>`:''}
+    ${playing?`<div class="cgsay" id="cgStatus">${cgStatus(g,mine,m)}</div>`:''}
+    <div class="cgbar"><span class="cgbag">${playing?bd.bag+(bd.bag===1?' letter':' letters')+' in the bag':'The board at the end'}</span>
+      <button type="button" class="cgzoom" id="cgZoom" aria-pressed="${CG_ZOOM}">${CG_ZOOM_ICON}${CG_ZOOM?'Whole board':'Zoom in'}</button></div>
+    <div class="cgwrap${CG_ZOOM?' zoom':''}"><div class="cgboard" role="grid" aria-label="The board">${cells}</div></div>
+    ${rack}${ctl}
+    ${playing?'<div class="pdends"><button class="lkstop" id="cgStop">Stop game</button></div>':''}
+    ${go}`;
+  if(ask) b.appendChild(ask);
+  b.scrollTop=y;
+  const wrap=b.querySelector('.cgwrap');
+  if(wrap&&CG_ZOOM){ wrap.scrollLeft=sx; wrap.scrollTop=sy; }
+  b.querySelectorAll('[data-cg]').forEach(x=>x.onclick=()=>{ const [r,c]=x.dataset.cg.split(',').map(Number); cgTapSquare(r,c); });
+  b.querySelectorAll('[data-cgk]').forEach(x=>x.onclick=()=>cgTapTile(Number(x.dataset.cgk)));
+  const on=(id,f)=>{ const e=$(id); if(e) e.onclick=f; };
+  on('cgZoom',()=>cgZoom(!CG_ZOOM)); on('cgBack1',cgTakeBack); on('cgMix',cgShuffle); on('cgSwap',cgSwapStart);
+  on('cgSwapNo',cgSwapStop); on('cgSwapGo',cgSwapGo); on('cgPass',cgPass); on('cgGo',cgPlay); on('cgStop',cgStop);
+  on('cgOverBack',cgBackToList); on('cgClear',()=>cgClearAway(g.id));
+  on('cgPlayAgain',()=>cgNewGame(ps.map(p=>p.user_id).filter(x=>x!==ME.id)));
+  on('cgNext',()=>gmNext(Number($('cgNext').dataset.gm),'cargo'));
+}
+// Zoom in: the board twice the size in a box that scrolls, opened where the
+// letters being put down are (or the last word, or the middle).
+function cgZoom(z){
+  CG_ZOOM=!!z; cgPaint();
+  if(!CG_ZOOM) return;
+  const g=lkGame(CG_CUR), bd=g&&cgBoard(g), wrap=document.querySelector('#cgBody .cgwrap'); if(!wrap) return;
+  const p=CG_PUT.length?CG_PUT[CG_PUT.length-1]:bd&&bd.last&&bd.last.t.length?{r:bd.last.t[0][0], c:bd.last.t[0][1]}:{r:7,c:7};
+  const sq=wrap.querySelector(`[data-cg="${p.r},${p.c}"]`); if(!sq) return;
+  wrap.scrollLeft=sq.offsetLeft-(wrap.clientWidth-sq.offsetWidth)/2;
+  wrap.scrollTop=sq.offsetTop-(wrap.clientHeight-sq.offsetHeight)/2;
+}
+
+/* Questions during a game, on the game's own screen, as Pounds' are. */
+function cgAsk(msg,yes,no){
+  const b=$('cgBody');
+  if(!b||$('cgPlay').classList.contains('hidden')) return Promise.resolve(confirm(msg));
+  cgAskShut();
+  return new Promise(res=>{
+    const box=document.createElement('div');
+    box.className='lkask pdask'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true');
+    box.innerHTML=`<div class="lkaskin"><p>${esc(msg)}</p><div class="lkaskbtns">
+      <button type="button" class="lkback" data-ask="0">${esc(no||'Cancel')}</button>
+      <button type="button" class="lkdone" data-ask="1">${esc(yes||'OK')}</button></div></div>`;
+    const done=v=>{ box.__done=null; box.remove(); res(v); };
+    box.__done=done;
+    box.querySelectorAll('[data-ask]').forEach(x=>x.onclick=ev=>{ ev.stopPropagation(); done(x.dataset.ask==='1'); });
+    box.onclick=ev=>{ if(ev.target===box) done(false); };
+    b.appendChild(box);
+  });
+}
+function cgAskShut(){
+  const a=$('cgBody')&&$('cgBody').querySelector('.lkask');
+  if(a&&a.__done) a.__done(false);
+}
+async function cgStop(){
+  const g=lkGame(CG_CUR); if(!g||g.status!=='playing') return;
+  if(!await cgAsk('Stop this game for everyone? The scores so far are kept.','Stop the game')) return;
+  if(Number(CG_CUR)!==Number(g.id)) return;
+  const {error}=await sb.rpc('stop_game',{g:g.id});
+  if(error){ console.error(error); toast('Could not stop the game'); return; }
+  await cgReload(g.id); cgPaint();
+}
+async function cgClearAway(id){
+  if(!await cgAsk('Clear this game away, for everyone who played it?','Clear it away')) return;
+  const {error}=await sb.rpc('delete_game',{g:id});
+  if(error){ console.error(error); toast('Could not clear it away'); return; }
+  GAMES=GAMES.filter(x=>Number(x.id)!==Number(id));
+  GAME_PLAYERS=GAME_PLAYERS.filter(x=>Number(x.game_id)!==Number(id));
+  cgBackToList();
+}
+$('cgBack').onclick=cgBackToList;
+$('cgHelp').onclick=()=>openHelp('cargo');
 
 
 
@@ -23388,7 +24132,7 @@ function shade(hex,amt){
 const TILE_SKIN={contacts:['app'], log:['log','logEd'], diary:['diary','itemEd','rtEd'],
   shop:['shop'], where:['where'], io:['io'], offers:['offers'],
   chats:['chats','chat'], money:['money','moneyEd','recon','moneyImp','pairs','reports'],
-  settings:['settings'], pick:['app'], jig:['jig','jigPlay'], games:['games','lkPlay','pdPlay'],
+  settings:['settings'], pick:['app'], jig:['jig','jigPlay'], games:['games','lkPlay','pdPlay','cgPlay'],
   recipes:['recipes','recipe','recipeEd','ideas','cook','weekMenu'], stuff:['stuff','stuffView','stuffEd'],
   books:['books','bookView','bookEd'], tv:['tv','tvShow','tvEd'], tml:['tml','tmlEd','tmlKeys'], sld:['sld','sldTheme'],
   music:['music'], pods:['pods','podEps'], fam:['fam','famPerson','famImp']};
@@ -23663,7 +24407,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.01.5';
+const APP_VERSION='2026.12.02.1';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){
@@ -24841,6 +25585,7 @@ union all select 'profiles',             count(*), coalesce(jsonb_agg(t), '[]') 
 union all select 'app_owners',           count(*), coalesce(jsonb_agg(t), '[]') from app_owners t
 union all select 'games',                count(*), coalesce(jsonb_agg(t), '[]') from games t
 union all select 'game_players',         count(*), coalesce(jsonb_agg(t), '[]') from game_players t
+union all select 'game_letters',         count(*), coalesce(jsonb_agg(t), '[]') from game_letters t
 -- Daily log setup
 union all select 'log_options',          count(*), coalesce(jsonb_agg(t), '[]') from log_options t
 union all select 'log_cats',             count(*), coalesce(jsonb_agg(t), '[]') from log_cats t
@@ -25619,7 +26364,7 @@ $('trayHelp').onclick=()=>openHelp();
 // The strip steps out of the way while you are typing into a form, and while
 // you are ticking contacts, where the bottom of the screen is already spoken for.
 function paintTray(){
-  const busy=['editor','logEd','itemEd','chat','recipeEd','cook','lkPlay','pdPlay'].some(id=>$(id)&&!$(id).classList.contains('hidden'));
+  const busy=['editor','logEd','itemEd','chat','recipeEd','cook','lkPlay','pdPlay','cgPlay'].some(id=>$(id)&&!$(id).classList.contains('hidden'));
   // A jigsaw full screen on its side has the whole phone. Put away by anything
   // else (Home, another screen), the phone goes back upright too.
   const jp=$('jigPlay');
@@ -30903,7 +31648,7 @@ const AREA_SHUT={
   recipes:()=>{ if(COOK&&!shutCook()) return;
     ['recipes','recipe','recipeEd','ideas','weekMenu'].forEach(id=>$(id).classList.add('hidden')); },
   jig:  ()=>{ shutJigPlay(); $('jig').classList.add('hidden'); },
-  games:()=>{ lkShut(); pdShut(); $('games').classList.add('hidden'); },
+  games:()=>{ lkShut(); pdShut(); cgShut(); $('games').classList.add('hidden'); },
   stuff:()=>{ if(!$('stuffEd').classList.contains('hidden')){ dphCancel(); stfCancelPdfs(); }
               ['stuff','stuffView','stuffEd'].forEach(id=>$(id).classList.add('hidden')); },
   books:()=>{ if(!$('bookEd').classList.contains('hidden')) dphCancel();
@@ -30992,7 +31737,8 @@ function areaItems(area){
     it('Start another list',      ()=>{ shutMenu(); newShopList(); })];
   if(area==='games') return [
     it('New game of Loxx',  ()=>{ shutMenu(); lkNewGame(); }),
-    it('New game of Pounds', ()=>{ shutMenu(); pdNewGame(); })];
+    it('New game of Pounds', ()=>{ shutMenu(); pdNewGame(); }),
+    it('New game of Cargo', ()=>{ shutMenu(); cgNewGame(); })];
   if(area==='chats') return [
     it('Start a message',         ()=>{ shutMenu(); newChat(); })];
   if(area==='home') return [

@@ -1100,12 +1100,13 @@ body.vbtyping #verBar{display:none}
    the game rather than across it. */
 @media (orientation:portrait){
   body:has(#lkPlay:not(.hidden)) #toasts,
+  body:has(#bgPlay:not(.hidden)) #toasts,
   body:has(#jigPlay.jigfull:not(.hidden)) #toasts{top:0;bottom:auto;left:100vw;right:auto;
     width:var(--vh,100dvh);height:100vw;transform-origin:0 0;transform:rotate(90deg);
     flex-direction:column-reverse;justify-content:flex-start;
     padding:0 16px calc(20px + env(safe-area-inset-left,0px))}
 }
-body:has(#lkPlay:not(.hidden)) #verBar{display:none}
+body:has(#lkPlay:not(.hidden)) #verBar,body:has(#bgPlay:not(.hidden)) #verBar{display:none}
 /* ---------- MY Games: Pounds ----------
    Upright, like any other screen: the dice on a felt table at the top,
    the card in two columns underneath, so a turn needs no scrolling. */
@@ -1242,6 +1243,64 @@ body:has(#lkPlay:not(.hidden)) #verBar{display:none}
   box-shadow:0 2px 0 #C9AE74}
 .cgleft{color:var(--muted);font-size:13px;font-weight:600;margin-left:6px}
 .cgover .lkres li{align-items:baseline}
+/* MY Games: Backgammon (ML466). On its side like Loxx: the board on the
+   left, as big as the height allows, and a panel on the right with what to
+   do and the buttons. Points in a red and a green on sand, counters ivory
+   and near-black, the frame in the Games screen's own dark colour. */
+.bglogo svg{width:34px;height:34px}
+.lkbtns.bgbtnrow{flex-wrap:wrap}
+.lkbtns.bgbtnrow .btn{flex:1 1 40%}
+#bgPlay{background:#EFEBDD;container-type:size}
+.bgstage{position:absolute;inset:0;display:flex;gap:1.6cqw;align-items:stretch;container-type:size;
+  padding:1.5cqh 2cqw calc(1.5cqh + env(safe-area-inset-bottom,0px));color:var(--ink)}
+@media (orientation:portrait){
+  .bgstage{inset:auto;top:0;left:100cqw;width:100cqh;height:100cqw;
+    transform-origin:0 0;transform:rotate(90deg)}
+}
+.bgboardbox{flex:1 1 auto;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+.bgboardbox svg{display:block;width:100%;height:100%;font-family:inherit;-webkit-user-select:none;user-select:none}
+.bgside{flex:0 0 clamp(150px,24cqw,250px);min-height:0;overflow:auto;display:flex;flex-direction:column;gap:1.6cqh}
+.bgtop{display:flex;align-items:center;gap:8px}
+.bgtop .lkback{min-height:40px;padding:0 12px;border-radius:10px;font-weight:700;font-size:15px}
+.bghelp{margin-left:auto;width:38px;height:38px;flex:0 0 auto;border-radius:50%;border:1.5px solid var(--rule);
+  background:#fff;color:var(--hull);font-weight:800;font-size:18px}
+.bghead b{display:block;font-size:clamp(16px,5cqh,20px)}
+.bghead small{display:block;color:var(--muted);font-size:13px;line-height:1.3}
+.bgsay{font-size:clamp(14px,4.6cqh,17px);line-height:1.3}
+.bgbtns{display:flex;gap:8px;flex-wrap:wrap}
+.bgbtns button{flex:1 1 auto;min-height:46px;padding:0 12px;border-radius:10px;font-weight:700;font-size:16px}
+.bgbtns .lkdone{min-width:0}
+.bgbtns button:disabled{opacity:.5}
+.bgmeta{display:flex;flex-direction:column;gap:5px;font-size:13px;line-height:1.3;color:var(--muted);margin-top:auto}
+.bgchip{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:3px}
+.bgchip.l{background:#F4EFE2;box-shadow:inset 0 0 0 1.5px #6F6450}
+.bgchip.d{background:#2A2520;box-shadow:inset 0 0 0 1.5px #8C857B}
+.bgside .lkstop{margin-left:0;align-self:flex-start}
+.bgframe{fill:var(--hull-dark)}
+.bgfelt{fill:#E9DFC3}
+.bgtray{fill:var(--hull)}
+.bgpa{fill:#C2553F}
+.bgpb{fill:#3E7A63}
+.bgnum{fill:#F2EFE4;font-size:16px;font-weight:700;text-anchor:middle;opacity:.85}
+.bgc.l{fill:url(#bgGl);stroke:#6F6450;stroke-width:2}
+.bgc.d{fill:url(#bgGd);stroke:#8C857B;stroke-width:2}
+.bgcn{font-size:20px;font-weight:800;text-anchor:middle}
+.bgcn.l{fill:var(--ink)}
+.bgcn.d{fill:#F2EFE4}
+.bgoff.l{fill:#F4EFE2;stroke:#6F6450;stroke-width:1.5}
+.bgoff.d{fill:#2A2520;stroke:#8C857B;stroke-width:1.5}
+.bgsel{fill:none;stroke:#E0B21B;stroke-width:5}
+.bglast{fill:none;stroke:#E0B21B;stroke-width:3;stroke-dasharray:6 4}
+.bgtgt{fill:rgba(255,212,59,.62);stroke:#C99A0E;stroke-width:3;stroke-linejoin:round}
+.bgspot{fill:rgba(255,255,255,.55);stroke:#C99A0E;stroke-width:3;stroke-dasharray:5 4}
+.bgcube rect{fill:#FBFAF7;stroke:var(--brass);stroke-width:2.5}
+.bgcube text{fill:var(--ink);font-size:24px;font-weight:800;text-anchor:middle}
+.bgdie rect{fill:#FBFAF7;stroke:#3A3A3A;stroke-width:2}
+.bgdie circle{fill:var(--ink)}
+.bgdie.used{opacity:.32}
+.bghit{fill:transparent;pointer-events:all;cursor:pointer}
+.bgcubeq{display:flex;gap:10px;align-items:center;padding:12px 4px 2px;font-size:16px}
+.bgcubeq input{width:20px;height:20px}
 /* Hold a row (or the grip) and slide it, instead of up and down arrows */
 .grip{flex:0 0 auto;color:var(--muted);font-size:22px;line-height:1;padding:6px 4px;
   cursor:grab;touch-action:none}
@@ -2395,6 +2454,10 @@ input.tmlkname{width:0;flex:1 1 auto;padding:9px 10px;border:1.5px solid var(--r
   <div class="sheetbody" id="cgBody"></div>
 </div>
 
+<div id="bgPlay" class="sheet hidden" aria-label="Backgammon">
+  <div class="bgstage" id="bgStage"></div>
+</div>
+
 <div id="stuff" class="sheet hidden">
   <div class="sheetbar"><button class="bt" data-home="stuff" aria-label="Home screen" title="Home screen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.4 4.2 2.6 12l7.8 7.8 1.9-1.9-4.6-4.6H21v-2.6H7.7l4.6-4.6z"/></svg></button><button class="bt" id="stuffMenu" data-menu="stuff" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <span class="title">My Stuff</span><span class="bartools"><button class="bt" data-barref="1" aria-label="Refresh Data and Images" title="Refresh Data and Images"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5V9H15"/></svg></button></span></div>
@@ -2753,7 +2816,7 @@ const arr = v => Array.isArray(v) ? v : [];
 const SHEET_IDS=['detail','editor','settings','menu','help','verSheet','brief','invite','diary','itemEd','rtEd','log',
   'logEd','where','wish','links','music','pods','podEps','recipes','recipe','recipeEd','ideas','cook','weekMenu',
   'shop','io','offers','chats','chat',
-  'money','moneyEd','recon','moneyImp','pairs','reports','jig','jigPlay','games','lkPlay','pdPlay','cgPlay','stuff','stuffView','stuffEd',
+  'money','moneyEd','recon','moneyImp','pairs','reports','jig','jigPlay','games','lkPlay','pdPlay','cgPlay','bgPlay','stuff','stuffView','stuffEd',
   'books','bookView','bookEd','tv','tvShow','tvEd','tml','tmlEd','tmlKeys','sld','sldTheme','fam','famPerson','famImp'];
 function sheetsOpen(){
   return SHEET_IDS.some(id=>$(id)&&!$(id).classList.contains('hidden'));
@@ -3584,9 +3647,10 @@ async function refreshAll(){
   if(!$('recipes').classList.contains('hidden')){ await loadRecipes(); renderRecipes();
     if(!$('recipe').classList.contains('hidden')) renderRecipe(); }
   if(!$('reports').classList.contains('hidden')) await repLoad();
-  if(!$('games').classList.contains('hidden')||LK_CUR!=null||PD_CUR!=null||CG_CUR!=null){ await lkReload();
+  if(!$('games').classList.contains('hidden')||LK_CUR!=null||PD_CUR!=null||CG_CUR!=null||BG_CUR!=null){ await lkReload();
     if(!$('games').classList.contains('hidden')) renderGames(); if(LK_CUR!=null) lkPaint(); if(PD_CUR!=null) pdPaint();
-    if(CG_CUR!=null){ await cgFetchRack(CG_CUR); cgPaint(); } }
+    if(CG_CUR!=null){ await cgFetchRack(CG_CUR); cgPaint(); }
+    if(BG_CUR!=null) bgPaint(); }
   if(!$('stuff').classList.contains('hidden')){ await loadStuff(); renderStuff();
     if(!$('stuffView').classList.contains('hidden')) renderStuffThing(); }
   if(!$('books').classList.contains('hidden')){ await loadBooks(); renderBooks();
@@ -5885,7 +5949,7 @@ const SCREEN_ORDER=[['invite','settings'],['brief','home'],['chat','chats'],['ch
   ['logEd','log'],['log','log'],['itemEd','diary'],['rtEd','diary'],['diary','diary'],
   ['editor','contacts'],['detail','contacts'],['shop','shop'],['where','where'],
   ['wish','wish'],['cook','recipes'],['recipeEd','recipes'],['ideas','recipes'],['weekMenu','recipes'],['recipe','recipes'],
-  ['recipes','recipes'],['links','links'],['music','music'],['podEps','pods'],['pods','pods'],['jigPlay','jig'],['jig','jig'],['cgPlay','games'],['pdPlay','games'],['lkPlay','games'],['games','games'],
+  ['recipes','recipes'],['links','links'],['music','music'],['podEps','pods'],['pods','pods'],['jigPlay','jig'],['jig','jig'],['bgPlay','games'],['cgPlay','games'],['pdPlay','games'],['lkPlay','games'],['games','games'],
   ['stuffEd','stuff'],['stuffView','stuff'],['stuff','stuff'],
   ['bookEd','books'],['bookView','books'],['books','books'],['tvEd','tv'],['tvShow','tv'],['tv','tv'],['famImp','fam'],['famPerson','fam'],['fam','fam'],['tmlKeys','tml'],['tmlEd','tml'],['tml','tml'],['sldTheme','sld'],['sld','sld'],['io','io'],['settings','settings'],['menu','menu'],['home','home']];
 function currentScreen(){
@@ -5902,7 +5966,7 @@ const HELP_AT={contacts:'h-contacts', log:'h-log', diary:'h-diary', shop:'h-shop
   where:'h-where', wish:'h-wish', links:'h-urllinks', music:'h-music', pods:'h-music', io:'h-io', settings:'h-settings',
   menu:'h-settings', home:'h-home', sharing:'h-sharing', chats:'h-messages',
   money:'h-money', recon:'h-recon', import:'h-import', pairs:'h-pairs', reports:'h-reports',
-  brief:'h-brief', invite:'h-invite', jig:'h-jig', games:'h-games', pounds:'h-pounds', cargo:'h-cargo', recipes:'h-recipes', stuff:'h-stuff',
+  brief:'h-brief', invite:'h-invite', jig:'h-jig', games:'h-games', pounds:'h-pounds', cargo:'h-cargo', backgammon:'h-backgammon', recipes:'h-recipes', stuff:'h-stuff',
   books:'h-books', tv:'h-tv', tml:'h-tml', sld:'h-sld', fam:'h-fam'};
 // Which settings heading belongs to which screen.
 const SET_AT={contacts:'Contacts', log:'Daily Log', home:'Home screen',
@@ -7010,6 +7074,58 @@ function openHelp(where){
   <p><strong>Playing again and results:</strong> as for Loxx and Pounds: Next game in a
   match not finished, or Play again, and finished games are grouped into matches under
   Finished: Cargo.</p>
+
+  <h4 id="h-backgammon">MY Games: Backgammon</h4>
+  <p><strong>Backgammon</strong> is the old board game for two. Each of you has 15
+  counters to race round the board and off it, hitting the other side&rsquo;s on the
+  way. It is played on its side, like Loxx: turn the phone, or the game turns itself
+  round.</p>
+  <p><strong>Against the app:</strong> Games &rsaquo; <strong>Against the app</strong>
+  under Backgammon, then <strong>Easy</strong> (it makes mistakes) or
+  <strong>Hard</strong> (it plays its best). The game is kept on this phone, so it
+  works with no signal, and the Games screen keeps a running score of your games
+  against it. One game at a time: while one is going on, the button takes you back
+  to it.</p>
+  <p><strong>With someone:</strong> <strong>With someone</strong> under Backgammon,
+  pick who, then a match to 3, 5 or 7 points. Each of you plays on your own phone.
+  Only one of you starts it: it appears on the other&rsquo;s phone under Games
+  &rsaquo; Going on. The Games tile shows a number when it is your turn.</p>
+  <p><strong>The board:</strong> your counters go round from the top right to the
+  bottom right, then off into the tray on the right. The points are numbered as you
+  count them, so your home board is 1 to 6, bottom right. Against the app you have
+  the light counters; with someone, whoever started the game has them. The panel
+  shows the pip count (how far each side still has to go) and the last move.</p>
+  <p><strong>Your turn:</strong> tap <strong>Roll</strong>. Tap one of your counters
+  and the places it can go light up; tap one. To move one counter by both numbers,
+  tap the farther place. <strong>Undo</strong> puts the whole turn back, and
+  <strong>Done</strong> plays it. If no move can be made, tap <strong>Pass</strong>.
+  Where the other side&rsquo;s last move landed is ringed in gold, and the panel
+  writes it out: 13/7 means from point 13 to point 7, and * is a hit.</p>
+  <p><strong>Moving:</strong> each number moves one counter that many points: the
+  same counter for both, or two different ones. A double is played four times. A
+  counter can land on an empty point, on your own, or on a point with just one of
+  theirs, which is hit and goes on the bar. Two or more of theirs block a point. You
+  must play both numbers if you can; if only one can be played, it must be the
+  higher one when that is possible.</p>
+  <p><strong>The bar and bearing off:</strong> a counter on the bar must come back in,
+  in their home board (your 19 to 24), before anything else moves. Once all 15 of
+  yours are in your home board you can bear them off: a number takes a counter off
+  from that point, or from the highest point you have when the number is bigger.</p>
+  <p><strong>The doubling cube:</strong> before you roll, you can
+  <strong>Double</strong> while the cube is in the middle or yours. The other side
+  either takes, and the game goes on worth twice as much with the cube now theirs, or
+  drops, and loses the game at what it was worth before. In the middle the cube shows
+  64, as on a real board, but the game is worth 1. You can choose to play without it
+  when you start.</p>
+  <p><strong>Winning:</strong> the first to bear off all 15 wins 1 point, times the
+  cube. If the other side has borne none off, that is a <strong>gammon</strong>,
+  worth 2; if they also still have a counter on the bar or in the winner&rsquo;s home
+  board, a <strong>backgammon</strong>, worth 3.</p>
+  <p><strong>Matches:</strong> games with someone count towards a match to 3, 5 or 7
+  points, with Next game until someone gets there. The game straight after someone
+  first gets within one point of winning is the <strong>Crawford game</strong>: nobody
+  may double in it. Finished matches are listed under Finished: Backgammon.
+  <strong>Stop game</strong> ends a game early; it counts for nobody.</p>
 
   <h4 id="h-deceased">Those who have died</h4>
   <p>Anyone with a date in <em>Died</em>, or whose relationship status is set to
@@ -16899,11 +17015,11 @@ async function lkReload(id){
 }
 // Games where you have something to do: your roll, or a mark to make. In
 // Pounds, your turn, in a game with others (on your own, nobody is waiting).
-// In Cargo, your turn.
+// In Cargo and Backgammon, your turn.
 function lkWaitingCount(){
   return GAMES.filter(g=>g.status==='playing'&&lkMe(g.id)&&(pdIs(g)
     ?lkRoller(g)===ME.id&&lkPlayers(g.id).length>1
-    :cgIs(g)?lkRoller(g)===ME.id
+    :cgIs(g)||bgIs(g)?lkRoller(g)===ME.id
     :!lkDoneThisRoll(g,lkMe(g.id)))).length;
 }
 
@@ -16923,6 +17039,7 @@ async function openGames(){
 function lkGameLine(g){
   if(pdIs(g)) return pdGameLine(g);
   if(cgIs(g)) return cgGameLine(g);
+  if(bgIs(g)) return bgGameLine(g);
   const ps=lkPlayers(g.id), me=lkMe(g.id); if(!me) return '';
   const others=lkAnd(ps.filter(p=>p.user_id!==ME.id).map(p=>lkWho(p.user_id)));
   let sub;
@@ -16988,35 +17105,36 @@ function gmSpan(t0,t1){
   return (a.getMonth()===z.getMonth()?String(a.getDate()):A)+' to '+Z;
 }
 function gmWinner(g){
-  const r=pdIs(g)?pdResults(g):cgIs(g)?cgResults(g):lkResults(g), tops=r.list.filter(x=>x.total===r.best);
+  const r=pdIs(g)?pdResults(g):cgIs(g)?cgResults(g):bgIs(g)?bgResults(g):lkResults(g), tops=r.list.filter(x=>x.total===r.best);
   return r.list.length>1&&tops.length===1?tops[0].id:null;
 }
 const gmKey = g => lkPlayers(g.id).map(p=>p.user_id).sort().join(',');
-// Which game: 'lockkeeper' (Loxx), 'pounds' or 'cargo'. gmK takes what the
+// Which game: 'lockkeeper' (Loxx), 'pounds', 'cargo' or 'backgammon'. gmK takes what the
 // older code passes (pd: true for Pounds, false for Loxx) or a kind.
-const gmKind = g => g&&(g.kind==='pounds'||g.kind==='cargo')?g.kind:'lockkeeper';
-const gmK = k => k===true?'pounds':(k==='pounds'||k==='cargo')?k:'lockkeeper';
-const gmCurOf = k => k==='pounds'?PD_CUR:k==='cargo'?CG_CUR:LK_CUR;
+const gmKind = g => g&&['pounds','cargo','backgammon'].includes(g.kind)?g.kind:'lockkeeper';
+const gmK = k => k===true?'pounds':['pounds','cargo','backgammon'].includes(k)?k:'lockkeeper';
+const gmCurOf = k => k==='pounds'?PD_CUR:k==='cargo'?CG_CUR:k==='backgammon'?BG_CUR:LK_CUR;
 // Open a game of any kind, putting away whichever game is on screen.
 function gmOpenGame(id){
   const k=gmKind(lkGame(id));
-  if(LK_CUR!=null) lkShut(); if(PD_CUR!=null) pdShut(); if(CG_CUR!=null) cgShut();
-  if(k==='pounds') pdOpen(id); else if(k==='cargo') cgOpen(id); else lkOpen(id);
+  if(LK_CUR!=null) lkShut(); if(PD_CUR!=null) pdShut(); if(CG_CUR!=null) cgShut(); if(BG_CUR!=null) bgShut();
+  if(k==='pounds') pdOpen(id); else if(k==='cargo') cgOpen(id); else if(k==='backgammon') bgOpen(id); else lkOpen(id);
 }
 // Every match of Loxx (pd false), of Pounds with others (pd true) or of
-// Cargo (pd 'cargo'), the newest first. Each: id (its first game), of, need, ids (the players),
+// Cargo (pd 'cargo') or of Backgammon (pd 'backgammon': a match to so many
+// points, each game worth what it won), the newest first. Each: id (its first game), of, need, ids (the players),
 // games (in order), wins, won (who, or null), live (a game going on in
 // it), and after: how it stood after each game.
 function gmMatches(pd){
   const kind=gmK(pd), mine=GAMES.filter(g=>lkMe(g.id)&&gmKind(g)===kind&&lkPlayers(g.id).length>1);
   const by=new Map(), out=[];
-  const start=(id,of,key)=>{ const m={id:Number(id), of, need:gmNeed(of), key, ids:key.split(','),
+  const start=(id,of,key)=>{ const m={id:Number(id), of, need:kind==='backgammon'?of:gmNeed(of), kind, key, ids:key.split(','),
     games:[], wins:{}, won:null, live:null, after:new Map()}; by.set(m.id,m); out.push(m); return m; };
   const count=(m,g)=>{
     m.games.push(g);
     if(g.status==='playing'){ m.live=g; return; }
     const was=m.won, w=gmWinner(g);
-    if(w&&!was){ m.wins[w]=(m.wins[w]||0)+1; if(m.wins[w]>=m.need) m.won=w; }
+    if(w&&!was){ m.wins[w]=(m.wins[w]||0)+gmPts(g); if(m.wins[w]>=m.need) m.won=w; }
     m.after.set(Number(g.id),{wins:{...m.wins}, won:m.won, here:!was&&!!m.won});
   };
   // From before step 69: best of 3, worked out from the games.
@@ -17039,8 +17157,10 @@ const gmMatchOf = g => g?gmMatches(gmKind(g)).find(m=>m.games.some(x=>Number(x.i
 // On a game going on in a match: " · best of 5, game 2".
 function gmGameNo(g){
   const m=gmTagOf(g)&&gmMatchOf(g); if(!m) return '';
-  return ' · best of '+m.of+', game '+(m.games.findIndex(x=>Number(x.id)===Number(g.id))+1);
+  return ' · '+(m.kind==='backgammon'?'match to ':'best of ')+m.of+', game '+(m.games.findIndex(x=>Number(x.id)===Number(g.id))+1);
 }
+// "Best of 5", or Backgammon's "Match to 5".
+const gmOfWords = m => (m.kind==='backgammon'?'Match to ':'Best of ')+m.of;
 // Everyone's wins, the most first, you first among equals.
 const gmTally = (m,wins) => m.ids.map(u=>({u, n:wins[u]||0}))
   .sort((a,b)=>b.n-a.n||(a.u===ME.id?-1:b.u===ME.id?1:0));
@@ -17049,7 +17169,7 @@ const gmList = (m,wins) => gmTally(m,wins).map(x=>(x.u===ME.id?'You':lkWho(x.u))
 function gmScore(m,wins,won){
   if(m.ids.length!==2) return gmList(m,wins);
   const a=wins[won]||0, b=gmTally(m,wins).find(x=>x.u!==won).n;
-  return a+' game'+(a===1?'':'s')+' to '+b;
+  return a+(m.kind==='backgammon'?' point':' game')+(a===1?'':'s')+' to '+b;
 }
 function gmMatchHtml(m){
   const others=lkAnd(m.ids.filter(u=>u!==ME.id).map(u=>lkWho(u)));
@@ -17062,16 +17182,16 @@ function gmMatchHtml(m){
   const span=gmSpan(gmWhen(m.games[0]), gmWhen(m.games[m.games.length-1]));
   const k=String(m.id), open=GM_OPEN.has(k)?GM_OPEN.get(k):!m.won, kind=gmKind(m.games[0]);
   return `<button type="button" class="pplrow gmmatch${m.won?'':' gmnot'}" data-gmmatch="${esc(k)}" aria-expanded="${open}">
-      ${m.won?'':'<span class="gmdot" aria-hidden="true"></span>'}<span class="pplwho"><b>Best of ${m.of} with ${esc(others)}</b><small>${sub} · ${esc(span)} · ${n} game${n===1?'':'s'}</small></span>
+      ${m.won?'':'<span class="gmdot" aria-hidden="true"></span>'}<span class="pplwho"><b>${gmOfWords(m)} with ${esc(others)}</b><small>${sub} · ${esc(span)} · ${n} game${n===1?'':'s'}</small></span>
       <span class="gmchev" aria-hidden="true">${open?'&#9662;':'&#9656;'}</span></button>
     ${open?`<div class="gmgames">${m.won?'':`<div class="gmnext"><button type="button" class="btn primary" data-gmnext="${esc(k)}"
-        data-kind="${kind}">${m.live?'Back to the game':'Next game'}</button><small>The first to win ${m.need} games wins</small></div>`}${
+        data-kind="${kind}">${m.live?'Back to the game':'Next game'}</button><small>${m.kind==='backgammon'?'The first to '+m.need+' points wins':'The first to win '+m.need+' games wins'}</small></div>`}${
       done.slice().reverse().map(lkGameLine).join('')}</div>`:''}`;
 }
 function gmFinishedHtml(over){
   const solo=over.filter(g=>pdIs(g)&&lkPlayers(g.id).length===1);
   let h='';
-  [[false,'Loxx'],[true,'Pounds'],['cargo','Cargo']].forEach(([pd,label])=>{
+  [[false,'Loxx'],[true,'Pounds'],['cargo','Cargo'],['backgammon','Backgammon']].forEach(([pd,label])=>{
     const list=gmMatches(pd).filter(m=>m.games.some(g=>g.status!=='playing'));
     if(!list.length) return;
     h+=`<p class="dsec">Finished: ${label}</p><div class="card">${list.map(gmMatchHtml).join('')}</div>`;
@@ -17089,12 +17209,12 @@ function gmOverInfo(g){
   const newest=Number(m.games[m.games.length-1].id)===Number(g.id);
   if(a.here) return {next:null,
     win:`<p class="gmwin" role="status"><span aria-hidden="true">&#127942;</span> <b>${a.won===ME.id?'You win the match!'
-      :esc(lkWho(a.won))+' wins the match!'}</b> Best of ${m.of}, ${esc(gmScore(m,a.wins,a.won))}.</p>`,
+      :esc(lkWho(a.won))+' wins the match!'}</b> ${gmOfWords(m)}, ${esc(gmScore(m,a.wins,a.won))}.</p>`,
     line:'<p class="gmline">Play again?</p>'};
   if(!a.won&&newest) return {win:'', next:m,
-    line:`<p class="gmline">Best of ${m.of}, the first to ${m.need} wins: ${esc(gmList(m,a.wins))}.</p>`};
+    line:`<p class="gmline">${m.kind==='backgammon'?'Match to '+m.of+' points':'Best of '+m.of+', the first to '+m.need+' wins'}: ${esc(gmList(m,a.wins))}.</p>`};
   const k=m.games.findIndex(x=>Number(x.id)===Number(g.id))+1;
-  return {win:'', next:null, line:`<p class="gmline">Game ${k} of a best of ${m.of}.</p>`};
+  return {win:'', next:null, line:`<p class="gmline">Game ${k} of a ${m.kind==='backgammon'?'match to':'best of'} ${m.of}.</p>`};
 }
 // Step 69 run? Games fetched since have a match. With no games to look at,
 // the database is asked (a game that doesn't exist, which it refuses).
@@ -17120,7 +17240,7 @@ async function gmSetMatch(id,m){
 async function gmPickMatch(players,pd){
   if(!await gmReady()) return false;
   const key=players.slice().sort().join(',');
-  const open=gmMatches(pd).find(m=>!m.won&&!m.live&&m.key===key);
+  const open=gmMatches(pd).find(m=>!m.won&&!m.live&&m.key===key), bg=gmK(pd)==='backgammon';
   const others=lkAnd(players.filter(u=>u!==ME.id).map(u=>lkWho(u)));
   return new Promise(resolve=>{
     const box=document.createElement('div');
@@ -17128,12 +17248,14 @@ async function gmPickMatch(players,pd){
     box.innerHTML=`<div class="inner">
       ${open?`<p class="dsec" style="padding-top:0">Not finished yet</p>
       <button class="pplrow gmnot" id="gmCont"><span class="gmdot" aria-hidden="true"></span><span class="pplwho">
-        <b>Continue with unfinished game</b><small>Best of ${open.of} with ${esc(others)}: ${esc(gmList(open,open.wins))}</small></span>
+        <b>Continue with unfinished game</b><small>${gmOfWords(open)} with ${esc(others)}: ${esc(gmList(open,open.wins))}</small></span>
         <span aria-hidden="true">&rsaquo;</span></button>
-      <p class="dsec">Or a new match</p>`:`<p class="dsec" style="padding-top:0">How many games?</p>
+      <p class="dsec">Or a new match</p>`:bg?`<p class="dsec" style="padding-top:0">A match to how many points?</p>
+      <p class="coords" style="margin:0 0 10px">A game won is worth 1 point, a gammon 2 and a backgammon 3,
+        times the doubling cube.</p>`:`<p class="dsec" style="padding-top:0">How many games?</p>
       <p class="coords" style="margin:0 0 10px">The first to win most of them wins the match. A draw counts for nobody.</p>`}
-      ${GM_OF.map(n=>`<button class="pplrow" data-gmof="${n}"><span class="pplwho"><b>Best of ${n}</b>
-        <small>The first to win ${gmNeed(n)} games</small></span><span aria-hidden="true">&rsaquo;</span></button>`).join('')}
+      ${GM_OF.map(n=>`<button class="pplrow" data-gmof="${n}"><span class="pplwho"><b>${bg?'Match to '+n+' points':'Best of '+n}</b>
+        <small>${bg?'The first to '+n+' points':'The first to win '+gmNeed(n)+' games'}</small></span><span aria-hidden="true">&rsaquo;</span></button>`).join('')}
       <div class="pfoot" style="margin-top:8px"><button id="gmpCancel">Cancel</button></div></div>`;
     document.body.appendChild(box);
     const done=v=>{ box.remove(); resolve(v); };
@@ -17151,6 +17273,7 @@ async function gmNext(id,pd){
   const last=m.games[m.games.length-1], others=m.ids.filter(u=>u!==ME.id), next={of:m.of, first:m.id};
   if(kind==='pounds') pdNewGame(others, pdReal(last), next);
   else if(kind==='cargo') cgNewGame(others, null, next);
+  else if(kind==='backgammon') bgNewGame(others, null, next);
   else lkNewGame(others, lkReal(last), next);
 }
 
@@ -17158,6 +17281,7 @@ function renderGames(){
   const b=$('gamesBody'); if(!b) return;
   const mine=GAMES.filter(g=>lkMe(g.id));
   const going=mine.filter(g=>g.status==='playing'), over=mine.filter(g=>g.status!=='playing');
+  const appLine=bgAppLine(), tally=bgTallyLine();
   b.innerHTML=`<div class="card lkintro">
       <div class="lkhead"><span class="lklogo">${LK_GATES(true)}</span>
         <div><h2>Loxx</h2><p>A dice game for 2 to 5 players: real dice or the
@@ -17181,19 +17305,32 @@ function renderGames(){
         bonus squares to aim for.</p></div></div>
       <div class="setadd lkbtns"><button class="btn primary" id="cgNew">New game</button>
         <button class="btn" id="cgHow" style="border:1.5px solid var(--rule)">How to play</button></div></div>
+    <div class="card lkintro">
+      <div class="lkhead"><span class="lklogo bglogo">${BG_LOGO}</span>
+        <div><h2>Backgammon</h2><p>The old race round the board for two, with the
+        doubling cube. Against the app on this phone, with no signal needed, or
+        with someone on their own phone.</p></div></div>
+      ${tally?`<p class="coords" style="margin:8px 0 0">${esc(tally)}</p>`:''}
+      <div class="setadd lkbtns bgbtnrow"><button class="btn primary" id="bgVsApp">Against the app</button>
+        <button class="btn" id="bgNew" style="border:1.5px solid var(--rule)">With someone</button>
+        <button class="btn" id="bgHow" style="border:1.5px solid var(--rule)">How to play</button></div></div>
     ${GAMES_FAILED?`<div class="card"><div class="field"><dd style="color:var(--red)">Could not
       fetch the games just now. Nothing is lost: try the refresh button.</dd></div></div>`:''}
-    ${going.length?`<p class="dsec">Going on</p><div class="card">${going.map(lkGameLine).join('')}</div>`:''}
+    ${going.length||appLine?`<p class="dsec">Going on</p><div class="card">${appLine}${going.map(lkGameLine).join('')}</div>`:''}
     ${gmFinishedHtml(over)}
-    ${GAMES_READY&&!GAMES_FAILED&&!mine.length?'<p class="empty">No games yet. New game starts one.</p>':''}`;
+    ${GAMES_READY&&!GAMES_FAILED&&!mine.length&&!appLine?'<p class="empty">No games yet. New game starts one.</p>':''}`;
   $('lkNew').onclick=()=>lkNewGame();
   $('lkHow').onclick=()=>openHelp('games');
   $('pdNew').onclick=()=>pdNewGame();
   $('pdHow').onclick=()=>openHelp('pounds');
   $('cgNew').onclick=()=>cgNewGame();
   $('cgHow').onclick=()=>openHelp('cargo');
+  $('bgVsApp').onclick=()=>bgAppStart();
+  $('bgNew').onclick=()=>bgNewGame();
+  $('bgHow').onclick=()=>openHelp('backgammon');
+  if($('bgAppGo')) $('bgAppGo').onclick=()=>bgOpen(BG_APP);
   b.querySelectorAll('[data-lkgame]').forEach(x=>x.onclick=()=>{
-    const id=Number(x.dataset.lkgame), g=lkGame(id); if(pdIs(g)) pdOpen(id); else if(cgIs(g)) cgOpen(id); else lkOpen(id); });
+    const id=Number(x.dataset.lkgame), g=lkGame(id); if(pdIs(g)) pdOpen(id); else if(cgIs(g)) cgOpen(id); else if(bgIs(g)) bgOpen(id); else lkOpen(id); });
   const again=()=>{ const y=b.scrollTop; renderGames(); b.scrollTop=y; };
   b.querySelectorAll('[data-gmmatch]').forEach(x=>x.onclick=()=>{
     GM_OPEN.set(x.dataset.gmmatch, x.getAttribute('aria-expanded')!=='true'); again(); });
@@ -17255,7 +17392,7 @@ function lkPickFirst(players,words){
   });
 }
 // A game going on with exactly these people, the newest, or null. Loxx
-// unless kind says 'pounds' or 'cargo'.
+// unless kind says 'pounds', 'cargo' or 'backgammon'.
 function lkSameGame(players,kind){
   return GAMES.filter(g=>g.status==='playing'&&lkMe(g.id)&&gmKind(g)===gmK(kind)).find(g=>{
     const ids=lkPlayers(g.id).map(p=>p.user_id);
@@ -17271,7 +17408,7 @@ function lkAlready(g){
     box.className='daypick'; box.id='lkAlready';
     box.innerHTML=`<div class="inner">
       <p class="dsec" style="padding-top:0">Already playing</p>
-      <p style="margin:0 0 10px">${others?`You already have ${pdIs(g)?'a game of Pounds':cgIs(g)?'a game of Cargo':'a game'} going with ${esc(others)},
+      <p style="margin:0 0 10px">${others?`You already have ${pdIs(g)?'a game of Pounds':cgIs(g)?'a game of Cargo':bgIs(g)?'a game of Backgammon':'a game'} going with ${esc(others)},
         started by ${esc(by)} on ${esc(on)}. Only one of you needs to start a game:
         the others play it from Games &rsaquo; Going on.`:`You already have a game of Pounds going on
         your own, started on ${esc(on)}.`}</p>
@@ -17328,6 +17465,7 @@ async function lkNewGame(same,realWas,next){
 /* ---------- the sheet ---------- */
 async function lkOpen(id){
   if(CG_CUR!=null) cgShut();
+  if(BG_CUR!=null) bgShut();
   LK_CUR=id; gmSeen(id);
   showSheet('lkPlay'); lockBackground();
   // Sideways if the phone allows it (an installed app usually does). If not,
@@ -17409,6 +17547,8 @@ document.addEventListener('visibilitychange',()=>{
   if(LK_CUR!=null){ const id=LK_CUR; lkReload(id).then(()=>{ if(Number(LK_CUR)===Number(id)){ lkPaint(); gmFollow(id); } }); return; }
   if(PD_CUR!=null){ const id=PD_CUR; pdReload(id).then(()=>{ if(Number(PD_CUR)===Number(id)){ pdPaint(); gmFollow(id); } }); return; }
   if(CG_CUR!=null){ const id=CG_CUR; cgReload(id).then(()=>{ if(Number(CG_CUR)===Number(id)){ cgPaint(); gmFollow(id); } }); return; }
+  if(BG_CUR===BG_APP){ bgPaint(); return; }
+  if(BG_CUR!=null){ const id=BG_CUR; bgReload(id).then(()=>{ if(Number(BG_CUR)===Number(id)){ bgPaint(); gmFollow(id); } }); return; }
   lkReload().then(ok=>{ if(!ok) return;
     if($('games')&&!$('games').classList.contains('hidden')) renderGames();
     if($('home')&&!$('home').classList.contains('hidden')) renderHome(); });
@@ -18204,6 +18344,7 @@ function pdUnwatch(){
 async function pdOpen(id){
   if(LK_CUR!=null) lkShut();
   if(CG_CUR!=null) cgShut();
+  if(BG_CUR!=null) bgShut();
   PD_CUR=Number(id); PD_PICK=null; PD_VIEW=null; PD_SEEN=null; gmSeen(id);
   showSheet('pdPlay'); $('pdBody').scrollTop=0; lockBackground();
   pdPaint();
@@ -18883,6 +19024,7 @@ function cgUnwatch(){
 async function cgOpen(id){
   if(LK_CUR!=null) lkShut();
   if(PD_CUR!=null) pdShut();
+  if(BG_CUR!=null) bgShut();
   if(Number(CG_CUR)!==Number(id)){ CG_PUT=[]; CG_SEL=null; CG_SWAP=null; CG_RACK=null; CG_ZOOM=false; }
   CG_CUR=Number(id); gmSeen(id);
   showSheet('cgPlay'); $('cgBody').scrollTop=0; lockBackground();
@@ -19161,6 +19303,1009 @@ async function cgClearAway(id){
 }
 $('cgBack').onclick=cgBackToList;
 $('cgHelp').onclick=()=>openHelp('cargo');
+
+
+/* ============================================================
+   Backgammon (ML466, 2 Dec 2026)
+   ------------------------------------------------------------
+   The old board game for two, by its usual rules: 24 points, 15
+   counters each, the bar, bearing off, doubles played four times,
+   both numbers played when they can be (if only one can, the higher),
+   single, gammon and backgammon, and the doubling cube (which can be
+   left out). The board is drawn our own way, in the app's colours,
+   on its side like Loxx.
+
+   Against the app: on this phone only (localStorage), so it works with
+   no signal, Easy or Hard, with a running score. With someone: a phone
+   each, through step 74 (new_backgammon, bg_roll, bg_move, bg_double,
+   bg_take, bg_drop), which rolls the dice and checks every move.
+   Matches to 3, 5 or 7 points, gammons and the cube counting, with the
+   Crawford rule. Stop game, Clear it away and matches are Loxx's own.
+   ============================================================ */
+/* ---------- the rules ----------
+   One side's counters as that side sees them: 26 numbers, [p] the counters
+   on its point p (1 to 24, 24 the farthest from home), [25] those on the
+   bar and [0] those borne off. The other side's point q is this side's
+   25-q. A board (bgTidy) counts the points as seat 0 does: plus for seat
+   0's counters, minus for seat 1's. */
+const BG_START_PTS=[-2,0,0,0,0,5, 0,3,0,0,0,-5, 5,0,0,0,-3,0, -5,0,0,0,0,2];
+function bgSide(bd,seat){
+  const s=[new Array(26).fill(0), new Array(26).fill(0)];
+  bd.pts.forEach((v,i)=>{ if(v>0) s[0][i+1]=v; else if(v<0) s[1][24-i]=-v; });
+  [0,1].forEach(k=>{ s[k][25]=bd.bar[k]; s[k][0]=bd.off[k]; });
+  return {a:s[seat], b:s[1-seat]};
+}
+// And back: a (seat's) and b (the other's) as the board counts them.
+function bgJoin(a,b,seat){
+  const s=seat===0?[a,b]:[b,a], pts=new Array(24).fill(0);
+  for(let i=0;i<24;i++) pts[i]=s[0][i+1]-s[1][24-i];
+  return {pts, bar:[s[0][25],s[1][25]], off:[s[0][0],s[1][0]]};
+}
+// One counter moved d from point f (25: the bar), or null if it can't go:
+// anything on the bar comes in first, a point with two or more of the
+// other side's is shut, one of theirs alone is hit (to their bar), and a
+// counter is only borne off once all 15 are home, exactly, or from the
+// highest point with a higher number.
+function bgStep(a,b,f,d){
+  if(!(a[f]>0)||(a[25]&&f!==25)) return null;
+  let t=f-d, hit=false;
+  if(t>=1){ if(b[25-t]>=2) return null; }
+  else {
+    for(let p=7;p<=25;p++) if(a[p]) return null;
+    if(t<0) for(let p=f+1;p<=6;p++) if(a[p]) return null;
+    t=0;
+  }
+  const A=a.slice(), B=b.slice();
+  A[f]--; A[t]++;
+  if(t>=1&&B[25-t]===1){ B[25-t]=0; B[25]++; hit=true; }
+  return {a:A, b:B, to:t, hit};
+}
+// A roll as the numbers to play: doubles are played four times.
+const bgDiceList = d => d[0]===d[1]?[d[0],d[0],d[0],d[0]]:[d[0],d[1]];
+// The most of these numbers that can be played, from here.
+function bgMost(a,b,left){
+  if(!left.length) return 0;
+  let best=0;
+  const tried=[];
+  for(let i=0;i<left.length;i++){
+    const d=left[i]; if(tried.includes(d)) continue; tried.push(d);
+    const rest=left.slice(0,i).concat(left.slice(i+1));
+    for(let f=25;f>=1;f--){
+      if(!a[f]) continue;
+      const s=bgStep(a,b,f,d); if(!s) continue;
+      const n=1+bgMost(s.a,s.b,rest);
+      if(n>best){ best=n; if(best===left.length) return best; }
+    }
+  }
+  return best;
+}
+const bgCanPlay = (a,b,d) => { for(let f=25;f>=1;f--) if(a[f]&&bgStep(a,b,f,d)) return true; return false; };
+// A turn being played: where it started, the numbers left, the moves made
+// so far (each [from, number, to, hit]) and how many numbers can be played
+// in all (need). As many as can be must be; if only one can, the higher.
+function bgTurn(a,b,dice){
+  const left=bgDiceList(dice);
+  return {a, b, dice:dice.slice(), left, steps:[], need:bgMost(a,b,left)};
+}
+// Can counter f move d now, and still leave a whole turn possible?
+function bgOk(t,f,d){
+  const i=t.left.indexOf(d); if(i<0) return null;
+  const s=bgStep(t.a,t.b,f,d); if(!s) return null;
+  const rest=t.left.slice(0,i).concat(t.left.slice(i+1));
+  if(t.steps.length+1+bgMost(s.a,s.b,rest)<t.need) return null;
+  if(t.need===1&&t.dice[0]!==t.dice[1]&&!t.steps.length){
+    const hi=Math.max(t.dice[0],t.dice[1]);
+    if(d!==hi&&bgCanPlay(t.a,t.b,hi)) return null;
+  }
+  return {s, rest};
+}
+function bgDo(t,f,d){
+  const ok=bgOk(t,f,d); if(!ok) return t;
+  return Object.assign({}, t, {a:ok.s.a, b:ok.s.b, left:ok.rest, steps:t.steps.concat([[f,d,ok.s.to,ok.s.hit]])});
+}
+// Where counter f can go this turn: each place, with the moves that take
+// it there (one number, or more than one, one after the other). The fewest
+// numbers first, then not hitting on the way (tap the stop to hit there),
+// then the lower number first.
+function bgTargets(t,f){
+  const out=new Map();
+  const walk=(t,from,path,hits)=>{
+    [...new Set(t.left)].sort((x,y)=>x-y).forEach(d=>{
+      const ok=bgOk(t,from,d); if(!ok) return;
+      const p=path.concat([[from,d]]), to=ok.s.to, was=out.get(to);
+      if(!was||was.p.length>p.length||(was.p.length===p.length&&was.hits>hits)) out.set(to,{p, hits});
+      if(to>0) walk(bgDo(t,from,d),to,p,hits+(ok.s.hit?1:0));
+    });
+  };
+  walk(t,f,[],0);
+  return new Map([...out].map(([k,v])=>[k,v.p]));
+}
+// Every different way to play a roll, each ending position once (for the
+// app). Doubles take the counters highest first, so each way comes once.
+function bgPlays(a,b,dice){
+  const left0=bgDiceList(dice), need=bgMost(a,b,left0), dbl=dice[0]===dice[1], out=new Map();
+  if(!need) return [{steps:[], a, b}];
+  const go=(a,b,left,steps,top)=>{
+    if(steps.length===need){ const k=a.join()+'|'+b.join(); if(!out.has(k)) out.set(k,{steps, a, b}); return; }
+    const ds=dbl?[left[0]]:[...new Set(left)];
+    for(const d of ds){
+      const i=left.indexOf(d), rest=left.slice(0,i).concat(left.slice(i+1));
+      for(let f=dbl?top:25;f>=1;f--){
+        if(!a[f]) continue;
+        const s=bgStep(a,b,f,d); if(!s) continue;
+        go(s.a,s.b,rest,steps.concat([[f,d,s.to,s.hit]]),f);
+      }
+    }
+  };
+  go(a,b,left0,[],25);
+  let list=[...out.values()];
+  if(need===1&&!dbl){ const hi=Math.max(dice[0],dice[1]), h=list.filter(p=>p.steps[0][1]===hi); if(h.length) list=h; }
+  return list;
+}
+// a has borne off all 15: 1 point, 2 for a gammon (b has none off), 3 for
+// a backgammon (and one still on the bar or in a's home board).
+function bgWinKind(a,b){
+  if(b[0]>0) return 1;
+  for(let q=19;q<=25;q++) if(b[q]) return 3;
+  return 2;
+}
+const bgPips = a => { let n=0; for(let p=1;p<=25;p++) n+=p*a[p]; return n; };
+const bgBack = a => { for(let p=25;p>=1;p--) if(a[p]) return p; return 0; };
+// Has every counter passed the other side's? Then it is a race.
+const bgNoContact = (a,b) => bgBack(a)+bgBack(b)<=25;
+
+/* ---------- the app's play ----------
+   How good a position is for a, who has just moved, with b about to roll,
+   roughly in pips (more is better for a): the race, the points a holds
+   (worth more with b's counters still to get past them), a prime, b on the
+   bar, and what a stands to lose from blots b can hit. */
+const BG_PT=[0, 3,5,7,11,13,11, 10,6,4,3,2,2, 2,1,1,1,2,4, 5,8,7,4,3,2, 0];
+function bgEval(a,b,quick){
+  if(a[0]===15) return 1000*bgWinKind(a,b);
+  const pa=bgPips(a), pb=bgPips(b);
+  if(bgNoContact(a,b)) return bgRaceEval(a,b,pa,pb);
+  let v=pb-pa;
+  // b's counters still behind each of a's points (b's bar counts as a's 0).
+  const behind=new Array(26).fill(0); let run=b[25];
+  for(let p=1;p<=25;p++){ behind[p]=run; run+=b[25-p]||0; }
+  let homeA=0, homeB=0, len=0, best=0, end=0;
+  for(let p=1;p<=24;p++){
+    if(a[p]>=2){ v+=BG_PT[p]*(behind[p]?1:0.25); if(p<=6) homeA++; len++; if(len>best){ best=len; end=p; } }
+    else len=0;
+    if(a[p]>3) v-=(a[p]-3)*1.5;
+  }
+  for(let q=1;q<=6;q++) if(b[q]>=2) homeB++;
+  if(best>=3&&behind[end-best+1]) v+=[0,0,0,4,10,18,30][Math.min(best,6)];
+  if(b[25]) v+=b[25]*(3+homeA*homeA*0.9);
+  if(a[25]) v-=a[25]*(4+homeB*homeB*0.9);
+  v-=quick?bgRiskQuick(a,b,homeB):bgRisk(a,b,homeB);
+  return v;
+}
+// In a race: the pips, and wastage (counters still to bear off, stacks).
+function bgWaste(a){
+  let w=0;
+  for(let p=1;p<=25;p++){ w+=a[p]*(p>6?1:0.6); if(p<=6&&a[p]>3) w+=(a[p]-3)*0.8; }
+  return w*2;
+}
+const bgRaceEval = (a,b,pa,pb) => (pb-pa)+bgWaste(b)-bgWaste(a)-4;
+// What a can expect to lose to b's next roll from its blots: each of b's 36
+// rolls, the worst blot it can hit (the pips that counter goes back, more
+// with b's home board strong).
+function bgRisk(a,b,homeB){
+  const blots=[]; for(let p=1;p<=24;p++) if(a[p]===1) blots.push(p);
+  if(!blots.length) return 0;
+  // In b's own numbering: shut[x] is a's point there (b can't land on it).
+  const shut=new Array(26).fill(false); for(let x=1;x<=24;x++) shut[x]=a[25-x]>=2;
+  const from=[]; for(let q=1;q<=24;q++) if(b[q]) from.push(q);
+  const lose=p=>(25-p)+6+homeB*homeB*0.8;
+  let sum=0;
+  for(let i=1;i<=6;i++) for(let j=i;j<=6;j++){
+    const w=i===j?1:2; let worst=0;
+    for(const p of blots){
+      const x=25-p; // the blot, in b's numbering
+      if(bgHits(b,from,shut,x,i,j)){ const l=lose(p); if(l>worst) worst=l; }
+    }
+    sum+=w*worst;
+  }
+  return sum/36;
+}
+// Can b, rolling i and j, land on its point x? (Anything on the bar comes
+// in first; a counter may stop on the way only where a has no point.)
+function bgHits(b,from,shut,x,i,j){
+  const clear=(q,d,k)=>{ for(let n=1;n<k;n++) if(q-n*d<1||shut[q-n*d]) return false; return true; };
+  if(b[25]){
+    const inI=!shut[25-i], inJ=!shut[25-j];
+    if(i!==j){
+      if(!inI&&!inJ) return false;
+      if((inI&&x===25-i)||(inJ&&x===25-j)) return true;
+      if(b[25]>=2) return false;
+      if((inI||inJ)&&x===25-i-j) return true;
+      for(const q of from){ const dist=q-x; if((inI&&dist===j)||(inJ&&dist===i)) return true; }
+      return false;
+    }
+    if(!inI) return false;
+    if(x===25-i) return true;
+    if(b[25]>=4) return false;
+    const left=4-b[25];
+    for(const q of from.concat([25-i])){ const dist=q-x;
+      if(dist>0&&dist%i===0&&dist/i<=left&&clear(q,i,dist/i)) return true; }
+    return false;
+  }
+  for(const q of from){
+    const dist=q-x; if(dist<=0) continue;
+    if(dist===i||dist===j) return true;
+    if(i!==j){ if(dist===i+j&&(!shut[q-i]||!shut[q-j])) return true; }
+    else if(dist%i===0&&dist/i<=4&&clear(q,i,dist/i)) return true;
+  }
+  return false;
+}
+// The same, quicker and rougher (for playing games out): direct shots only.
+function bgRiskQuick(a,b,homeB){
+  let r=0;
+  for(let p=1;p<=24;p++){
+    if(a[p]!==1) continue;
+    const x=25-p; let n=0;
+    if(b[25]&&x>=19) n++;
+    for(let q=x+1;q<=Math.min(24,x+6);q++) if(b[q]) n++;
+    if(n) r+=(1-Math.pow(25/36,n))*((25-p)+6+homeB*homeB*0.8);
+  }
+  return r;
+}
+
+// The best play of a roll for the app. Easy: the position after it, with
+// some chance in it. Hard: the best few, then the other side's best answer
+// to each, over all 21 of its rolls.
+function bgAppChoose(a,b,dice,level,rnd){
+  const plays=bgPlays(a,b,dice);
+  if(plays.length===1) return plays[0];
+  plays.forEach(p=>{ p.v=bgEval(p.a,p.b); });
+  if(level==='easy'){
+    const r=rnd||Math.random;
+    plays.forEach(p=>{ p.v+=(r()+r()+r()-1.5)*24; });
+    return plays.reduce((x,y)=>y.v>x.v?y:x);
+  }
+  plays.sort((x,y)=>y.v-x.v);
+  const top=plays.slice(0,6);
+  top.forEach(p=>{ p.w=p.a[0]===15?1e6:-bgReply(p.b,p.a); });
+  return top.reduce((x,y)=>y.w>x.w?y:x);
+}
+// a about to roll: what it can expect, playing each roll as well as it can.
+function bgReply(a,b){
+  let sum=0;
+  for(let i=1;i<=6;i++) for(let j=i;j<=6;j++){
+    const plays=bgPlays(a,b,[i,j]); let best=-1e9;
+    for(const p of plays){ const v=bgEval(p.a,p.b); if(v>best) best=v; }
+    sum+=(i===j?1:2)*best;
+  }
+  return sum/36;
+}
+
+/* ---------- the app and the doubling cube ----------
+   a about to roll: its chances of winning, and of a gammon either way. A
+   race is worked out from the pip counts; otherwise from how the position
+   scores (a's strengths against b's), the formula fitted to 2,000 games
+   played out (ML466). */
+const bgPhi = z => { const t=1/(1+0.2316419*Math.abs(z)), y=0.3989423*Math.exp(-z*z/2)
+  *t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274)))); return z>0?1-y:y; };
+// The chance that x, about to roll, wins a race (pips px against py).
+function bgRaceP(px,py){
+  const sd=Math.sqrt(0.034*(px+py))+0.05;
+  return bgPhi(((py-px)/8.17+0.5)/sd);
+}
+function bgOdds(a,b){
+  if(bgNoContact(a,b)){ const p=bgRaceP(bgPips(a),bgPips(b)); return {win:p, gammon:0, lost:0, eq:2*p-1}; }
+  const s=(bgEval(a,b)-bgEval(b,a))/2, sg=x=>1/(1+Math.exp(-x));
+  const win=sg(0.0307*s+0.2103), gammon=Math.min(win,sg(0.02397*s-1.66375)), lost=Math.min(1-win,sg(-0.02546*s-2.03122));
+  return {win, gammon, lost, eq:2*win-1+gammon-lost};
+}
+// The app, about to roll: double? Only when well ahead, and not so far
+// ahead that playing on for a gammon is worth more.
+function bgAppDoubles(a,b,level){
+  const q=bgOdds(a,b);
+  return q.eq>=(level==='easy'?0.7:0.48)&&q.eq<1;
+}
+// The app, doubled by a (about to roll): take, unless too far behind.
+function bgAppTakes(a,b,level){
+  return -bgOdds(a,b).eq>=(level==='easy'?-0.62:-0.5);
+}
+
+/* ---------- the board ---------- */
+let BG_CUR=null, BG_SUB=null, BG_POLL=null, BG_SOON=null, BG_T=null, BG_SEL=null, BG_BUSY=false,
+    BG_SHOW=null, BG_THINK=false, BG_TIMER=null;
+// How long the app takes over its turn and each counter it moves (1 = as
+// written; the tests make it quicker).
+let BG_PACE=1;
+const BG_APP='app';
+const bgIs = g => !!g && g.kind==='backgammon';
+// A board as a game row (or the game against the app) has it, tidied.
+function bgTidy(raw){
+  const b=raw&&typeof raw==='object'?raw:{};
+  const int=(v,lo,hi)=>{ v=Number(v); return Number.isInteger(v)&&v>=lo&&v<=hi?v:null; };
+  const two=x=>Array.isArray(x)?[int(x[0],0,15)||0,int(x[1],0,15)||0]:[0,0];
+  const seat=v=>v===0||v===1?v:null;
+  return {
+    pts:Array.isArray(b.pts)&&b.pts.length===24?b.pts.map(v=>int(v,-15,15)||0):BG_START_PTS.slice(),
+    bar:two(b.bar), off:two(b.off),
+    dice:Array.isArray(b.dice)&&b.dice.length===2&&b.dice.every(d=>int(d,1,6))?b.dice.map(Number):null,
+    open:Array.isArray(b.open)&&b.open.length===2?b.open.map(Number):null,
+    cube:[1,2,4,8,16,32,64].includes(Number(b.cube))?Number(b.cube):1, owner:seat(b.owner), offer:seat(b.offer),
+    cubeon:b.cubeon!==false, crawford:!!b.crawford,
+    last:b.last&&typeof b.last==='object'?b.last:null, win:b.win&&typeof b.win==='object'?b.win:null};
+}
+const bgBoard = g => bgTidy(g&&g.board);
+const bgDie = () => { const a=new Uint8Array(1); do{ crypto.getRandomValues(a); }while(a[0]>=252); return a[0]%6+1; };
+
+/* ---------- the game against the app ----------
+   Kept on this phone (localStorage), so it works with no signal: one game
+   at a time, you seat 0 (the light counters), the app seat 1. The rules
+   are the same as step 74's, played out here. */
+const bgAppKey = () => 'bgApp:'+(ME&&ME.id);
+const bgTallyKey = () => 'bgAppTally:'+(ME&&ME.id);
+function bgAppLoad(){
+  try{ const s=JSON.parse(localStorage.getItem(bgAppKey())||'null');
+    if(s&&s.v===1&&(s.turn===0||s.turn===1)){ s.board=bgTidy(s.board); return s; } }catch(e){}
+  return null;
+}
+function bgAppSave(s){ try{ localStorage.setItem(bgAppKey(),JSON.stringify(s)); }catch(e){ toast('This phone could not save the game'); } }
+function bgTally(){
+  try{ const t=JSON.parse(localStorage.getItem(bgTallyKey())||'null'); if(t&&t.you&&t.app) return t; }catch(e){}
+  return {you:{games:0,pts:0}, app:{games:0,pts:0}};
+}
+function bgAppNew(level,cubeon){
+  let d0, d1; do{ d0=bgDie(); d1=bgDie(); }while(d0===d1);
+  const s={v:1, level:level==='easy'?'easy':'hard', status:'playing', turn:d0>d1?0:1, n:1,
+    started:new Date().toISOString(), board:bgTidy({pts:BG_START_PTS, dice:[d0,d1], open:[d0,d1], cubeon})};
+  bgAppSave(s);
+  return s;
+}
+// The moves made, the turn passed on, or the game won.
+function bgLocalMove(s,seat,steps){
+  const bd=s.board; let {a,b}=bgSide(bd,seat); const done=[];
+  for(const [f,d] of steps){ const r=bgStep(a,b,f,d); if(!r) return false; done.push([f,r.to,r.hit]); a=r.a; b=r.b; }
+  Object.assign(bd,bgJoin(a,b,seat));
+  bd.last={k:'move', seat, d:bd.dice, m:done}; bd.dice=null; s.n++;
+  if(a[0]===15){ const kind=bgWinKind(a,b); bgLocalEnd(s,seat,kind*bd.cube,kind); }
+  else s.turn=1-seat;
+  return true;
+}
+function bgLocalEnd(s,seat,pts,kind){
+  const bd=s.board; bd.win={seat, pts, kind}; bd.dice=null; bd.offer=null;
+  s.status='ended'; s.ended_at=new Date().toISOString();
+  const t=bgTally(), w=seat===0?t.you:t.app; w.games++; w.pts+=pts;
+  try{ localStorage.setItem(bgTallyKey(),JSON.stringify(t)); }catch(e){}
+}
+const bgCanDouble = (bd,seat) => bd.cubeon&&!bd.crawford&&!bd.dice&&bd.offer==null&&(bd.owner==null||bd.owner===seat)&&bd.cube<64;
+
+/* ---------- one game on screen ----------
+   The game in one shape, online or against the app: its board, your seat,
+   whose turn, and names. */
+function bgView(){
+  if(BG_CUR===BG_APP){
+    const s=bgAppLoad(); if(!s) return null;
+    return {app:true, s, id:BG_APP, bd:s.board, seat:0, turn:s.turn, n:s.n, playing:s.status==='playing',
+      name:k=>k===0?'You':'The app', them:'the app', level:s.level};
+  }
+  const g=lkGame(BG_CUR), me=g&&lkMe(g.id); if(!g||!me) return null;
+  const other=lkPlayers(g.id).find(p=>p.seat!==me.seat), them=other?lkWho(other.user_id):'them';
+  return {app:false, g, id:Number(g.id), bd:bgBoard(g), seat:me.seat, turn:g.turn, n:g.turn_no,
+    playing:g.status==='playing', name:k=>k===me.seat?'You':them, them};
+}
+// Your turn's moves so far, kept while the game stays where it was.
+function bgTurnNow(v){
+  const bd=v&&v.bd;
+  if(!v||!v.playing||v.turn!==v.seat||!bd.dice||bd.offer!=null||BG_SHOW){ return null; }
+  const key=v.id+':'+v.n+':'+bd.dice.join()+':'+bd.pts.join()+':'+bd.bar.join();
+  if(!BG_T||BG_T.key!==key){
+    const {a,b}=bgSide(bd,v.seat);
+    BG_T=Object.assign(bgTurn(a,b,bd.dice),{key}); BG_SEL=BG_T.a[25]?25:null;
+  }
+  return BG_T;
+}
+const bgDiceWords = l => { const u=[...l].sort((x,y)=>y-x); return u.length>2?u.length+' × '+u[0]:u.join(' and '); };
+
+/* ---------- moving ---------- */
+function bgTap(p){
+  const v=bgView(); if(!v||!v.playing||BG_SHOW) return;
+  if(BG_BUSY) return;
+  if(v.turn!==v.seat){ toast(v.app?'Wait for the app: it is its turn':'Wait for your turn: it is '+v.them+'’s'); return; }
+  if(v.bd.offer!=null){ toast('Take or drop the double first'); return; }
+  const t=bgTurnNow(v);
+  if(!t){ toast('Roll first'); return; }
+  if(!t.need){ toast('No move can be made with '+bgDiceWords(t.left)+': tap Pass'); return; }
+  if(t.steps.length===t.need){ toast('That is your turn: tap Done, or Undo to change it'); return; }
+  if(BG_SEL!=null){
+    const to=bgTargets(t,BG_SEL);
+    if(to.has(p)){ to.get(p).forEach(([f,d])=>{ BG_T=bgDo(BG_T,f,d); }); BG_SEL=BG_T.a[25]?25:null; bgPaint(); return; }
+    if(p===BG_SEL){ BG_SEL=t.a[25]?25:null; bgPaint(); return; }
+  }
+  if(p>=1&&p<=25&&t.a[p]>0){
+    if(t.a[25]&&p!==25){ toast('Your counter on the bar comes in first'); return; }
+    if(!bgTargets(t,p).size){ toast(p===25?'It can’t come in with '+bgDiceWords(t.left):'That counter can’t move'); return; }
+    BG_SEL=p; bgPaint(); return;
+  }
+  toast(BG_SEL!=null?'It can’t go there: tap one of the lit places':'Tap one of your counters first');
+}
+function bgUndo(){ if(BG_T){ BG_T=null; BG_SEL=null; } bgPaint(); }
+async function bgDone(){
+  const v=bgView(), t=bgTurnNow(v); if(!t||BG_BUSY||t.steps.length!==t.need) return;
+  const m=t.steps.map(x=>[x[0],x[1]]);
+  if(v.app){
+    if(!bgLocalMove(v.s,0,m)){ toast('That move is not allowed'); return; }
+    bgAppSave(v.s); BG_T=null; BG_SEL=null;
+    bgPaint(); bgAppNext();
+    return;
+  }
+  BG_BUSY=true; bgPaint();
+  const {data,error}=await sb.rpc('bg_move',{g:v.id, at_turn:v.g.turn_no, m});
+  BG_BUSY=false;
+  if(error){ console.error(error); toast(bgErr(error,'Could not send your move: check your signal')); await bgReload(v.id); bgPaint(); return; }
+  if(data==='moved') toast('The game moved on: have another look');
+  BG_T=null; BG_SEL=null;
+  await bgReload(v.id); bgPaint();
+}
+async function bgRoll(){
+  const v=bgView(); if(!v||!v.playing||v.turn!==v.seat||v.bd.dice||v.bd.offer!=null||BG_BUSY||BG_SHOW) return;
+  if(v.app){ v.s.board.dice=[bgDie(),bgDie()]; bgAppSave(v.s); bgPaint(); return; }
+  BG_BUSY=true; bgPaint();
+  const {error}=await sb.rpc('bg_roll',{g:v.id, at_turn:v.g.turn_no});
+  BG_BUSY=false;
+  if(error){ console.error(error); toast(bgErr(error,'Could not roll: check your signal')); }
+  await bgReload(v.id); bgPaint();
+}
+async function bgDouble(){
+  const v=bgView(); if(!v||!v.playing||v.turn!==v.seat||!bgCanDouble(v.bd,v.seat)||BG_BUSY||BG_SHOW) return;
+  const c=v.bd.cube;
+  if(!await bgAsk('Double to '+c*2+'? '+(v.app?'The app':v.them)+' can take, and the game goes on worth '+c*2
+    +(c*2===2?' points':' points')+', or drop, and you win '+c+(c===1?' point':' points')+' now.','Double','Not yet')) return;
+  if(bgView()===null||bgSnap()!==v.id+':'+v.n){ toast('The game moved on while you were deciding: have another look'); return; }
+  if(v.app){
+    const bd=v.s.board; bd.offer=0; bd.last={k:'double', seat:0, v:c*2}; v.s.turn=1; v.s.n++;
+    bgAppSave(v.s); bgPaint(); bgAppNext(); return;
+  }
+  BG_BUSY=true; bgPaint();
+  const {error}=await sb.rpc('bg_double',{g:v.id, at_turn:v.g.turn_no});
+  BG_BUSY=false;
+  if(error){ console.error(error); toast(bgErr(error,'Could not double: check your signal')); }
+  await bgReload(v.id); bgPaint();
+}
+async function bgAnswer(take){
+  const v=bgView(); if(!v||!v.playing||v.turn!==v.seat||v.bd.offer!==1-v.seat||BG_BUSY) return;
+  if(!take&&!await bgAsk('Drop, and lose this game, '+v.bd.cube+(v.bd.cube===1?' point':' points')+' to '+(v.app?'the app':v.them)+'?','Drop','Not yet')) return;
+  if(v.app){
+    const s=v.s, bd=s.board;
+    if(take){ bd.cube*=2; bd.owner=0; bd.offer=null; bd.last={k:'take', seat:0, v:bd.cube}; s.turn=1; s.n++; }
+    else { bd.last={k:'drop', seat:0}; bgLocalEnd(s,1,bd.cube,0); }
+    bgAppSave(s); bgPaint(); bgAppNext(); return;
+  }
+  BG_BUSY=true; bgPaint();
+  const {error}=await sb.rpc(take?'bg_take':'bg_drop',{g:v.id, at_turn:v.g.turn_no});
+  BG_BUSY=false;
+  if(error){ console.error(error); toast(bgErr(error,'Could not answer: check your signal')); }
+  await bgReload(v.id); bgPaint();
+}
+const bgSnap = () => { const v=bgView(); return v?v.id+':'+v.n:''; };
+
+/* ---------- the app's turn ----------
+   A moment to think, then: answer your double, or double, or roll and
+   move, one counter at a time so you can follow it. Each step is saved
+   before it is shown, so closing the game never loses or repeats one. */
+function bgAppNext(){
+  clearTimeout(BG_TIMER);
+  const s=BG_CUR===BG_APP&&bgAppLoad();
+  if(!s||s.status!=='playing'||s.turn!==1){ BG_THINK=false; return; }
+  BG_THINK=true; bgPaint();
+  BG_TIMER=setTimeout(bgAppStep,700*BG_PACE);
+}
+function bgAppStep(){
+  if(BG_CUR!==BG_APP) return;
+  const s=bgAppLoad(); if(!s||s.status!=='playing'||s.turn!==1){ BG_THINK=false; bgPaint(); return; }
+  const bd=s.board;
+  if(bd.offer===0){
+    const you=bgSide(bd,0);
+    if(bgAppTakes(you.a,you.b,s.level)){
+      bd.cube*=2; bd.owner=1; bd.offer=null; bd.last={k:'take', seat:1, v:bd.cube}; s.turn=0; s.n++;
+      toast('The app takes: the game is now worth '+bd.cube);
+    } else { bd.last={k:'drop', seat:1}; bgLocalEnd(s,0,bd.cube,0); }
+    bgAppSave(s); BG_THINK=false; bgPaint(); return;
+  }
+  if(!bd.dice){
+    const me=bgSide(bd,1);
+    if(bgCanDouble(bd,1)&&bgAppDoubles(me.a,me.b,s.level)){
+      bd.offer=1; bd.last={k:'double', seat:1, v:bd.cube*2}; s.turn=0; s.n++;
+      bgAppSave(s); BG_THINK=false; bgPaint();
+      try{ navigator.vibrate&&navigator.vibrate(60); }catch(e){}
+      return;
+    }
+    bd.dice=[bgDie(),bgDie()]; bgAppSave(s); bgPaint();
+    BG_TIMER=setTimeout(bgAppStep,900*BG_PACE); return;
+  }
+  const me=bgSide(bd,1), play=bgAppChoose(me.a,me.b,bd.dice,s.level);
+  const before=JSON.parse(JSON.stringify(bd));
+  bgLocalMove(s,1,play.steps.map(x=>[x[0],x[1]]));
+  bgAppSave(s);
+  BG_THINK=false;
+  bgAnimate(before,1,play.steps.map(x=>[x[0],x[2]]),()=>{
+    if(s.status==='playing'){ toast(play.steps.length?'Your turn':'The app can’t move: your turn');
+      try{ navigator.vibrate&&navigator.vibrate(40); }catch(e){} }
+  });
+}
+// A move shown one counter at a time, from the board before it.
+function bgFrames(bd,seat,m){
+  let {a,b}=bgSide(bd,seat); const out=[];
+  for(const [f,t] of m){
+    if(!(a[f]>0)||t<0||t>24) return null;
+    a=a.slice(); b=b.slice(); a[f]--; a[t]++;
+    if(t>=1&&b[25-t]===1){ b[25-t]=0; b[25]++; }
+    out.push(Object.assign({},bd,bgJoin(a,b,seat)));
+  }
+  return out;
+}
+function bgAnimate(before,seat,m,done){
+  const frames=bgFrames(before,seat,m);
+  const id=BG_CUR;
+  if(!frames||!frames.length||document.hidden){ BG_SHOW=null; bgPaint(); done&&done(); return; }
+  BG_SHOW={frames:[Object.assign({},before)].concat(frames), i:0, seat, dice:before.dice, m};
+  const step=()=>{
+    if(BG_CUR!==id||!BG_SHOW){ BG_SHOW=null; return; }
+    if(BG_SHOW.i>=BG_SHOW.frames.length-1){ BG_SHOW=null; bgPaint(); done&&done(); return; }
+    BG_SHOW.i++; bgPaint(); BG_TIMER=setTimeout(step,520*BG_PACE);
+  };
+  bgPaint(); BG_TIMER=setTimeout(step,420*BG_PACE);
+}
+
+/* ---------- games with someone else ---------- */
+function bgErr(e,other){
+  const t=((e&&e.message)||'')+' '+((e&&e.code)||'');
+  if(/PGRST202|schema cache|Could not find the function|games_kind_check|23514/i.test(t))
+    return 'Backgammon needs step 74 run in Supabase first';
+  if(/not your turn/i.test(t)) return 'It is not your turn';
+  if(/Take or drop|rolled already|Roll first|Double before|cube is not yours|without the doubling|Crawford|as many of your numbers|must be the higher|cannot move|no \d left|double waiting|no double to answer|at 64 already|not a move/i.test(t)) return e.message;
+  return other;
+}
+async function bgReload(id){
+  const was=lkGame(id), wasBd=was&&JSON.parse(JSON.stringify(bgBoard(was))), wasNo=was&&was.turn_no;
+  const ok=await lkReload(id);
+  const now=lkGame(id), me=now&&lkMe(id);
+  if(ok&&was&&now&&me&&Number(BG_CUR)===Number(id)&&now.turn_no!==wasNo){
+    const bd=bgBoard(now), l=bd.last;
+    // Their move, shown one counter at a time from the board as it was here.
+    if(l&&l.k==='move'&&l.seat!==me.seat&&Array.isArray(l.m)&&l.m.length&&!BG_SHOW){
+      const fr=bgFrames(Object.assign({},wasBd,{dice:l.d}),l.seat,l.m.map(x=>[x[0],x[1]]));
+      const end=fr&&fr[fr.length-1];
+      if(end&&end.pts.join()===bd.pts.join()&&end.bar.join()===bd.bar.join()&&end.off.join()===bd.off.join())
+        bgAnimate(Object.assign({},wasBd,{dice:l.d}),l.seat,l.m.map(x=>[x[0],x[1]]),null);
+    }
+    if(now.status==='playing'&&now.turn===me.seat){
+      const o=lkPlayers(id).find(p=>p.seat!==me.seat), them=o?lkWho(o.user_id):'They';
+      toast(bd.offer!=null?them+' has doubled':l&&l.k==='take'&&l.seat!==me.seat?them+' took: the game is now worth '+bd.cube:'Your turn');
+      try{ navigator.vibrate&&navigator.vibrate(60); }catch(e){} }
+  }
+  return ok;
+}
+function bgWatch(id){
+  bgUnwatch();
+  const soon=()=>{ clearTimeout(BG_SOON);
+    BG_SOON=setTimeout(async()=>{ if(Number(BG_CUR)!==Number(id)) return;
+      await bgReload(id); bgPaint(); gmFollow(id); },200); };
+  if(sb.channel){
+    try{
+      BG_SUB=sb.channel('backgammon'+id)
+        .on('postgres_changes',{event:'*',schema:'public',table:'games',filter:'id=eq.'+id},soon)
+        .on('postgres_changes',{event:'*',schema:'public',table:'game_players',filter:'game_id=eq.'+id},soon)
+        .on('postgres_changes',{event:'INSERT',schema:'public',table:'game_players',filter:'user_id=eq.'+ME.id},soon)
+        .subscribe();
+    }catch(e){ /* no live link: the fetch below keeps up */ }
+  }
+  BG_POLL=setInterval(()=>{ if(!document.hidden) soon(); },10000);
+}
+function bgUnwatch(){
+  if(BG_SUB&&sb.removeChannel){ try{ sb.removeChannel(BG_SUB); }catch(e){} }
+  BG_SUB=null; clearInterval(BG_POLL); BG_POLL=null; clearTimeout(BG_SOON);
+}
+// Open a game: an online one by its id, or BG_APP for the one against the app.
+async function bgOpen(id){
+  if(LK_CUR!=null) lkShut();
+  if(PD_CUR!=null) pdShut();
+  if(CG_CUR!=null) cgShut();
+  const app=id===BG_APP;
+  if(String(BG_CUR)!==String(id)){ BG_T=null; BG_SEL=null; BG_SHOW=null; }
+  BG_CUR=app?BG_APP:Number(id);
+  if(!app) gmSeen(id);
+  showSheet('bgPlay'); lockBackground();
+  // Sideways if the phone allows it; if not, the game turns itself round.
+  try{ screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{}); }catch(e){}
+  bgPaint();
+  if(app){ bgAppNext(); return; }
+  bgWatch(id);
+  await bgReload(id);
+  bgPaint();
+}
+function bgShut(){
+  bgAskShut(); bgUnwatch(); clearTimeout(BG_TIMER);
+  if(BG_CUR!=null){ try{ screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock(); }catch(e){} }
+  if($('bgPlay')) $('bgPlay').classList.add('hidden');
+  BG_CUR=null; BG_T=null; BG_SEL=null; BG_SHOW=null; BG_THINK=false; BG_BUSY=false;
+}
+function bgBackToList(){
+  bgShut(); lockBackground();
+  if(!$('games').classList.contains('hidden')) renderGames();
+  else openGames();
+}
+
+/* ---------- starting one ---------- */
+// Against someone: who, and (for a new match) with the doubling cube or not.
+function bgPickPlayer(was){
+  return new Promise(resolve=>{
+    const box=document.createElement('div');
+    box.className='daypick pplbox'; box.id='bgWho';
+    box.innerHTML=`<div class="inner">
+      <p class="dsec" style="padding-top:0">Who is playing with you?</p>
+      <p class="coords" style="margin:0 0 10px">One other person, on their own phone. Only one of
+        you starts the game: it appears on the other’s phone, under Games &rsaquo; Going on.</p>
+      ${USERS.map(u=>`<button class="pplrow${u.id===was?' gmnot':''}" data-bgwho="${esc(u.id)}"><span class="pplwho"><b>${
+        esc(lkWho(u.id))}</b></span><span aria-hidden="true">&rsaquo;</span></button>`).join('')}
+      <label class="bgcubeq"><input type="checkbox" id="bgwCube" checked> With the doubling cube</label>
+      <div class="pfoot" style="margin-top:8px"><button id="bgwCancel">Cancel</button></div></div>`;
+    document.body.appendChild(box);
+    const done=v=>{ box.remove(); resolve(v); };
+    box.onclick=ev=>{ if(ev.target===box) done(null); };
+    box.querySelector('#bgwCancel').onclick=()=>done(null);
+    box.querySelectorAll('[data-bgwho]').forEach(b=>b.onclick=()=>done({who:b.dataset.bgwho, cube:box.querySelector('#bgwCube').checked}));
+  });
+}
+// The match's Crawford game: the one straight after someone first gets
+// within a point of winning it. Nobody may double in it.
+function bgCrawford(m){
+  if(!m) return false;
+  const done=m.games.filter(g=>g.status!=='playing'), score=list=>{ const t={};
+    list.forEach(g=>{ const w=gmWinner(g); if(w) t[w]=(t[w]||0)+gmPts(g); }); return t; };
+  if(!Object.values(score(done)).some(n=>n===m.need-1)) return false;
+  return !Object.values(score(done.slice(0,-1))).some(n=>n>=m.need-1);
+}
+// next (ML411): the match to carry on, as lkNewGame's.
+async function bgNewGame(same,_unused,next){
+  if(!GAMES_READY){ toast('Backgammon needs steps 57 and 74 run in Supabase first'); return; }
+  if(!USERS.length){ toast('Nobody else has an account yet'); return; }
+  const pick=next&&same&&same.length?{who:same[0], cube:true}:await bgPickPlayer(same&&same[0]);
+  if(!pick) return;
+  const players=[ME.id, pick.who];
+  await lkReload();
+  const dup=lkSameGame(players,'backgammon');
+  if(dup){
+    const v=await lkAlready(dup); if(!v) return;
+    if(v==='open'){ bgOpen(Number(dup.id)); return; }
+  }
+  const match=next?(await gmReady()&&next):await gmPickMatch(players,'backgammon');
+  if(match===null) return;
+  const m=match&&match.first?gmMatches('backgammon').find(x=>x.id===Number(match.first)):null;
+  const last=m&&m.games.length?m.games[m.games.length-1]:null;
+  const cube=last?bgBoard(last).cubeon:pick.cube!==false;
+  const {data,error}=await sb.rpc('new_backgammon',{players, cube, crawford:cube&&bgCrawford(m)});
+  if(error){ console.error(error); toast(bgErr(error,'Could not start the game')); return; }
+  const id=Number(data);
+  if(match) await gmSetMatch(id,match);
+  await lkReload(id);
+  bgOpen(id);
+}
+// Against the app: Easy or Hard, with the cube or not. A game going on is
+// carried on first.
+async function bgAppStart(again){
+  const s=bgAppLoad();
+  if(s&&s.status==='playing'&&!again){ bgOpen(BG_APP); return; }
+  const pick=await new Promise(resolve=>{
+    const box=document.createElement('div');
+    box.className='daypick'; box.id='bgLevel';
+    box.innerHTML=`<div class="inner">
+      <p class="dsec" style="padding-top:0">Against the app</p>
+      <p class="coords" style="margin:0 0 10px">On this phone only, so it works with no signal.
+        You have the light counters.</p>
+      <button class="pplrow" data-bglevel="easy"><span class="pplwho"><b>Easy</b><small>It makes mistakes</small></span><span aria-hidden="true">&rsaquo;</span></button>
+      <button class="pplrow" data-bglevel="hard"><span class="pplwho"><b>Hard</b><small>It plays its best</small></span><span aria-hidden="true">&rsaquo;</span></button>
+      <label class="bgcubeq"><input type="checkbox" id="bglCube"${!s||s.board.cubeon?' checked':''}> With the doubling cube</label>
+      <div class="pfoot" style="margin-top:8px"><button id="bglCancel">Cancel</button></div></div>`;
+    document.body.appendChild(box);
+    const done=v=>{ box.remove(); resolve(v); };
+    box.onclick=ev=>{ if(ev.target===box) done(null); };
+    box.querySelector('#bglCancel').onclick=()=>done(null);
+    box.querySelectorAll('[data-bglevel]').forEach(b=>b.onclick=()=>done({level:b.dataset.bglevel, cube:box.querySelector('#bglCube').checked}));
+  });
+  if(!pick) return;
+  bgAppNew(pick.level,pick.cube);
+  BG_T=null; BG_SEL=null;
+  bgOpen(BG_APP);
+}
+
+/* ---------- the list of games ---------- */
+const BG_LOGO=`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 5h10l-5 18zM25 35h10l-5-18z" fill="currentColor"/><circle
+  cx="28" cy="11" r="5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="29" r="5" fill="currentColor"/></svg>`;
+// The points won: the winner's card, or nothing (stopped).
+function bgResults(g){
+  const ps=lkPlayers(g.id), bd=bgBoard(g), w=bd.win;
+  const list=ps.map(p=>({id:p.user_id, who:p.user_id===ME.id?'You':lkWho(p.user_id),
+    total:w&&w.seat===p.seat?Number(w.pts)||0:0})).sort((a,b)=>b.total-a.total);
+  const best=list.length?list[0].total:0, win=w&&list.find(x=>x.total===best&&best>0);
+  const how=w?['dropped the double','single','gammon','backgammon'][w.kind]||'':'';
+  const line=!win?(g.status==='playing'?'':'Stopped: nobody won')
+    :(win.id===ME.id?'You won':win.who+' won')+(w.kind===0?' (a double dropped)':w.kind>1?' a '+how:'')+', '+best+(best===1?' point':' points');
+  return {list, best, line};
+}
+const gmPts = g => bgIs(g)?bgResults(g).best:1;
+function bgGameLine(g){
+  const ps=lkPlayers(g.id), me=lkMe(g.id); if(!me) return '';
+  const other=ps.find(p=>p.seat!==me.seat), them=other?lkWho(other.user_id):'';
+  let sub;
+  if(g.status==='playing'){
+    const bd=bgBoard(g), r=lkRoller(g);
+    sub=(r===ME.id?(bd.offer!=null?'<b>'+esc(them)+' has doubled</b>':'<b>Your turn</b>'):'<b>'+esc(them)+'’s turn</b>')
+      +(bd.cube>1?' · the cube at '+bd.cube:'')+gmGameNo(g);
+  } else {
+    sub=esc(bgResults(g).line)+' · '+esc(new Date(g.ended_at||g.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'}));
+  }
+  return `<button class="pplrow lkgrow" data-lkgame="${esc(g.id)}" data-backgammon="1">
+    <span class="pplwho"><b>Backgammon with ${esc(them)}</b><small>${sub}</small></span>
+    <span class="lkpts">${g.status==='playing'?'':bgResults(g).list.find(x=>x.id===ME.id).total}</span><span aria-hidden="true">&rsaquo;</span></button>`;
+}
+// The game against the app, in Going on.
+function bgAppLine(){
+  const s=bgAppLoad(); if(!s||s.status!=='playing') return '';
+  const bd=s.board, you=s.turn===0;
+  const sub=(you?(bd.offer===1?'<b>The app has doubled</b>':'<b>Your turn</b>'):'The app’s turn')
+    +' · '+(s.level==='easy'?'Easy':'Hard')+(bd.cube>1?' · the cube at '+bd.cube:'');
+  return `<button class="pplrow lkgrow" id="bgAppGo">
+    <span class="pplwho"><b>Backgammon against the app</b><small>${sub}</small></span>
+    <span class="lkpts"></span><span aria-hidden="true">&rsaquo;</span></button>`;
+}
+function bgTallyLine(){
+  const t=bgTally(); if(!t.you.games&&!t.app.games) return '';
+  const n=x=>x.games+(x.games===1?' game':' games')+' ('+x.pts+(x.pts===1?' point':' points')+')';
+  return 'Against the app so far: you '+n(t.you)+', the app '+n(t.app)+'.';
+}
+
+/* ---------- drawing the board ----------
+   Drawn from your side: your home board bottom right, your counters
+   going round from the top right (your 24 point) to the bottom right, and
+   off into the tray on the right. Points are numbered as you count them. */
+// The board is 1000 by 560: a frame 14 wide at the sides and 24 at the top
+// and bottom (where the point numbers go), the middle line at 280.
+const BG_PW=70, BG_R=23, BG_X0=14, BG_X1=484, BG_TRAY=918, BG_Y0=24, BG_Y1=536, BG_YM=280;
+const bgPx = p => p<=6?BG_X1+(6-p)*BG_PW : p<=12?BG_X0+(12-p)*BG_PW : p<=18?BG_X0+(p-13)*BG_PW : BG_X1+(p-19)*BG_PW;
+// Where the i-th counter of n on a point sits (0 the one at the edge).
+const bgCy = (top,i,n) => { const sp=n<=4?2*BG_R:(205-2*BG_R)/(n-1); return top?BG_Y0+BG_R+i*sp:BG_Y1-BG_R-i*sp; };
+// A point's triangle.
+const bgTri = (p,cls) => { const x=bgPx(p), top=p>=13, y0=top?BG_Y0:BG_Y1, y1=top?BG_Y0+200:BG_Y1-200;
+  return `<path d="M${x} ${y0}L${x+BG_PW/2} ${y1}L${x+BG_PW} ${y0}Z" class="${cls}"/>`; };
+function bgDieSvg(x,y,s,v,used){
+  const q=s/4, at={1:[[2,2]],2:[[1,1],[3,3]],3:[[1,1],[2,2],[3,3]],4:[[1,1],[3,1],[1,3],[3,3]],
+    5:[[1,1],[3,1],[2,2],[1,3],[3,3]],6:[[1,1],[3,1],[1,2],[3,2],[1,3],[3,3]]}[v]||[];
+  return `<g class="bgdie${used?' used':''}"><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*0.18}"/>${
+    at.map(([i,j])=>`<circle cx="${x+i*q}" cy="${y+j*q}" r="${s*0.09}"/>`).join('')}</g>`;
+}
+function bgSvg(v,bd,o){
+  const me=v.seat, side=bgSide(bd,me), a=side.a, b=side.b, col=k=>k===0?'l':'d';
+  const mine=col(me), theirs=col(1-me), H=BG_Y1-BG_Y0;
+  let s=`<svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The board">
+    <defs><radialGradient id="bgGl" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4DBC6"/></radialGradient>
+      <radialGradient id="bgGd" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#57504A"/><stop offset="1" stop-color="#1B1815"/></radialGradient></defs>
+    <rect x="0" y="0" width="1000" height="560" rx="16" class="bgframe"/>
+    <rect x="${BG_X0}" y="${BG_Y0}" width="420" height="${H}" class="bgfelt"/><rect x="${BG_X1}" y="${BG_Y0}" width="420" height="${H}" class="bgfelt"/>
+    <rect x="${BG_TRAY}" y="${BG_Y0}" width="68" height="${H}" rx="6" class="bgtray"/>`;
+  // The points, and their numbers on the frame.
+  for(let p=1;p<=24;p++){
+    s+=bgTri(p,'bgpt '+(p%2?'bgpa':'bgpb'));
+    s+=`<text x="${bgPx(p)+BG_PW/2}" y="${p>=13?BG_Y0-6:BG_Y1+18}" class="bgnum">${p}</text>`;
+  }
+  // Where the selected counter can go.
+  const tg=o.targets||new Map();
+  tg.forEach((_,t)=>{
+    if(t===0){ s+=`<rect x="${BG_TRAY}" y="${BG_YM+70}" width="68" height="${BG_Y1-BG_YM-70}" rx="6" class="bgtgt"/>`; return; }
+    const x=bgPx(t), top=t>=13, n=a[t]+b[25-t];
+    s+=bgTri(t,'bgtgt');
+    // Where it would land: on top of yours, or in place of one of theirs.
+    const at=b[25-t]?0:Math.min(n,4);
+    s+=`<circle cx="${x+BG_PW/2}" cy="${bgCy(top,at,b[25-t]?1:Math.max(n+1,1))}" r="${BG_R-3}" class="bgspot"/>`;
+  });
+  // The counters.
+  const lastTo=new Set(o.last||[]);
+  for(let p=1;p<=24;p++){
+    const n=a[p]||b[25-p], c=a[p]?mine:theirs; if(!n) continue;
+    const x=bgPx(p)+BG_PW/2, top=p>=13;
+    for(let i=0;i<n;i++) s+=`<circle cx="${x}" cy="${bgCy(top,i,n)}" r="${BG_R}" class="bgc ${c}"/>`;
+    const ty=bgCy(top,n-1,n);
+    if(n>5) s+=`<text x="${x}" y="${ty+7}" class="bgcn ${c}">${n}</text>`;
+    if(o.sel===p) s+=`<circle cx="${x}" cy="${ty}" r="${BG_R+4}" class="bgsel"/>`;
+    else if(lastTo.has(p)) s+=`<circle cx="${x}" cy="${ty}" r="${BG_R+3}" class="bglast"/>`;
+  }
+  // The bar: yours above the middle (they come back in at the top right),
+  // theirs below.
+  [[a[25],mine,true],[b[25],theirs,false]].forEach(([n,c,up],k)=>{
+    const y=i=>up?BG_YM-44-i*40:BG_YM+44+i*40, m=Math.min(n,4);
+    for(let i=0;i<m;i++) s+=`<circle cx="459" cy="${y(i)}" r="21" class="bgc ${c}"/>`;
+    if(n>1) s+=`<text x="459" y="${y(m-1)+7}" class="bgcn ${c}">${n}</text>`;
+    if(k===0&&n&&o.sel===25) s+=`<circle cx="459" cy="${y(m-1)}" r="25" class="bgsel"/>`;
+  });
+  // Borne off: yours from the bottom of the tray, theirs from the top.
+  for(let i=0;i<a[0];i++) s+=`<rect x="${BG_TRAY+6}" y="${BG_Y1-6-12*(i+1)}" width="56" height="10" rx="3" class="bgoff ${mine}"/>`;
+  for(let i=0;i<b[0];i++) s+=`<rect x="${BG_TRAY+6}" y="${BG_Y0+6+12*i}" width="56" height="10" rx="3" class="bgoff ${theirs}"/>`;
+  // The cube: in the middle of the tray, or towards whoever has it.
+  if(bd.cubeon){
+    const cy=bd.owner==null?BG_YM:bd.owner===me?BG_YM+48:BG_YM-48;
+    s+=`<g class="bgcube"><rect x="${BG_TRAY+11}" y="${cy-23}" width="46" height="46" rx="7"/><text x="${BG_TRAY+34}" y="${cy+9}">${bd.owner==null?64:bd.cube}</text></g>`;
+  }
+  // The dice: on your half of the board for your roll, theirs on the left.
+  const dice=o.dice;
+  if(dice){
+    const cx=o.diceMine?694:224, four=dice.length===4, sz=four?44:52, gap=four?8:14, w=dice.length*sz+(dice.length-1)*gap;
+    dice.forEach(([d,used],i)=>{ s+=bgDieSvg(cx-w/2+i*(sz+gap),BG_YM-sz/2,sz,d,used); });
+  }
+  // Tap areas: each point (from its edge to the middle), the bar and the tray.
+  for(let p=1;p<=24;p++){ const top=p>=13;
+    s+=`<rect x="${bgPx(p)}" y="${top?BG_Y0:BG_YM}" width="${BG_PW}" height="${H/2}" class="bghit" data-bgp="${p}"/>`; }
+  s+=`<rect x="434" y="${BG_Y0}" width="50" height="${H}" class="bghit" data-bgp="25"/>`;
+  s+=`<rect x="${BG_TRAY}" y="${BG_Y0}" width="68" height="${H}" class="bghit" data-bgp="0"/>`;
+  return s+'</svg>';
+}
+// The last move as the board's numbers have it: "6-3: 24/18, 13/10*".
+function bgMoveWords(l,seat){
+  const pt=x=>x===25?'bar':x===0?'off':String(l.seat===seat?x:25-x);
+  const m=(l.m||[]).map(([f,t,h])=>pt(f)+'/'+pt(t)+(h?'*':''));
+  return (l.d?l.d.join('-')+': ':'')+(m.length?m.join(', '):'no move');
+}
+function bgLastLine(v){
+  const l=v.bd.last; if(!l) return '';
+  const who=l.seat===v.seat?'You':v.app?'The app':v.them;
+  if(l.k==='move') return esc(who)+' '+esc(bgMoveWords(l,v.seat));
+  if(l.k==='double') return esc(who)+' doubled to '+l.v;
+  if(l.k==='take') return esc(who)+(l.seat===v.seat?' took':' took')+': the cube at '+l.v;
+  if(l.k==='drop') return esc(who)+' dropped';
+  return '';
+}
+function bgStatus(v,t){
+  const bd=v.bd, them=v.app?'The app':v.them, c=bd.cube;
+  if(BG_SHOW) return '<b>'+esc(BG_SHOW.seat===v.seat?'You':them)+' moving…</b>';
+  if(!v.playing) return '';
+  if(v.turn!==v.seat){
+    if(bd.offer===v.seat) return '<b>You have doubled.</b> Waiting for '+esc(v.app?'the app':v.them)+' to take or drop.';
+    if(v.app) return '<b>The app is thinking…</b>';
+    return '<b>'+esc(them)+'’s turn.</b> '+(bd.dice?'Rolled '+bd.dice.join('-')+'.':'Waiting for them to roll.');
+  }
+  if(bd.offer!=null) return '<b>'+esc(them)+' doubles to '+c*2+'.</b> Take, and play on for '+c*2+', or drop, and lose '+c+'.';
+  if(!bd.dice){
+    if(!bd.last&&!bd.open) return '<b>Your turn.</b> Roll.';
+    return '<b>Your turn.</b> '+(bgCanDouble(bd,v.seat)?'Roll, or double.':'Roll.');
+  }
+  if(!t) return '';
+  if(!t.need) return '<b>No move</b> can be made with '+bd.dice.join('-')+'. Tap Pass.';
+  if(t.steps.length===t.need) return '<b>That’s your move.</b> Done, or Undo to change it.';
+  const open=bd.open&&!bd.last&&!t.steps.length&&v.turn===v.seat
+    ?'Opening roll: you '+bd.open[v.seat]+', '+esc(v.app?'the app':v.them)+' '+bd.open[1-v.seat]+', so you go first. ':'';
+  return open+'<b>Move '+bgDiceWords(t.left)+'.</b> '+(BG_SEL!=null?'Tap where it goes (lit up).':'Tap a counter.');
+}
+// The dice, each [number, used]: the numbers played so far faded (a
+// counter borne off with a bigger number than it needed uses the next one up).
+function bgDiceUsed(d,played){
+  const out=bgDiceList(d).map(x=>[x,false]);
+  played.forEach(n=>{
+    const k=out.findIndex(x=>!x[1]&&x[0]===n), j=k>=0?k:out.map((x,i)=>i).filter(i=>!out[i][1]&&out[i][0]>n).sort((p,q)=>out[p][0]-out[q][0])[0];
+    if(j!=null&&j>=0) out[j][1]=true;
+  });
+  return out;
+}
+function bgPaint(){
+  const st=$('bgStage'); if(!st||$('bgPlay').classList.contains('hidden')) return;
+  const ask=st.querySelector('.lkask');
+  const v=bgView();
+  if(!v){
+    st.innerHTML=`<div class="bgside"><div class="bgtop"><button class="lkback" id="bgBack">&lsaquo; Games</button></div>
+      <p>${BG_CUR===BG_APP?'There is no game against the app on this phone.'
+        :GAMES_FAILED?'Could not fetch this game just now. Nothing is lost: try the refresh button.':'Fetching the game…'}</p></div>`;
+    if(ask) st.appendChild(ask);
+    $('bgBack').onclick=bgBackToList; return;
+  }
+  const t=bgTurnNow(v), bd=v.bd;
+  if(!v.playing){ BG_T=null; BG_SEL=null; }
+  const show=BG_SHOW?BG_SHOW.frames[BG_SHOW.i]:null;
+  const board=show?Object.assign({},bd,show):t?Object.assign({},bd,bgJoin(t.a,t.b,v.seat)):bd;
+  // The dice: the roll being played (used ones faded), or the one just played.
+  let dice=null, diceMine=true;
+  if(BG_SHOW&&BG_SHOW.dice){ dice=bgDiceUsed(BG_SHOW.dice,BG_SHOW.m.slice(0,BG_SHOW.i).map(([f,to])=>f-to)); diceMine=BG_SHOW.seat===v.seat; }
+  else if(t) dice=bgDiceUsed(t.dice,t.steps.map(x=>x[1]));
+  else if(bd.dice&&v.playing){ dice=bgDiceList(bd.dice).map(x=>[x,false]); diceMine=v.turn===v.seat; }
+  const l=bd.last, last=!BG_SHOW&&l&&l.k==='move'&&l.seat!==v.seat&&Array.isArray(l.m)?l.m.map(x=>x[1]).filter(x=>x>0).map(x=>25-x):[];
+  const svg=bgSvg(v,board,{targets:t&&BG_SEL!=null?bgTargets(t,BG_SEL):null, sel:t?BG_SEL:null, dice, diceMine, last});
+  const mine=v.playing&&v.turn===v.seat&&!BG_SHOW, me=bgSide(board,v.seat);
+  let btns='';
+  if(mine){
+    if(bd.offer!=null) btns=`<button class="lkback" id="bgDrop">Drop</button><button class="lkdone" id="bgTake">Take</button>`;
+    else if(!bd.dice) btns=`${bgCanDouble(bd,v.seat)?'<button class="lkback" id="bgDouble">Double</button>':''}<button class="lkdone" id="bgRoll">Roll</button>`;
+    else if(t&&!t.need) btns=`<button class="lkdone" id="bgPass">Pass</button>`;
+    else if(t) btns=`${t.steps.length?'<button class="lkback" id="bgUndo">Undo</button>':''}${t.steps.length===t.need?'<button class="lkdone" id="bgDone">Done</button>':''}`;
+  }
+  const head=v.app?'Against the app · '+(v.level==='easy'?'Easy':'Hard'):'With '+esc(v.them)+(v.g?gmGameNo(v.g):'');
+  const cube=!bd.cubeon?'No doubling cube in this game.':bd.crawford?'The Crawford game: no doubling.'
+    :'The cube: '+(bd.owner==null?'in the middle, the game worth 1.':(bd.owner===v.seat?'yours':esc(v.app?'the app’s':v.them+'’s'))+', the game worth '+bd.cube+'.');
+  const lastLine=bgLastLine(v);
+  st.innerHTML=`<div class="bgboardbox">${svg}</div>
+    <div class="bgside">
+      <div class="bgtop"><button class="lkback" id="bgBack">&lsaquo; Games</button>
+        <button class="bt bghelp" id="bgHelp" aria-label="How to play Backgammon" title="How to play">?</button></div>
+      <div class="bghead"><b>Backgammon</b><small>${head}</small></div>
+      <div class="bgsay" id="bgStatus" role="status">${bgStatus(v,t)}</div>
+      ${btns?`<div class="bgbtns">${btns}</div>`:''}
+      <div class="bgmeta"><span>Pip count: you ${bgPips(me.a)}, ${esc(v.app?'the app':v.them)} ${bgPips(me.b)}</span>
+        <span>${cube}</span>${lastLine?`<span>${lastLine}</span>`:''}
+        <span class="bgyou"><i class="bgchip ${v.seat===0?'l':'d'}"></i> Your counters</span></div>
+      ${v.playing?'<button class="lkstop" id="bgStop">Stop game</button>':''}
+    </div>
+    ${v.playing||BG_SHOW?'':bgOverHtml(v)}`;
+  if(ask) st.appendChild(ask);
+  st.querySelectorAll('[data-bgp]').forEach(x=>x.onclick=()=>bgTap(Number(x.dataset.bgp)));
+  const on=(id,f)=>{ const e=$(id); if(e){ e.onclick=f; if(BG_BUSY&&e.tagName==='BUTTON'&&id!=='bgBack'&&id!=='bgHelp') e.disabled=true; } };
+  on('bgBack',bgBackToList); on('bgHelp',()=>openHelp('backgammon'));
+  on('bgRoll',bgRoll); on('bgDouble',bgDouble); on('bgTake',()=>bgAnswer(true)); on('bgDrop',()=>bgAnswer(false));
+  on('bgUndo',bgUndo); on('bgDone',bgDone); on('bgPass',bgDone); on('bgStop',bgStop);
+  on('bgOverBack',bgBackToList); on('bgClear',()=>bgClearAway(v.id));
+  on('bgAgain',()=>v.app?bgAppStart(true):bgNewGame([lkPlayers(v.id).find(p=>p.user_id!==ME.id).user_id]));
+  on('bgNext',()=>gmNext(Number($('bgNext').dataset.gm),'backgammon'));
+}
+function bgOverHtml(v){
+  const bd=v.bd, w=bd.win, how=w?['','a single','a gammon','a backgammon'][w.kind]||'':'';
+  const winner=w?(w.seat===v.seat?'You':v.app?'The app':v.them):null;
+  const title=!w?'The game was stopped':winner+(winner==='You'?' win':' wins')+', '+w.pts+(w.pts===1?' point':' points');
+  const more=!w?'It counts for nobody.':w.kind===0?(w.seat===v.seat?(v.app?'The app':v.them)+' dropped your double.':'You dropped the double.')
+    :how.charAt(0).toUpperCase()+how.slice(1)+(bd.cube>1?', with the cube at '+bd.cube:'')+'.';
+  if(v.app) return `<div class="lkover bgover" role="dialog" aria-label="The result"><h3>${esc(title)}</h3>
+    <p class="coords">${esc(more)}</p><p>${esc(bgTallyLine())}</p>
+    <div class="lkoverbtns"><button class="lkdone" id="bgAgain">Play again</button><button class="lkback" id="bgOverBack">Back to games</button></div></div>`;
+  const mt=gmOverInfo(v.g);
+  return `<div class="lkover bgover" role="dialog" aria-label="The result">${mt.win}<h3>${esc(title)}</h3>
+    <p class="coords">${esc(more)}</p>${mt.line}
+    <div class="lkoverbtns">${mt.next?`<button class="lkdone" id="bgNext" data-gm="${mt.next.id}">Next game</button>`
+      :'<button class="lkdone" id="bgAgain">Play again</button>'}
+      <button class="lkback" id="bgOverBack">Back to games</button>
+      ${v.g.created_by===ME.id?'<button class="lkback" id="bgClear">Clear it away</button>':''}</div></div>`;
+}
+
+/* Questions during a game, on the game's own stage so they turn with it. */
+function bgAsk(msg,yes,no){
+  const st=$('bgStage');
+  if(!st||$('bgPlay').classList.contains('hidden')) return Promise.resolve(confirm(msg));
+  bgAskShut();
+  return new Promise(res=>{
+    const box=document.createElement('div');
+    box.className='lkask'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true');
+    box.innerHTML=`<div class="lkaskin"><p>${esc(msg)}</p><div class="lkaskbtns">
+      <button type="button" class="lkback" data-ask="0">${esc(no||'Cancel')}</button>
+      <button type="button" class="lkdone" data-ask="1">${esc(yes||'OK')}</button></div></div>`;
+    const done=v=>{ box.__done=null; box.remove(); res(v); };
+    box.__done=done;
+    box.querySelectorAll('[data-ask]').forEach(x=>x.onclick=ev=>{ ev.stopPropagation(); done(x.dataset.ask==='1'); });
+    box.onclick=ev=>{ if(ev.target===box) done(false); };
+    st.appendChild(box);
+  });
+}
+function bgAskShut(){
+  const a=$('bgStage')&&$('bgStage').querySelector('.lkask');
+  if(a&&a.__done) a.__done(false);
+}
+async function bgStop(){
+  const v=bgView(); if(!v||!v.playing) return;
+  if(!await bgAsk(v.app?'Stop this game against the app? It counts for nobody.':'Stop this game for both of you? It counts for nobody.','Stop the game')) return;
+  if(v.app){ const s=bgAppLoad(); if(!s) return; clearTimeout(BG_TIMER); BG_SHOW=null; BG_THINK=false;
+    s.status='ended'; s.ended_at=new Date().toISOString(); s.board.win=null; s.board.dice=null; s.board.offer=null;
+    bgAppSave(s); bgPaint(); return; }
+  if(String(BG_CUR)!==String(v.id)) return;
+  const {error}=await sb.rpc('stop_game',{g:v.id});
+  if(error){ console.error(error); toast('Could not stop the game'); return; }
+  await bgReload(v.id); bgPaint();
+}
+async function bgClearAway(id){
+  if(!await bgAsk('Clear this game away, for both of you?','Clear it away')) return;
+  const {error}=await sb.rpc('delete_game',{g:id});
+  if(error){ console.error(error); toast('Could not clear it away'); return; }
+  GAMES=GAMES.filter(x=>Number(x.id)!==Number(id));
+  GAME_PLAYERS=GAME_PLAYERS.filter(x=>Number(x.game_id)!==Number(id));
+  bgBackToList();
+}
 
 
 
@@ -24228,7 +25373,7 @@ function shade(hex,amt){
 const TILE_SKIN={contacts:['app'], log:['log','logEd'], diary:['diary','itemEd','rtEd'],
   shop:['shop'], where:['where'], io:['io'], offers:['offers'],
   chats:['chats','chat'], money:['money','moneyEd','recon','moneyImp','pairs','reports'],
-  settings:['settings'], pick:['app'], jig:['jig','jigPlay'], games:['games','lkPlay','pdPlay','cgPlay'],
+  settings:['settings'], pick:['app'], jig:['jig','jigPlay'], games:['games','lkPlay','pdPlay','cgPlay','bgPlay'],
   recipes:['recipes','recipe','recipeEd','ideas','cook','weekMenu'], stuff:['stuff','stuffView','stuffEd'],
   books:['books','bookView','bookEd'], tv:['tv','tvShow','tvEd'], tml:['tml','tmlEd','tmlKeys'], sld:['sld','sldTheme'],
   music:['music'], pods:['pods','podEps'], fam:['fam','famPerson','famImp']};
@@ -24503,7 +25648,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.02.3';
+const APP_VERSION='2026.12.02.4';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){
@@ -26460,7 +27605,7 @@ $('trayHelp').onclick=()=>openHelp();
 // The strip steps out of the way while you are typing into a form, and while
 // you are ticking contacts, where the bottom of the screen is already spoken for.
 function paintTray(){
-  const busy=['editor','logEd','itemEd','chat','recipeEd','cook','lkPlay','pdPlay','cgPlay'].some(id=>$(id)&&!$(id).classList.contains('hidden'));
+  const busy=['editor','logEd','itemEd','chat','recipeEd','cook','lkPlay','pdPlay','cgPlay','bgPlay'].some(id=>$(id)&&!$(id).classList.contains('hidden'));
   // A jigsaw full screen on its side has the whole phone. Put away by anything
   // else (Home, another screen), the phone goes back upright too.
   const jp=$('jigPlay');
@@ -31744,7 +32889,7 @@ const AREA_SHUT={
   recipes:()=>{ if(COOK&&!shutCook()) return;
     ['recipes','recipe','recipeEd','ideas','weekMenu'].forEach(id=>$(id).classList.add('hidden')); },
   jig:  ()=>{ shutJigPlay(); $('jig').classList.add('hidden'); },
-  games:()=>{ lkShut(); pdShut(); cgShut(); $('games').classList.add('hidden'); },
+  games:()=>{ lkShut(); pdShut(); cgShut(); bgShut(); $('games').classList.add('hidden'); },
   stuff:()=>{ if(!$('stuffEd').classList.contains('hidden')){ dphCancel(); stfCancelPdfs(); }
               ['stuff','stuffView','stuffEd'].forEach(id=>$(id).classList.add('hidden')); },
   books:()=>{ if(!$('bookEd').classList.contains('hidden')) dphCancel();
@@ -32031,7 +33176,8 @@ function backStep(){
   if(top){
     if(BACK_EDITS.includes(top)&&!confirm('Leave this without saving?')) return;
     const el=$(top);
-    const b=top==='lkPlay'?el.querySelector('#lkBack,#lkOverBack'):el.querySelector('.sheetbar > button');
+    const b=top==='lkPlay'?el.querySelector('#lkBack,#lkOverBack'):top==='bgPlay'?el.querySelector('#bgBack')
+      :el.querySelector('.sheetbar > button');
     if(b) b.click(); else { el.classList.add('hidden'); lockBackground(); }
     return;
   }

@@ -1,6 +1,13 @@
 {
-  "version": "2026.12.02.3",
+  "version": "2026.12.02.4",
   "history": [
+    {
+      "version": "2026.12.02.4",
+      "changes": [
+        "Games: Backgammon, the classic board game for two, played sideways like Loxx. Play the app (Easy or Hard, no signal needed) or someone on their own phone.",
+        "Backgammon: the doubling cube (or play without it), gammons and backgammons, and matches to 3, 5 or 7 points."
+      ]
+    },
     {
       "version": "2026.12.02.3",
       "changes": [

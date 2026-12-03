@@ -31,6 +31,7 @@ const ok = (w, c, e = '') => { if (c) { pass++; console.log('  ✓ ' + w); } els
   await db.exec(fs.readFileSync(path.join(DB, 'contacts-step57.sql'), 'utf8'));
   await db.exec(fs.readFileSync(path.join(DB, 'contacts-step58.sql'), 'utf8'));
   await db.exec(fs.readFileSync(path.join(DB, 'contacts-step60.sql'), 'utf8'));
+  await db.exec(fs.readFileSync(path.join(DB, 'contacts-step75.sql'), 'utf8'));
 
   const pages = {};
   const out = r => { const o = { ...r };
@@ -205,7 +206,7 @@ const ok = (w, c, e = '') => { if (c) { pass++; console.log('  ✓ ' + w); } els
       && document.querySelectorAll('.pdover .lkres li').length === 2; }, `You won, ${bTotal} to ${sTotal}`),
     await B.evaluate(() => (document.querySelector('.pdover h3') || {}).textContent));
   ok('  Sandra’s phone: Barry won', await S.evaluate(t => (document.querySelector('.pdover h3') || {}).textContent === t, `Barry won, ${bTotal} to ${sTotal}`));
-  ok('  only Barry, who started it, can clear it away', await B.evaluate(() => !!$('pdClear')) && await S.evaluate(() => !$('pdClear')));
+  ok('  both of them can clear it away (step 75)', await B.evaluate(() => !!$('pdClear')) && await S.evaluate(() => !!$('pdClear')));
 
   console.log('\nReal dice: Sandra starts one, typing in what the dice show');
   await S.evaluate(() => pdBackToList()); await wait(S, 400);

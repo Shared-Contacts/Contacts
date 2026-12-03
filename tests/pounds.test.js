@@ -215,10 +215,10 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|
   ok('  with Play again, Back to games and Clear it away', await ev(() => !!$('pdPlayAgain') && !!$('pdOverBack') && !!$('pdClear')));
   ok('  your best on your own is that game, next time', await ev(t => pdBestSolo(-1) === t, total));
   await p.click('#pdOverBack'); await settle(500);
-  ok('Back to games: the list has it under Finished', await ev(id => {
-    const r = document.querySelector(`[data-lkgame="${id}"]`);
-    return $('pdPlay').classList.contains('hidden') && !!r && /Pounds on your own/.test(r.textContent)
-      && /You scored/.test(r.textContent); }, SOLO));
+  ok('Back to games: Pounds results has it, under On your own (ML472)', await ev(id => {
+    const closed = $('pdPlay').classList.contains('hidden'); gmOpenRes('pounds');
+    const r = document.querySelector(`#gmResBody [data-lkgame="${id}"]`), t = r && r.textContent, sec = $('gmResBody').textContent; gmResShut();
+    return closed && !!r && /Pounds on your own/.test(t) && /You scored/.test(t) && /On your own/.test(sec); }, SOLO));
 
   // ---------------------------------------------------------------
   console.log('\nWith Sandra, on two phones');

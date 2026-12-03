@@ -207,61 +207,77 @@ const FEED = `<?xml version="1.0"?><rss><channel><title>Pretend Pod</title>
     await openGames();
   });
   await settle(600);
-  const heads = () => ev(() => [...document.querySelectorAll('#gamesBody .dsec')].map(x => x.textContent.trim()));
-  const matches = () => ev(() => [...document.querySelectorAll('#gamesBody [data-gmmatch]')].map(x => ({
+  const topSheet = () => ev(() => SHEET_STACK[SHEET_STACK.length - 1]);
+  const txt = sel => ev(s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, sel);
+  const heads = (sel = '#gamesBody') => ev(s => [...document.querySelectorAll(s + ' .dsec')].map(x => x.textContent.trim()), sel);
+  const matches = (sel = '#gmResBody') => ev(s => [...document.querySelectorAll(s + ' [data-gmmatch]')].map(x => ({ id: x.dataset.gmmatch,
     t: x.querySelector('b').textContent.replace(/\s+/g, ' ').trim(), s: x.querySelector('small').textContent.replace(/\s+/g, ' ').trim(),
-    open: x.getAttribute('aria-expanded') === 'true' })));
-  const rowsIn = k => ev(k => { const m = document.querySelector(`[data-gmmatch="${k}"]`); const n = m && m.nextElementSibling;
-    return n && n.classList.contains('gmgames') ? [...n.querySelectorAll('[data-lkgame]')].map(x => Number(x.dataset.lkgame)) : []; }, k);
-  ok('Going on, then Finished for Loxx, for Pounds, and for Pounds on your own', JSON.stringify(await heads())
-    === JSON.stringify(['Going on', 'Finished: Loxx', 'Finished: Pounds', 'Finished: Pounds on your own']), JSON.stringify(await heads()));
+    open: x.getAttribute('aria-expanded') === 'true' })), sel);
+  const rowsIn = (k, sel = '#gmResBody') => ev(([k, s]) => { const m = document.querySelector(`${s} [data-gmmatch="${k}"]`); const n = m && m.nextElementSibling;
+    return n && n.classList.contains('gmgames') ? [...n.querySelectorAll('[data-lkgame]')].map(x => Number(x.dataset.lkgame)) : []; }, [k, sel]);
+  ok('the Games screen (ML472): only Going on, with the game going on and the Pounds match not finished', JSON.stringify(await heads()) === '["Going on"]'
+    && JSON.stringify((await matches('#gamesBody')).map(x => x.id)) === '["705"]'
+    && await ev(() => GAMES.filter(g => g.status === 'playing').every(g => !!document.querySelector(`#gamesBody [data-lkgame="${g.id}"]`))),
+    JSON.stringify(await heads()) + ' ' + JSON.stringify(await matches('#gamesBody')));
+  ok('  each game has a Results button', await ev(() => ['lkRes', 'pdRes', 'cgRes', 'bgRes'].every(id => !!$(id))));
+  await p.click('#lkRes'); await settle(300);
+  ok('Loxx results: its own screen, with Matches', await topSheet() === 'gmRes' && await txt('#gmResTitle') === 'Loxx results'
+    && JSON.stringify(await heads('#gmResBody')) === '["Matches"]', JSON.stringify(await heads('#gmResBody')));
   let m = await matches();
-  ok('Loxx: one match, best of 3 with Sandra, won 2–0, folded away', m[0] && m[0].t === 'Best of 3 with Sandra'
-    && m[0].s === 'You won 2–0 · 8 to 9 Nov · 2 games' && !m[0].open, JSON.stringify(m[0]));
-  ok('Pounds, newest first: the three of us, then Sandra\'s match still going on, then the one I won', m.length === 4
-    && /^Best of 3 with (Sandra and Someone Else|Someone Else and Sandra)$/.test(m[1].t) && m[1].s === 'Someone Else won: Someone Else 2, You 0, Sandra 0 · 6 to 7 Nov · 2 games'
-    && m[2].t === 'Best of 3 with Sandra' && m[2].s === 'Not finished: Sandra 1, You 0 · 5 Nov · 1 game'
-    && m[3].s === 'You won 2–1 · 1 to 4 Nov · 4 games', JSON.stringify(m));
-  ok('  a draw counts for nobody: four games for 2–1', m[3] && /4 games/.test(m[3].s));
-  ok('the match going on is open, its game showing; the finished ones are folded', m[2].open && !m[3].open && !m[1].open
-    && JSON.stringify(await rowsIn('705')) === '[705]' && !(await ev(() => !!document.querySelector('[data-lkgame="701"]'))));
-  ok('Pounds on your own is listed by itself, as before', await ev(() => {
-    const s = [...document.querySelectorAll('#gamesBody .dsec')].pop(); const c = s.nextElementSibling;
+  ok('  one match, best of 3 with Sandra, won 2–0, folded away', m.length === 1 && m[0].t === 'Best of 3 with Sandra'
+    && m[0].s === 'You won 2–0 · 8 to 9 Nov · 2 games' && !m[0].open, JSON.stringify(m));
+  await p.click('#gmResBack'); await settle(300);
+  ok('  Back: the Games screen again', await topSheet() === 'games' && await ev(() => GM_RES === null));
+  await p.click('#pdRes'); await settle(300);
+  ok('Pounds results: Matches, then On your own', await txt('#gmResTitle') === 'Pounds results'
+    && JSON.stringify(await heads('#gmResBody')) === '["Matches","On your own"]', JSON.stringify(await heads('#gmResBody')));
+  m = await matches();
+  ok('  newest first: the three of us, then Sandra\'s match still going on, then the one I won', m.length === 3
+    && /^Best of 3 with (Sandra and Someone Else|Someone Else and Sandra)$/.test(m[0].t) && m[0].s === 'Someone Else won: Someone Else 2, You 0, Sandra 0 · 6 to 7 Nov · 2 games'
+    && m[1].t === 'Best of 3 with Sandra' && m[1].s === 'Not finished: Sandra 1, You 0 · 5 Nov · 1 game'
+    && m[2].s === 'You won 2–1 · 1 to 4 Nov · 4 games', JSON.stringify(m));
+  ok('  a draw counts for nobody: four games for 2–1', m[2] && /4 games/.test(m[2].s));
+  ok('  the match going on is open, its game showing; the finished ones are folded', m[1].open && !m[2].open && !m[0].open
+    && JSON.stringify(await rowsIn('705')) === '[705]' && !(await ev(() => !!document.querySelector('#gmResBody [data-lkgame="701"]'))));
+  ok('  Pounds on your own is listed by itself', await ev(() => {
+    const s = [...document.querySelectorAll('#gmResBody .dsec')].pop(); const c = s.nextElementSibling;
     return !!c.querySelector('[data-lkgame="721"]') && /Pounds on your own/.test(c.textContent) && !c.querySelector('[data-gmmatch]'); }));
-  ok('the game still going on is under Going on, not in a match', await ev(() => {
-    const live = GAMES.find(g => g.status === 'playing'); const s = document.querySelector('#gamesBody .dsec');
-    return !!live && !!s.nextElementSibling.querySelector(`[data-lkgame="${live.id}"]`)
-      && [...document.querySelectorAll('.gmgames [data-lkgame]')].every(x => Number(x.dataset.lkgame) !== live.id); }));
-  await p.click('[data-gmmatch="701"]'); await settle(200);
+  ok('  the game still going on is not in Results, only on the Games screen', await ev(() => {
+    const live = GAMES.filter(g => g.status === 'playing');
+    return live.length > 0 && live.every(g => !document.querySelector(`#gmResBody [data-lkgame="${g.id}"]`)); }));
+  await p.click('#gmResBody [data-gmmatch="701"]'); await settle(200);
   ok('tapping the finished match opens it: its games, newest first, each with who won and the scores', JSON.stringify(await rowsIn('701')) === '[704,703,702,701]'
-    && await ev(() => { const t = [...document.querySelectorAll('.gmgames [data-lkgame]')].map(x => x.textContent.replace(/\s+/g, ' '));
+    && await ev(() => { const t = [...document.querySelectorAll('#gmResBody .gmgames [data-lkgame]')].map(x => x.textContent.replace(/\s+/g, ' '));
       return t.some(x => /You won, 25 to 5/.test(x)) && t.some(x => /A draw on 15/.test(x)) && t.some(x => /Sandra won, 20 to 10/.test(x)); }),
     JSON.stringify(await rowsIn('701')));
-  ok('  marked open', (await matches())[3].open);
-  await p.click('[data-lkgame="702"]'); await settle(500);
+  ok('  marked open', (await matches())[2].open);
+  await p.click('#gmResBody [data-lkgame="702"]'); await settle(500);
   ok('  tapping a game opens it, with the cards', await ev(() => PD_CUR === 702 && !$('pdPlay').classList.contains('hidden')));
   await ev(() => pdBackToList()); await settle(400);
-  ok('  back on Games, the match is still open', (await matches())[3].open);
-  await p.click('[data-gmmatch="701"]'); await settle(200);
-  ok('  and tapping it again folds it', !(await matches())[3].open && JSON.stringify(await rowsIn('701')) === '[]');
+  ok('  back from it: Pounds results again, the match still open', await topSheet() === 'gmRes' && (await matches())[2].open);
+  await p.click('#gmResBody [data-gmmatch="701"]'); await settle(200);
+  ok('  and tapping it again folds it', !(await matches())[2].open && JSON.stringify(await rowsIn('701')) === '[]');
   ok('no Best of 3 / First to 5 buttons any more: how long a match is, is chosen when it starts (ML411)',
     !(await ev(() => !!document.querySelector('[data-gmrule]'))));
   ok('  the match not finished has a gold dot and Next game; the finished ones have neither',
-    await ev(() => { const r = [...document.querySelectorAll('[data-gmmatch]')];
+    await ev(() => { const r = [...document.querySelectorAll('#gmResBody [data-gmmatch]')];
       return r.filter(x => x.classList.contains('gmnot')).map(x => x.dataset.gmmatch).join() === '705'
         && !!r.find(x => x.dataset.gmmatch === '705').querySelector('.gmdot')
-        && document.querySelectorAll('[data-gmnext]').length === 1 && document.querySelector('[data-gmnext]').dataset.gmnext === '705'; }));
-  ok('nothing spills off the side at 320 wide', await (async () => {
+        && document.querySelectorAll('#gmResBody [data-gmnext]').length === 1 && document.querySelector('#gmResBody [data-gmnext]').dataset.gmnext === '705'; }));
+  ok('  and Select games to delete at the bottom', await ev(() => !!$('gmSelect')));
+  ok('nothing spills off the side at 320 wide, on Games or Results', await (async () => {
     await p.setViewportSize({ width: 320, height: 700 }); await settle(200);
-    const r = await ev(() => { const b = $('gamesBody'); return b.scrollWidth <= b.clientWidth + 1; });
+    const r = await ev(() => ['gamesBody', 'gmResBody'].every(id => { const b = $(id); return b.scrollWidth <= b.clientWidth + 1; })
+      && [...document.querySelectorAll('#gamesBody .gmbtns .btn, #gamesBody .bgbtnrow .btn')].every(x => x.scrollWidth <= x.clientWidth + 1));
     await p.setViewportSize({ width: 390, height: 844 }); return r; })());
+  await ev(() => gmResShut()); await settle(200);
   ok('dates: one day, days in one month, across months, across years', await ev(() => {
     const t = x => new Date(x).getTime();
     return gmSpan(t('2026-11-08T10:00:00Z'), t('2026-11-08T20:00:00Z')) === '8 Nov'
       && gmSpan(t('2026-11-08T10:00:00Z'), t('2026-11-09T10:00:00Z')) === '8 to 9 Nov'
       && gmSpan(t('2026-10-28T10:00:00Z'), t('2026-11-02T10:00:00Z')) === '28 Oct to 2 Nov'
       && gmSpan(t('2026-12-28T10:00:00Z'), t('2027-01-02T10:00:00Z')) === '28 Dec 2026 to 2 Jan 2027'; }));
-  ok('the help explains matches', await help('<strong>Results:</strong> under Games, finished games are kept apart')
+  ok('the help explains matches', await help('<strong>Results:</strong> each game has a <strong>Results</strong> button under')
     && await help('as Loxx(&rsquo;|’)s are [(]see Matches and Results under Loxx[)]'));
 
   // ---------------------------------------------------------------

@@ -151,7 +151,10 @@ window.__lkFake = function(){
     },
     delete_game(a){
       const g = gm(a.g);
-      if (!g || g.created_by !== who() || g.status !== 'ended') return bad('Only whoever started a game can clear it away, once it has ended');
+      // Since step 75 (ML473) anyone who played it; window.__no75 plays the database before it.
+      if (!g || g.status !== 'ended' || (window.__no75 ? g.created_by !== who() : !inG(a.g)))
+        return bad(window.__no75 ? 'Only whoever started a game can clear it away, once it has ended'
+          : 'Only someone who played a game can delete it, once it has ended');
       window.__rows.games = G().filter(x => x.id !== a.g);
       window.__rows.game_players = P().filter(x => x.game_id !== a.g);
       delete L()[a.g];

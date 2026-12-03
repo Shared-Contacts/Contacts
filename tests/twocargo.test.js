@@ -34,7 +34,7 @@ const worth = s => s.split('').reduce((a, l) => a + (WORTH[l] ?? 1), 0);
     create role authenticated; create role anon;
     create table profiles (id uuid primary key);
     insert into profiles values ('${U.me}'), ('${U.sandra}');`);
-  for (const n of [57, 58, 60, 69, 73]) await db.exec(fs.readFileSync(path.join(DB, `contacts-step${n}.sql`), 'utf8'));
+  for (const n of [57, 58, 60, 69, 73, 75]) await db.exec(fs.readFileSync(path.join(DB, `contacts-step${n}.sql`), 'utf8'));
 
   const pages = {};
   const out = r => { const o = { ...r };
@@ -156,7 +156,8 @@ const worth = s => s.split('').reduce((a, l) => a + (WORTH[l] ?? 1), 0);
   const dealt = await held(G);
   ok('  seven letters each, dealt from the 100, the other 86 in the bag', dealt.me.length === 7 && dealt.sandra.length === 7
     && sorted(dealt.me + dealt.sandra + dealt.bag) === sorted(FULL));
-  ok('  Barry’s phone has his seven, and only his', await rack(B) === dealt.me && !(await B.evaluate(s => document.body.textContent.includes(s), dealt.sandra)));
+  ok('  Barry’s phone has his seven, and only his', await rack(B) === dealt.me && !(await B.evaluate(s => document.body.textContent.includes(s), dealt.sandra)),
+    JSON.stringify([await rack(B), dealt.me, dealt.sandra, await B.evaluate(s => { const t = document.body.textContent, i = t.indexOf(s); return i < 0 ? null : t.slice(Math.max(0, i - 40), i + 40); }, dealt.sandra)]));
   await deal(G, 'CANALS?', 'BOATERS', 'EIOUT' + 'D' + bagOf('CANALS?BOATERSEIOUTD'));
   await freshRack(B, G);
   ok('  (the letters dealt again, chosen for the test: CANALS and a blank for Barry)', sorted(await rack(B)) === sorted('CANALS?') && await txt(B, '.cgbag') === '86 letters in the bag', await rack(B));
@@ -248,8 +249,8 @@ const worth = s => s.split('').reduce((a, l) => a + (WORTH[l] ?? 1), 0);
     : w1 === 'sandra' ? [`Sandra won, ${sc.sandra.score} to ${sc.me.score}`, `You won, ${sc.sandra.score} to ${sc.me.score}`] : ['A draw', 'A draw'];
   ok('both phones show the end, each from its own side', (await txt(B, '#cgBody .cgover h3')).startsWith(line1[0])
     && (await txt(S, '#cgBody .cgover h3')).startsWith(line1[1]), (await txt(B, '#cgBody .cgover h3')) + ' / ' + (await txt(S, '#cgBody .cgover h3')));
-  ok('  with Next game, as the match is not won yet; Clear it away only for Barry, who started it', !!(await B.$('#cgNext')) && !!(await S.$('#cgNext'))
-    && !!(await B.$('#cgClear')) && !(await S.$('#cgClear')));
+  ok('  with Next game, as the match is not won yet; Clear it away for both (step 75)', !!(await B.$('#cgNext')) && !!(await S.$('#cgNext'))
+    && !!(await B.$('#cgClear')) && !!(await S.$('#cgClear')));
 
   // ---------------------------------------------------------------
   console.log('\nThe next game of the match: Barry uses his last letter');

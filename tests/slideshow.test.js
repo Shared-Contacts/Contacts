@@ -220,6 +220,18 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ServiceWorker
   await p.setViewportSize({ width: 390, height: 844 }); await settle(300);
   await ev(() => sldStop());
 
+  // 3 Dec 2026 (ML474): on Barry's phone a sideways show stopped at its title.
+  // It waited for the phone to say the screen had turned, and his never did.
+  console.log('\nSideways, on a phone that never says it has turned (ML474)');
+  await ev(() => { window.__locks = []; window.__realLock = screen.orientation.lock;
+    Object.defineProperty(screen.orientation, 'lock', { configurable: true, value: o => { window.__locks.push(o); return new Promise(() => {}); } }); });
+  await p.click('#sldBody [data-sldgo]:not([data-sldgo="bsky"])'); await settle(600);
+  ok('the show still starts: its title up, and the timer set to move on to the photos', await ev(() => !!SLD && SLD.intro && !!SLD.introTimer
+    && window.__locks.includes('landscape')), JSON.stringify(await ev(() => SLD && { intro: SLD.intro, timer: !!SLD.introTimer, locks: window.__locks })));
+  await begin();
+  ok('  and past the title, the first photo shows', await ev(() => !!SLD && !SLD.intro && document.querySelectorAll('#sldPlay .sldimg.on').length === 1));
+  await ev(() => { sldStop(); Object.defineProperty(screen.orientation, 'lock', { configurable: true, value: window.__realLock }); });
+
   // ---------------------------------------------------------------
   console.log('\nTaking out, renaming, deleting');
   await ev(() => { window.__said.length = 0; });

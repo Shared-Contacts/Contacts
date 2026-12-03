@@ -38,7 +38,7 @@ function PTS(barry, sandra) {
     create role authenticated; create role anon;
     create table profiles (id uuid primary key);
     insert into profiles values ('${U.me}'), ('${U.sandra}');`);
-  for (const n of [57, 58, 60, 69, 73, 74]) await db.exec(fs.readFileSync(path.join(DB, `contacts-step${n}.sql`), 'utf8'));
+  for (const n of [57, 58, 60, 69, 73, 74, 75]) await db.exec(fs.readFileSync(path.join(DB, `contacts-step${n}.sql`), 'utf8'));
   // The dice: the next numbers the test has queued, else random as usual.
   await db.exec(`create table test_dice (n serial primary key, d int);
     create or replace function bg_die() returns int language plpgsql volatile set search_path = public as $$
@@ -135,6 +135,7 @@ function PTS(barry, sandra) {
   const txt = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, sel);
   const status = p => txt(p, '#bgStatus');
   const meta = p => txt(p, '.bgmeta');
+  const just = p => txt(p, '#bgStage .bgjust span');
   const over = p => txt(p, '.bgover');
   const toasts = p => p.evaluate(() => [...document.querySelectorAll('.toast')].map(t => t.textContent).join(' | '));
   const clearToasts = p => p.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove()));
@@ -152,7 +153,8 @@ function PTS(barry, sandra) {
   console.log('\nBarry starts a match with Sandra, to 5 points');
   await B.evaluate(() => openGames()); await wait(B, 500);
   await B.click('#bgNew'); await wait(B, 300);
-  ok('With someone: who, and the doubling cube (ticked)', await has(B, '#bgWho [data-bgwho="sandra"]') && await B.evaluate(() => $('bgwCube').checked));
+  ok('With someone: who, and the doubling cube, unticked to start with (ML475)', await has(B, '#bgWho [data-bgwho="sandra"]') && await B.evaluate(() => !$('bgwCube').checked));
+  await B.evaluate(() => { $('bgwCube').checked = true; });
   await dice(5, 2);
   await B.click('#bgWho [data-bgwho="sandra"]');
   await B.waitForSelector('#gmPick', { timeout: 4000 }).catch(() => {});
@@ -188,7 +190,8 @@ function PTS(barry, sandra) {
   ok('bg_move took it: his counters moved, Sandra’s turn', r.turn === 1 && r.board.pts[12] === 3 && r.board.pts[7] === 4 && r.board.pts[10] === 1
     && JSON.stringify(r.board.last.m) === '[[13,8,false],[13,11,false]]', JSON.stringify(r.board.last));
   ok('Sandra’s phone: her turn, roll or double, with a note', /Your turn\. Roll, or double/.test(await status(S)) && /Your turn/.test(await toasts(S)), await status(S));
-  ok('  his move written in her numbering: Barry 5-2: 12/17, 12/14', /Barry 5-2: 12\/17, 12\/14/.test(await meta(S)), await meta(S));
+  ok('  his roll and move in the box at the top, in her numbering (ML475)', /^Barry rolled 5 and 2: 12\/17, 12\/14$/.test(await just(S))
+    && await S.evaluate(() => !!$('bgReplay')), await just(S));
   ok('  where his counters landed ringed in gold on her board', await S.evaluate(() => document.querySelectorAll('#bgStage .bglast').length) === 2);
   ok('  the Games tile: hers counts it, his does not', await S.evaluate(() => lkWaitingCount()) === 1 && await B.evaluate(() => lkWaitingCount()) === 0);
   ok('Barry’s phone: Sandra’s turn, waiting for her to roll', /Sandra’s turn\. Waiting for them to roll/.test(await status(B)), await status(B));
@@ -208,8 +211,8 @@ function PTS(barry, sandra) {
   await S.click('#bgDone'); await both(1200); await settled(B);
   r = await row(G1);
   ok('the hit: Barry’s counter on the bar', r.board.bar.join() === '1,0' && r.board.last.m.some(x => x[2] === true), JSON.stringify(r.board));
-  ok('  on his phone too, with her move written his way: Sandra 6-4: 1/5, 5/11*', (await mine(B))[25] === 1
-    && /Sandra 6-4: 1\/5, 5\/11\*/.test(await meta(B)), await meta(B));
+  ok('  on his phone too, with her roll and move written his way: Sandra rolled 6 and 4: 1/5, 5/11*', (await mine(B))[25] === 1
+    && /^Sandra rolled 6 and 4: 1\/5, 5\/11\*$/.test(await just(B)), await just(B));
   ok('  his turn, with a note', /Your turn\. Roll, or double/.test(await status(B)) && /Your turn/.test(await toasts(B)));
 
   // ---------------------------------------------------------------
@@ -257,7 +260,7 @@ function PTS(barry, sandra) {
   ok('  the match: to 5 points, her 2 to his 0, and Next game', /Match to 5 points: You 2, Barry 0/.test(await over(S)) && await has(S, '#bgNext'), await over(S));
   ok('Barry’s phone: Sandra wins, 2 points; Next game there too', /Sandra wins, 2 points/.test(await over(B)) && await has(B, '#bgNext'), await over(B));
   await B.evaluate(() => bgBackToList()); await wait(B, 400);
-  ok('Barry’s Games: under Finished: Backgammon, the match to 5 with Sandra, not finished, Sandra 2', /Finished: Backgammon/.test(await txt(B, '#gamesBody'))
+  ok('Barry’s Games: under Going on, the match to 5 with Sandra, not finished, Sandra 2', /Going on/.test(await txt(B, '#gamesBody'))
     && /Match to 5 with Sandra/.test(await txt(B, '#gamesBody')) && /Not finished: Sandra 2, You 0/.test(await txt(B, '#gamesBody'))
     && /The first to 5 points wins/.test(await txt(B, '#gamesBody')), await txt(B, '#gamesBody'));
   ok('  the game itself: Sandra won, 2 points; 0 for him', /Sandra won, 2 points/.test(await txt(B, `[data-lkgame="${G1}"]`))
@@ -325,8 +328,10 @@ function PTS(barry, sandra) {
   ok('  his end box: you dropped the double', /You dropped the double/.test(await over(B)));
   ok('  no Next game now; Play again instead', !(await has(B, '#bgNext')) && await has(B, '#bgAgain'));
   await B.evaluate(() => bgBackToList()); await wait(B, 400);
-  ok('  Barry’s Games: Match to 5 with Sandra, Sandra won 5–1', /Match to 5 with Sandra/.test(await txt(B, '#gamesBody'))
-    && /Sandra won 5–1/.test(await txt(B, '#gamesBody')), await txt(B, '#gamesBody'));
+  await B.evaluate(() => gmOpenRes('backgammon'));
+  ok('  Barry’s Backgammon results: Match to 5 with Sandra, Sandra won 5–1', /Match to 5 with Sandra/.test(await txt(B, '#gmResBody'))
+    && /Sandra won 5–1/.test(await txt(B, '#gmResBody')), await txt(B, '#gmResBody'));
+  await B.evaluate(() => gmResShut());
 
   // ---------------------------------------------------------------
   console.log('\nStop game, and Clear it away');

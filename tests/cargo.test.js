@@ -449,8 +449,8 @@ const worth = s => s.split('').reduce((a, l) => a + (WORTH[l] ?? 1), 0);
   // ---------------------------------------------------------------
   console.log('\nIn the list of games');
   await tap('#cgOverBack'); await settle(400);
-  ok('Back to games: the screen is closed, Finished: Cargo lists both games', await ev(() => $('cgPlay').classList.contains('hidden') && CG_CUR === null)
-    && /Finished: Cargo/.test(await text('#gamesBody')));
+  ok('Back to games: the screen is closed, and Cargo results lists the match (ML472)', await ev(() => $('cgPlay').classList.contains('hidden') && CG_CUR === null)
+    && await ev(() => { gmOpenRes('cargo'); const t = $('gmResBody').textContent; gmResShut(); return /Matches/.test(t) && /with Sandra/.test(t); }));
   ok('  each game tells whose it was and who won', await ev(([a, b]) => [a, b].every(id => {
     const d = document.createElement('div'); d.innerHTML = cgGameLine(lkGame(id)); return /^Cargo with Sandra/.test(d.textContent.trim()); })
     && /You won, 84 to -16/.test((() => { const d = document.createElement('div'); d.innerHTML = cgGameLine(lkGame(b)); return d.textContent; })()), [G1, G2]));

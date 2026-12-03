@@ -7,6 +7,10 @@
 // without it, Stop game, the running score, and Help. The rules themselves
 // are checked on their own in bgengine.test.js; two phones playing on the
 // real SQL of step 74 in twobg.test.js.
+// 3 Dec 2026 (ML475): the wooden board and rounded counters, the other
+// side's move slower and left marked (faded dice, arrows, Show again)
+// until you roll, Auto bear-off once the two sides have passed, and the
+// doubling cube unticked to start with.
 const { chromium } = require('playwright');
 const path = require('path');
 const { answerLkAsks } = require('./lkask');
@@ -77,20 +81,20 @@ const game = (bd, more = {}) => ({ v: 1, level: 'hard', status: 'playing', turn:
   // ---------------------------------------------------------------
   console.log('\nThe Games screen');
   await ev(() => openGames()); await settle(500);
-  ok('a Backgammon card, with Against the app, With someone and How to play', await text('#gamesBody') !== null
-    && (await text('#gamesBody')).includes('Backgammon') && await btn('bgVsApp') && await btn('bgNew') && await btn('bgHow'));
+  ok('a Backgammon card, with Against the app, With someone, How to play and Results', await text('#gamesBody') !== null
+    && (await text('#gamesBody')).includes('Backgammon') && await btn('bgVsApp') && await btn('bgNew') && await btn('bgHow') && await btn('bgRes'));
   ok('  the buttons fit across the screen (they wrap rather than run off it)', await ev(() =>
     ['bgVsApp', 'bgNew', 'bgHow'].every(id => { const r = $(id).getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })));
   ok('  no running score yet', !(await text('#gamesBody')).includes('Against the app so far'));
   await tap('#bgVsApp'); await settle(300);
-  ok('Against the app asks Easy or Hard, and offers the doubling cube (ticked)', await there('#bgLevel [data-bglevel="easy"]')
-    && await there('#bgLevel [data-bglevel="hard"]') && await ev(() => $('bglCube').checked));
+  ok('Against the app asks Easy or Hard, and offers the doubling cube, unticked to start with (ML475)', await there('#bgLevel [data-bglevel="easy"]')
+    && await there('#bgLevel [data-bglevel="hard"]') && await ev(() => !$('bglCube').checked));
   await tap('#bglCancel'); await settle(200);
   ok('  Cancel starts nothing', !(await there('#bgLevel')) && await saved() === null && await ev(() => BG_CUR) === null);
 
   console.log('\nThe opening roll, and moving');
   await roll(5, 2);
-  await tap('#bgVsApp'); await settle(250); await tap('#bgLevel [data-bglevel="hard"]'); await settle(500);
+  await tap('#bgVsApp'); await settle(250); await ev(() => { $('bglCube').checked = true; }); await tap('#bgLevel [data-bglevel="hard"]'); await settle(500);
   let s = await saved();
   ok('Hard: a game kept on this phone, you to go first with 5-2 (you rolled 5, the app 2)', s && s.level === 'hard' && s.turn === 0
     && s.board.dice.join() === '5,2' && s.board.open.join() === '5,2' && s.board.cubeon === true);
@@ -133,8 +137,22 @@ const game = (bd, more = {}) => ({ v: 1, level: 'hard', status: 'playing', turn:
   ok('  your move kept', s.board.pts[12] === 4 && s.board.pts[5] === 6);
   ok('  the app rolled 3-1 and moved (its pip count down 4)', s.board.last && s.board.last.k === 'move' && s.board.last.seat === 1
     && s.board.last.d.join() === '3,1' && new RegExp('the app ' + (167 - 4)).test(await text('.bgmeta')), JSON.stringify(s.board.last) + ' ' + await text('.bgmeta'));
-  ok('  its move written in the panel, in your numbering', /The app 3-1: /.test(await text('.bgmeta')), await text('.bgmeta'));
+  ok('  its roll and move written in the panel, in your numbering, with Show again (ML475)', /^The app rolled 3 and 1: \d+\/\d+, \d+\/\d+$/.test(await text('.bgjust span')) && await btn('bgReplay'), await text('.bgjust'));
   ok('  where it landed ringed in gold', await there('#bgStage .bglast'));
+  ok('  its dice left on the board, faded, with an arrow from where each counter came (ML475)', await ev(() =>
+    document.querySelectorAll('#bgStage .bgdie.past').length === 2 && document.querySelectorAll('#bgStage .bgarrow').length === 2
+    && document.querySelectorAll('#bgStage .bgfrom').length === 2),
+    JSON.stringify(await ev(() => ['.bgdie.past', '.bgarrow', '.bgfrom'].map(s => document.querySelectorAll('#bgStage ' + s).length))));
+  ok('  the board in wood and baize, the counters rounded, each with its shadow', await ev(() =>
+    document.querySelectorAll('#bgStage circle.bgc').length === 30 && document.querySelectorAll('#bgStage .bgk .bgsh').length === 30
+    && !!document.querySelector('#bgStage .bgframe') && !!document.querySelector('#bgStage #bgWood') && !!document.querySelector('#bgStage #bgBaize')));
+  const was = (await saved()).board.pts.join();
+  await ev(() => { BG_PACE = 1; });
+  await tap('#bgReplay'); await settle(100);
+  ok('  Show again plays its move again, a counter at a time', await ev(() => !!BG_SHOW) && /The app moving/.test(await status()), await status());
+  await ev(() => { BG_PACE = 0.05; });
+  ok('  then the board is as it was, with the box and the faded dice still there', await appDone() && (await saved()).board.pts.join() === was
+    && await btn('bgReplay') && await ev(() => document.querySelectorAll('#bgStage .bgdie.past').length === 2));
   ok('  your turn: Roll, or Double (the cube is in the middle)', /Your turn\. Roll, or double/.test(await status()) && await btn('bgRoll') && await btn('bgDouble'));
   await clearToasts(); await pt(13);
   ok('  tapping a counter before rolling says to roll first', /Roll first/.test(await toasts()));
@@ -164,6 +182,8 @@ const game = (bd, more = {}) => ({ v: 1, level: 'hard', status: 'playing', turn:
     return { turned: getComputedStyle(st).transform !== 'none', tall: svg.height > svg.width, inside: inside(svg) && inside(side),
       big: Math.max(svg.width, svg.height) > 0.6 * Math.max(innerWidth, innerHeight),
       btns: [...st.querySelectorAll('.bgside button')].every(b => inside(b.getBoundingClientRect())),
+      out: [...st.querySelectorAll('.bgside button')].filter(b => !inside(b.getBoundingClientRect())).map(b => b.id + ':' + JSON.stringify(b.getBoundingClientRect())).join(' '),
+      kids: [...st.querySelector('.bgside').children].map(k => k.className + '=' + Math.round(k.getBoundingClientRect().width) + 'x' + Math.round(k.getBoundingClientRect().height)).join(' '),
       toasts: getComputedStyle($('toasts')).transform !== 'none' };
   });
   let L = await lay();
@@ -223,8 +243,45 @@ const game = (bd, more = {}) => ({ v: 1, level: 'hard', status: 'playing', turn:
   ok('  with the running score', /Against the app so far: you 1 game \(2 points\), the app 0 games \(0 points\)/.test(await text('.bgover')));
   ok('  and Play again', await btn('bgAgain'));
   await ev(() => bgBackToList()); await settle(300);
-  ok('  the Games card shows the running score', /Against the app so far: you 1 game/.test(await text('#gamesBody')));
+  ok('  Backgammon results shows the running score, not the Games screen (ML472)', !/Against the app so far/.test(await text('#gamesBody'))
+    && await ev(() => { gmOpenRes('backgammon'); const t = $('gmResBody').textContent; gmResShut(); return /Against the app so far: you 1 game/.test(t); }));
   ok('  and nothing under Going on', !(await there('#bgAppGo')));
+
+  console.log('\nAuto bear-off (ML475)');
+  const tally = await ev(() => localStorage.getItem('bgAppTally:' + ME.id));
+  await put(game(board({ 6: 5, 8: 3, 13: 5, 24: 2 }, { 1: 2, 12: 5, 17: 3, 19: 5 })));
+  await open();
+  ok('while the two sides can still meet, no Auto bear-off', !(await btn('bgAuto')) && await btn('bgRoll'));
+  await put(game(board({ 6: 5, 5: 5, 4: 5 }, { 19: 5, 21: 5, 23: 5 }, { cubeon: false })));
+  await open();
+  ok('once they have passed each other, Auto bear-off appears', await btn('bgAuto') && await text('#bgAuto') === 'Auto bear-off' && await btn('bgRoll'));
+  await ev(() => { BG_PACE = 1; });
+  await tap('#bgAuto'); await settle(100);
+  ok('  tap it: it reads Stop auto bear-off, and Roll goes, as it plays for you', await text('#bgAuto') === 'Stop auto bear-off'
+    && !(await btn('bgRoll')) && /Auto bear-off/.test(await status()), await status());
+  await tap('#bgAuto'); await settle(100);
+  ok('  tap it again before it rolls: it stops, nothing rolled, Roll back', await ev(() => BG_AUTO === null) && !(await saved()).board.dice
+    && await btn('bgRoll') && await text('#bgAuto') === 'Auto bear-off');
+  await ev(() => { BG_PACE = 0.05; });
+  await tap('#bgAuto');
+  let end = false; for (let i = 0; i < 600 && !end; i++) { await settle(100); end = (await saved()).status !== 'playing'; }
+  end = end && await appDone();   // the app's last move (if it won) is saved first, then shown
+  s = await saved();
+  ok('  left on, it rolls and moves for you, turn after turn, to the end of the game', end && !!s.board.win
+    && (s.board.off[0] === 15 || s.board.off[1] === 15), JSON.stringify(s.board));
+  ok('  and then it is off, with the end box', await ev(() => BG_AUTO === null) && await there('.bgover'));
+  await put(game(board({ 6: 5, 5: 5, 4: 5 }, { 19: 5, 21: 5, 23: 5 }), { turn: 1 }));
+  await ev(() => { BG_AUTO = BG_APP; }); await clearToasts(); await open();
+  ok('a double from the app stops it, for you to take or drop', await appDone() && (await saved()).board.offer === 1 && await ev(() => BG_AUTO === null)
+    && /Auto bear-off stopped: take or drop the double/.test(await toasts()) && await btn('bgTake'), await toasts());
+  await put(game(board({ 6: 2 }, { 24: 1 }, { cubeon: false }), { turn: 1 }));
+  await roll(3, 2);
+  await ev(() => { BG_AUTO = BG_APP; }); await open();
+  s = await saved();
+  ok('the app finishing first while it is on: its last move shown, then the end box, and Auto bear-off off', await appDone()
+    && (await saved()).status === 'ended' && (await saved()).board.win.seat === 1 && await ev(() => BG_AUTO === null && !BG_SHOW)
+    && await there('.bgover') && /The app wins/.test(await text('.bgover')), await text('.bgover'));
+  await ev(t => { if (t) localStorage.setItem('bgAppTally:' + ME.id, t); else localStorage.removeItem('bgAppTally:' + ME.id); }, tally);
 
   console.log('\nDoubling the app');
   await put(game(board({ 1: 2, 2: 2, 3: 2, 4: 3, 5: 3, 6: 3 }, { 13: 15 })));

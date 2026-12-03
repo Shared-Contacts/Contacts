@@ -60,10 +60,11 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|
     await lkReload(); if (pdIs(lkGame(i))) await pdOpen(i); else await lkOpen(i); }, id); await settle(400); };
   const games = async () => { await ev(async () => { if (LK_CUR != null) lkShut(); if (PD_CUR != null) pdShut();
     document.querySelectorAll('#lkPlay,#pdPlay').forEach(x => x.classList.add('hidden')); await openGames(); }); await settle(500); };
-  const matches = () => ev(() => [...document.querySelectorAll('#gamesBody [data-gmmatch]')].map(x => ({ id: x.dataset.gmmatch,
+  const matches = (sel = '#gamesBody') => ev(s => [...document.querySelectorAll(s + ' [data-gmmatch]')].map(x => ({ id: x.dataset.gmmatch,
     t: x.querySelector('b').textContent.replace(/\s+/g, ' ').trim(), s: x.querySelector('small').textContent.replace(/\s+/g, ' ').trim(),
     open: x.getAttribute('aria-expanded') === 'true', not: x.classList.contains('gmnot'), dot: !!x.querySelector('.gmdot'),
-    next: (() => { const n = x.nextElementSibling; const b = n && n.classList.contains('gmgames') && n.querySelector('[data-gmnext]'); return b ? b.textContent.trim() : null; })() })));
+    next: (() => { const n = x.nextElementSibling; const b = n && n.classList.contains('gmgames') && n.querySelector('[data-gmnext]'); return b ? b.textContent.trim() : null; })() })), sel);
+  const results = async kind => { await ev(k => gmOpenRes(k), kind); await settle(200); return matches('#gmResBody'); };
   const picker = () => ev(() => { const b = $('gmPick'); if (!b) return null;
     return { heads: [...b.querySelectorAll('.dsec')].map(x => x.textContent.trim()), rows: [...b.querySelectorAll('.pplrow b')].map(x => x.textContent.trim()),
       cont: b.querySelector('#gmCont small') ? b.querySelector('#gmCont small').textContent.replace(/\s+/g, ' ').trim() : null }; });
@@ -94,7 +95,7 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|
   await games();
   ok('under Going on, it says which game of the match it is', /best of 5, game 1/.test(await text('#gamesBody [data-lkgame="' + g1 + '"]')),
     await text('#gamesBody [data-lkgame="' + g1 + '"]'));
-  ok('  and with no game finished yet, the match isn\'t under Finished', (await matches()).length === 0);
+  ok('  and with no game finished yet, the match isn\'t listed as a match', (await matches()).length === 0 && (await results('lockkeeper')).length === 0);
 
   console.log('\nML411: the end of a game, and Next game');
   await endGame(g1, { me: 2, sandra: 0 });
@@ -110,21 +111,22 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|
   ok('  the next game is in the same match, with the same players and dice', g2 > g1 && JSON.stringify((await row(g2)).match) === JSON.stringify({ of: 5, first: g1 })
     && await ev(i => lkPlayers(i).map(p => p.user_id).sort().join(), g2) === 'me,sandra' && await ev(i => lkReal(lkGame(i)), g2) && await ev(() => LK_CUR) === g2);
   await games();
-  let m = await matches();
-  ok('under Finished: Loxx, the match not finished: gold dot, pale gold row, open', m.length === 1 && m[0].t === 'Best of 5 with Sandra'
+  ok('  game 2 going on: the match isn\'t on the Games screen, only its game (ML472)', (await matches()).length === 0);
+  let m = await results('lockkeeper');
+  ok('Loxx results: the match not finished: gold dot, pale gold row, open', m.length === 1 && m[0].t === 'Best of 5 with Sandra'
     && m[0].not && m[0].dot && m[0].open, JSON.stringify(m));
   ok('  saying its game is going on, the wins so far, and Back to the game', /^Game going on: You 1, Sandra 0 · .* · 1 game$/.test(m[0].s) && m[0].next === 'Back to the game', JSON.stringify(m[0]));
   ok('  and under Going on, game 2', /best of 5, game 2/.test(await text('#gamesBody [data-lkgame="' + g2 + '"]')));
   ok('  the pale gold row is the colour Barry asked for', await ev(() => getComputedStyle(document.querySelector('.gmmatch.gmnot')).backgroundColor) === 'rgb(255, 246, 214)'
     && await ev(() => getComputedStyle(document.querySelector('.gmmatch .gmdot')).backgroundColor) === 'rgb(224, 178, 27)');
-  await p.click('[data-gmnext]'); await settle(500);
+  await p.click('#gmResBody [data-gmnext]'); await settle(500);
   ok('Back to the game opens it', await ev(() => LK_CUR) === g2 && !(await ev(() => $('lkPlay').classList.contains('hidden'))));
   await endGame(g2, { me: 0, sandra: 3 });
   await show(g2);
   ok('Sandra wins game 2: 1 each', await text('.lkover .gmline') === 'Best of 5, the first to 3 wins: You 1, Sandra 1.', await text('.lkover .gmline'));
   await games();
   m = await matches();
-  ok('the match: Not finished, 1 each, two games, with Next game', m[0] && /^Not finished: You 1, Sandra 1 · .* · 2 games$/.test(m[0].s) && m[0].next === 'Next game', JSON.stringify(m));
+  ok('between games: the match under Going on on the Games screen: Not finished, 1 each, two games, with Next game', await ev(() => GM_RES === null) && m[0] && /^Not finished: You 1, Sandra 1 · .* · 2 games$/.test(m[0].s) && m[0].next === 'Next game', JSON.stringify(m));
 
   console.log('\nML411: Continue with unfinished game');
   await p.click('#lkNew'); await settle();
@@ -157,10 +159,11 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|
   await show(g2);
   ok('an earlier game of it says which game it was', await text('.lkover .gmline') === 'Game 2 of a best of 5.' && await there('#lkAgain'), await text('.lkover .gmline'));
   await games();
-  m = await matches();
-  ok('under Games: won 3–1, four games, no dot, folded away, no Next game', m[0] && /^You won 3–1 · .* · 4 games$/.test(m[0].s)
+  ok('  won: the match is off the Games screen', (await matches()).length === 0);
+  m = await results('lockkeeper');
+  ok('Loxx results: won 3–1, four games, no dot, folded away, no Next game', m.length === 1 && m[0] && /^You won 3–1 · .* · 4 games$/.test(m[0].s)
     && !m[0].not && !m[0].dot && !m[0].open && m[0].next === null, JSON.stringify(m));
-  await p.click('[data-gmmatch="' + g1 + '"]'); await settle(200);
+  await p.click('#gmResBody [data-gmmatch="' + g1 + '"]'); await settle(200);
   ok('  tapping it shows its four games, newest first', await ev(() => [...document.querySelectorAll('.gmgames [data-lkgame]')].map(x => Number(x.dataset.lkgame)).join())
     === [g4, g3, g2, g1].join());
   await show(g4); await clear();
@@ -204,8 +207,10 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|
   await show(p2);
   ok('Someone Else wins it: everyone\'s wins, with three of you', await text('.pdover .gmwin') === '🏆 Someone Else wins the match! Best of 3, Someone Else 2, You 0, Sandra 0.', await text('.pdover .gmwin'));
   await games();
-  ok('Loxx and Pounds matches are kept apart', JSON.stringify(await ev(() => [...document.querySelectorAll('#gamesBody .dsec')].map(x => x.textContent.trim())))
-    === JSON.stringify(['Finished: Loxx', 'Finished: Pounds']));
+  const lxRes = (await results('lockkeeper')).map(x => x.id), pdRes = (await results('pounds')).map(x => x.id);
+  ok('Loxx and Pounds matches are kept apart, each under its own Results', lxRes.includes(String(g1)) && !lxRes.includes(String(p1))
+    && pdRes.includes(String(p1)) && !pdRes.includes(String(g1)), JSON.stringify([lxRes, pdRes]));
+  await ev(() => gmResShut()); await settle(200);
   await p.click('#pdNew'); await settle(); await clear();
   await p.click('#pdwGo'); await settle(500);
   ok('Pounds on your own: no match to choose', !(await there('#gmPick')) && await ev(() => PD_CUR) === await newest() && !(await rpcs('set_match')).length);
@@ -228,7 +233,7 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|
   ok('  Next game carries it on', JSON.stringify((await row(o3)).match) === JSON.stringify({ of: 3, first: old[0] }));
   await endGame(o3, { me: 3 });
   await games();
-  m = (await matches()).filter(x => x.id === '51');
+  m = (await results('lockkeeper')).filter(x => x.id === '51');
   ok('  and winning it finishes that match: 2–1, three games', m[0] && /^You won 2–1 · .* · 3 games$/.test(m[0].s) && !m[0].dot, JSON.stringify(m));
 
   console.log('\nML411: before step 69 is run');

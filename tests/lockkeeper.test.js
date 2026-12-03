@@ -282,8 +282,9 @@ const ROOT = path.join(__dirname, '..');
   await clearToasts(); await ev(() => lkTap('blue', 9)); await settle(200);
   ok('  and nothing more can be marked (the scores sit over the sheet anyway)', !/\bon\b/.test(await cell('blue', 9)) && /has ended/.test(await toasts()), await toasts());
   await p.click('#lkOverBack'); await settle(400);
-  ok('Back to games: the list, with it under Finished', await top() === 'games' && await ev(() =>
-    /Finished/.test($('gamesBody').textContent) && /You won/.test($('gamesBody').textContent)));
+  ok('Back to games: the match not finished under Going on, and the game in Loxx results too (ML472)', await top() === 'games' && await ev(() => {
+    const main = $('gamesBody').textContent; gmOpenRes('lockkeeper'); const r = $('gmResBody').textContent; gmResShut();
+    return /Going on/.test(main) && /You won/.test(main) && /Matches/.test(r) && /You won/.test(r); }));
 
   // ---------------------------------------------------------------
   console.log('\nThe list, the number on the tile, and stopping');
@@ -298,14 +299,15 @@ const ROOT = path.join(__dirname, '..');
   await p.click('#lkStop'); await settle(300);
   ok('Stop game asks, then stops it for everyone, scores kept', asked.length === 1 && /Stop this game for everyone/.test(asked[0])
     && (await game()).status === 'ended' && (await game()).end_reason === 'Stopped');
-  ok('  Sandra started this one, so you cannot clear it away', !(await p.$('#lkClear')));
+  ok('  Sandra started this one, and (since step 75) you can clear it away too', !!(await p.$('#lkClear')));
   ok('  and the tile number goes', await ev(() => lkWaitingCount() === 0));
   await p.click('#lkOverBack'); await settle(300);
-  await ev(id => document.querySelector(`[data-lkgame="${id}"]`).click(), G1); await settle(400);
+  await ev(id => { gmOpenRes('lockkeeper'); document.querySelector(`#gmResBody [data-lkgame="${id}"]`).click(); }, G1); await settle(400);
   asked.length = 0;
   await p.click('#lkClear'); await settle(400);
-  ok('Clear it away (yours): asks, then it is gone from the list', asked.length === 1 && await top() === 'games'
+  ok('Clear it away (yours): asks, then it is gone, back on Loxx results', asked.length === 1 && await top() === 'gmRes'
     && await ev(id => !document.querySelector(`[data-lkgame="${id}"]`) && !GAMES.some(g => g.id === id), G1));
+  await ev(() => gmResShut()); await settle(200);
 
   // ---------------------------------------------------------------
   console.log('\nHeld upright');
@@ -614,7 +616,7 @@ const ROOT = path.join(__dirname, '..');
     sb.from = t => (t === 'games' || t === 'game_players') ? window.__failWith({ message: 'Server unwell' }) : window.__origFrom(t); });
   await ev(() => openGames()); await settle(400);
   ok('a failed fetch keeps the games already there, never an empty list', await ev(n => GAMES.length === n && n > 0
-    && document.querySelectorAll('[data-lkgame]').length === n, n0) && await ev(() => /Could not\s+fetch the games/.test($('gamesBody').textContent)));
+    && !/No games yet/.test($('gamesBody').textContent), n0) && await ev(() => /Could not\s+fetch the games/.test($('gamesBody').textContent)));
   await ev(() => { sb.from = t => (t === 'games' || t === 'game_players')
     ? window.__failWith({ code: '42P01', message: 'relation "public.games" does not exist' }) : window.__origFrom(t); });
   await ev(() => { GAMES = []; GAME_PLAYERS = []; }); await ev(() => openGames()); await settle(400);

@@ -118,6 +118,23 @@ ok('moving one counter at a time: never stuck short, and every play reachable ('
   a[7] = 1; a[0] = 11;
   ok('  nothing comes off with a counter still outside home', !E.bgStep(a, b, 2, 2) && !E.bgStep(a, b, 5, 6));
 }
+// Each way to play a roll, as the app (and Auto bear-off) is given it, can be
+// played step by step. 3 Dec 2026: the last counter on the 1 with 5-4 came as
+// "off with the 4", which the rules refuse, and Auto bear-off went round again.
+{ const a = new Array(26).fill(0), b = new Array(26).fill(0);
+  a[1] = 1; a[0] = 14; b[1] = 1; b[0] = 14;
+  const plays = E.bgPlays(a, b, [4, 5]);
+  ok('the last counter, 5-4: borne off with the 5, the higher', plays.length === 1 && plays[0].steps.length === 1 && plays[0].steps[0][1] === 5,
+    JSON.stringify(plays.map(p => p.steps)));
+}
+let pOk = 0, pBad = '';
+for (let g = 0; g < 10; g++) randomGame((a, b, dice) => {
+  for (const p of E.bgPlays(a, b, dice)) {
+    let t = E.bgTurn(a, b, dice); for (const [f, d] of p.steps) t = E.bgDo(t, f, d);
+    if (t.steps.length === p.steps.length) pOk++; else if (!pBad) pBad = JSON.stringify({ a, b, dice, steps: p.steps });
+  }
+});
+ok('every way the app is given to play a roll is allowed step by step (' + pOk + ' plays)', !pBad, pBad);
 // The bar.
 { const a = new Array(26).fill(0), b = new Array(26).fill(0);
   a[25] = 1; a[6] = 14; b[25 - 20] = 2; b[25 - 22] = 1; b[0] = 12;

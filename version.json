@@ -1,6 +1,15 @@
 {
-  "version": "2026.12.02.4",
+  "version": "2026.12.03.1",
   "history": [
+    {
+      "version": "2026.12.03.1",
+      "changes": [
+        "Games: a Results button on each game, with its finished games and matches. Anyone who played a finished game can delete it, several at once.",
+        "Backgammon: a wooden board with baize and rounded counters. The other side’s move is slower and stays marked until you roll, with Show again.",
+        "Backgammon: Auto bear-off once the two sides have passed each other, and the doubling cube unticked to start with.",
+        "Slideshow: a sideways show starts again on phones that don’t say they have turned."
+      ]
+    },
     {
       "version": "2026.12.02.4",
       "changes": [

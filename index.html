@@ -1250,6 +1250,11 @@ body:has(#lkPlay:not(.hidden)) #verBar,body:has(#bgPlay:not(.hidden)) #verBar{di
 .bglogo svg{width:34px;height:34px}
 .lkbtns.bgbtnrow{flex-wrap:wrap}
 .lkbtns.bgbtnrow .btn{flex:1 1 40%}
+/* Results (ML472): three buttons on a card, each its share */
+.lkbtns.gmbtns{flex-wrap:wrap}
+.lkbtns.gmbtns .btn{flex:1 1 40%;padding-left:8px;padding-right:8px}
+.gmdel{cursor:pointer}
+.gmdel input{width:22px;height:22px;flex:0 0 auto;margin:0;accent-color:var(--hull)}
 #bgPlay{background:#EFEBDD;container-type:size}
 .bgstage{position:absolute;inset:0;display:flex;gap:1.6cqw;align-items:stretch;container-type:size;
   padding:1.5cqh 2cqw calc(1.5cqh + env(safe-area-inset-bottom,0px));color:var(--ink)}
@@ -1276,28 +1281,48 @@ body:has(#lkPlay:not(.hidden)) #verBar,body:has(#bgPlay:not(.hidden)) #verBar{di
 .bgchip.l{background:#F4EFE2;box-shadow:inset 0 0 0 1.5px #6F6450}
 .bgchip.d{background:#2A2520;box-shadow:inset 0 0 0 1.5px #8C857B}
 .bgside .lkstop{margin-left:0;align-self:flex-start}
-.bgframe{fill:var(--hull-dark)}
-.bgfelt{fill:#E9DFC3}
-.bgtray{fill:var(--hull)}
-.bgpa{fill:#C2553F}
-.bgpb{fill:#3E7A63}
-.bgnum{fill:#F2EFE4;font-size:16px;font-weight:700;text-anchor:middle;opacity:.85}
-.bgc.l{fill:url(#bgGl);stroke:#6F6450;stroke-width:2}
-.bgc.d{fill:url(#bgGd);stroke:#8C857B;stroke-width:2}
+.bgframe{fill:url(#bgWood)}
+.bgbevel{fill:none;stroke:#E8B984;stroke-opacity:.35;stroke-width:3}
+.bgfelt{fill:url(#bgBaize)}
+.bgdeep{fill:none;stroke:#000;stroke-opacity:.28;stroke-width:8}
+.bggroove{stroke:#3B220F;stroke-opacity:.45;stroke-width:3}
+.bgtray{fill:url(#bgTrayG)}
+.bgpa{fill:url(#bgPa)}
+.bgpb{fill:url(#bgPb)}
+.bgptedge{fill:none;stroke:#000;stroke-opacity:.18;stroke-width:1.5}
+.bgnum{fill:#F7E6C8;font-size:16px;font-weight:700;text-anchor:middle;opacity:.92}
+.bgsh{fill:#000;opacity:.38}
+.bgc.l{fill:url(#bgGl);stroke:#8E8168;stroke-width:1.5}
+.bgc.d{fill:url(#bgGd);stroke:#000;stroke-width:1.5}
+.bgring{fill:none;stroke-width:2}
+.bgring.l{stroke:#BDB091;stroke-opacity:.75}
+.bgring.d{stroke:#6E665E;stroke-opacity:.8}
+.bghl{fill:#fff;opacity:.5}
+.bgfly{animation:bgfly .6s ease-in-out both}
+@keyframes bgfly{from{transform:translate(var(--dx),var(--dy))}to{transform:translate(0,0)}}
+@media (prefers-reduced-motion:reduce){.bgfly{animation:none}}
+.bgfrom{fill:none;stroke:#FFD43B;stroke-width:3;stroke-dasharray:5 5;opacity:.9}
+.bgarrow{fill:none;stroke:#FFD43B;stroke-width:4;stroke-linecap:round;opacity:.9}
+.bgjust{display:flow-root;padding:5px 8px;border-radius:10px;background:#FFF6D6;
+  border:1.5px solid #E0B21B;font-size:clamp(12px,3.8cqh,14px);line-height:1.3}
+.bgjust .lkback{float:right;margin:0 0 3px 6px;min-height:30px;padding:0 9px;border-radius:8px;font-weight:700;font-size:13px}
+.bgbtns .bgauto{flex:1 1 100%;min-height:40px;font-size:15px}
 .bgcn{font-size:20px;font-weight:800;text-anchor:middle}
 .bgcn.l{fill:var(--ink)}
 .bgcn.d{fill:#F2EFE4}
-.bgoff.l{fill:#F4EFE2;stroke:#6F6450;stroke-width:1.5}
-.bgoff.d{fill:#2A2520;stroke:#8C857B;stroke-width:1.5}
+.bgoff.l{fill:url(#bgGl);stroke:#8E8168;stroke-width:1.5}
+.bgoff.d{fill:url(#bgGd);stroke:#000;stroke-width:1.5}
 .bgsel{fill:none;stroke:#E0B21B;stroke-width:5}
 .bglast{fill:none;stroke:#E0B21B;stroke-width:3;stroke-dasharray:6 4}
 .bgtgt{fill:rgba(255,212,59,.62);stroke:#C99A0E;stroke-width:3;stroke-linejoin:round}
 .bgspot{fill:rgba(255,255,255,.55);stroke:#C99A0E;stroke-width:3;stroke-dasharray:5 4}
 .bgcube rect{fill:#FBFAF7;stroke:var(--brass);stroke-width:2.5}
 .bgcube text{fill:var(--ink);font-size:24px;font-weight:800;text-anchor:middle}
-.bgdie rect{fill:#FBFAF7;stroke:#3A3A3A;stroke-width:2}
-.bgdie circle{fill:var(--ink)}
+.bgdie rect{fill:url(#bgDieFace);stroke:#5A5348;stroke-width:1.5}
+.bgdie rect.bgdsh{fill:#000;stroke:none;opacity:.35}
+.bgdie circle{fill:#1E1B17}
 .bgdie.used{opacity:.32}
+.bgdie.past{opacity:.6}
 .bghit{fill:transparent;pointer-events:all;cursor:pointer}
 .bgcubeq{display:flex;gap:10px;align-items:center;padding:12px 4px 2px;font-size:16px}
 .bgcubeq input{width:20px;height:20px}
@@ -2438,6 +2463,12 @@ input.tmlkname{width:0;flex:1 1 auto;padding:9px 10px;border:1.5px solid var(--r
   <div class="sheetbody" id="gamesBody"></div>
 </div>
 
+<div id="gmRes" class="sheet hidden" aria-label="Results">
+  <div class="sheetbar"><button id="gmResBack">Back</button>
+    <span class="title" id="gmResTitle">Results</span></div>
+  <div class="sheetbody" id="gmResBody"></div>
+</div>
+
 <div id="lkPlay" class="sheet hidden" aria-label="Loxx">
   <div class="lkstage" id="lkStage"></div>
 </div>
@@ -2816,7 +2847,7 @@ const arr = v => Array.isArray(v) ? v : [];
 const SHEET_IDS=['detail','editor','settings','menu','help','verSheet','brief','invite','diary','itemEd','rtEd','log',
   'logEd','where','wish','links','music','pods','podEps','recipes','recipe','recipeEd','ideas','cook','weekMenu',
   'shop','io','offers','chats','chat',
-  'money','moneyEd','recon','moneyImp','pairs','reports','jig','jigPlay','games','lkPlay','pdPlay','cgPlay','bgPlay','stuff','stuffView','stuffEd',
+  'money','moneyEd','recon','moneyImp','pairs','reports','jig','jigPlay','games','gmRes','lkPlay','pdPlay','cgPlay','bgPlay','stuff','stuffView','stuffEd',
   'books','bookView','bookEd','tv','tvShow','tvEd','tml','tmlEd','tmlKeys','sld','sldTheme','fam','famPerson','famImp'];
 function sheetsOpen(){
   return SHEET_IDS.some(id=>$(id)&&!$(id).classList.contains('hidden'));
@@ -5949,7 +5980,7 @@ const SCREEN_ORDER=[['invite','settings'],['brief','home'],['chat','chats'],['ch
   ['logEd','log'],['log','log'],['itemEd','diary'],['rtEd','diary'],['diary','diary'],
   ['editor','contacts'],['detail','contacts'],['shop','shop'],['where','where'],
   ['wish','wish'],['cook','recipes'],['recipeEd','recipes'],['ideas','recipes'],['weekMenu','recipes'],['recipe','recipes'],
-  ['recipes','recipes'],['links','links'],['music','music'],['podEps','pods'],['pods','pods'],['jigPlay','jig'],['jig','jig'],['bgPlay','games'],['cgPlay','games'],['pdPlay','games'],['lkPlay','games'],['games','games'],
+  ['recipes','recipes'],['links','links'],['music','music'],['podEps','pods'],['pods','pods'],['jigPlay','jig'],['jig','jig'],['bgPlay','games'],['cgPlay','games'],['pdPlay','games'],['lkPlay','games'],['gmRes','games'],['games','games'],
   ['stuffEd','stuff'],['stuffView','stuff'],['stuff','stuff'],
   ['bookEd','books'],['bookView','books'],['books','books'],['tvEd','tv'],['tvShow','tv'],['tv','tv'],['famImp','fam'],['famPerson','fam'],['fam','fam'],['tmlKeys','tml'],['tmlEd','tml'],['tml','tml'],['sldTheme','sld'],['sld','sld'],['io','io'],['settings','settings'],['menu','menu'],['home','home']];
 function currentScreen(){
@@ -6968,12 +6999,18 @@ function openHelp(where){
   same players and dice, straight to who goes first) or <strong>Play again</strong>.
   Everyone else still looking at the scores is taken straight to the new game, with
   a message saying who started it, so nobody has to go back to Games.</p>
-  <p><strong>Results:</strong> under Games, finished games are kept apart, Loxx and
-  Pounds, in their matches, the newest first. A match not finished has a gold dot
-  and a pale gold row, and stays open, with <strong>Next game</strong> to carry it
-  on. Tap a finished one to see its games, with who won and the scores, and tap a
-  game to see the cards. Games from before matches are grouped as best of 3. Pounds
-  on your own is listed by itself.</p>
+  <p><strong>Results:</strong> each game has a <strong>Results</strong> button under
+  Games, with its finished games in their matches, the newest first. Tap a match to
+  see its games, with who won and the scores, and tap a game to see the cards. Games
+  from before matches are grouped as best of 3; Pounds on your own is listed by
+  itself. A match not finished stays on the Games screen under Going on, with a gold
+  dot and a pale gold row, and <strong>Next game</strong> to carry it on.</p>
+  <p><strong>Deleting games:</strong> on a game&rsquo;s Results, tap
+  <strong>Select games to delete</strong>, tick them and tap <strong>Delete</strong>.
+  Anyone who played a game can delete it once it has finished: it goes for everyone
+  who played it, and comes off its match&rsquo;s score. A game still going on is
+  stopped first, with <strong>Stop game</strong>. <strong>Clear it away</strong> at
+  the end of a game does the same for that one.</p>
 
   <h4 id="h-pounds">MY Games: Pounds</h4>
   <p><strong>Pounds</strong> is a five-dice game for 1 to 6 players: on your own,
@@ -7073,7 +7110,7 @@ function openHelp(where){
   F and W. 5: K and V. 8: J and X. 9: Z. 10: Q.</p>
   <p><strong>Playing again and results:</strong> as for Loxx and Pounds: Next game in a
   match not finished, or Play again, and finished games are grouped into matches under
-  Finished: Cargo.</p>
+  Cargo&rsquo;s Results.</p>
 
   <h4 id="h-backgammon">MY Games: Backgammon</h4>
   <p><strong>Backgammon</strong> is the old board game for two. Each of you has 15
@@ -7083,8 +7120,8 @@ function openHelp(where){
   <p><strong>Against the app:</strong> Games &rsaquo; <strong>Against the app</strong>
   under Backgammon, then <strong>Easy</strong> (it makes mistakes) or
   <strong>Hard</strong> (it plays its best). The game is kept on this phone, so it
-  works with no signal, and the Games screen keeps a running score of your games
-  against it. One game at a time: while one is going on, the button takes you back
+  works with no signal, and Backgammon&rsquo;s Results keeps a running score of your
+  games against it. One game at a time: while one is going on, the button takes you back
   to it.</p>
   <p><strong>With someone:</strong> <strong>With someone</strong> under Backgammon,
   pick who, then a match to 3, 5 or 7 points. Each of you plays on your own phone.
@@ -7115,8 +7152,17 @@ function openHelp(where){
   <strong>Double</strong> while the cube is in the middle or yours. The other side
   either takes, and the game goes on worth twice as much with the cube now theirs, or
   drops, and loses the game at what it was worth before. In the middle the cube shows
-  64, as on a real board, but the game is worth 1. You can choose to play without it
-  when you start.</p>
+  64, as on a real board, but the game is worth 1. It is only in the game if you tick
+  <strong>With the doubling cube</strong> when you start.</p>
+  <p><strong>Following the other side:</strong> their dice stay up a moment, then each
+  counter slides across, one at a time. Afterwards their dice stay on the board,
+  faded, with an arrow from where each counter came, and their move is written
+  above, until you roll. <strong>Show again</strong> plays it again.</p>
+  <p><strong>Auto bear-off:</strong> once the two sides have passed each other, so no
+  counter can be hit again, <strong>Auto bear-off</strong> lights up. Tap it and your
+  turns play themselves, rolling and moving for you, until the game ends; tap it again
+  to stop. No doubling is offered while it is on, and if the other side doubles it
+  stops, for you to take or drop.</p>
   <p><strong>Winning:</strong> the first to bear off all 15 wins 1 point, times the
   cube. If the other side has borne none off, that is a <strong>gammon</strong>,
   worth 2; if they also still have a counter on the bar or in the winner&rsquo;s home
@@ -7124,7 +7170,7 @@ function openHelp(where){
   <p><strong>Matches:</strong> games with someone count towards a match to 3, 5 or 7
   points, with Next game until someone gets there. The game straight after someone
   first gets within one point of winning is the <strong>Crawford game</strong>: nobody
-  may double in it. Finished matches are listed under Finished: Backgammon.
+  may double in it. Finished matches are under Backgammon&rsquo;s Results.
   <strong>Stop game</strong> ends a game early; it counts for nobody.</p>
 
   <h4 id="h-deceased">Those who have died</h4>
@@ -17030,6 +17076,8 @@ const LK_GATES=(shut)=>`<svg viewBox="0 0 40 30" aria-hidden="true" fill="none" 
   :'<path d="M7 6l3 18M33 6l-3 18" stroke-width="2.6"/>'}</svg>`;
 
 async function openGames(){
+  // Opened afresh: a game's Results left open underneath goes (ML472).
+  if(!$('gmRes').classList.contains('hidden')){ GM_RES=null; GM_SEL=null; $('gmRes').classList.add('hidden'); }
   showSheet('games'); $('gamesBody').scrollTop=0; lockBackground();
   if(!GAMES.length) $('gamesBody').innerHTML='<p class="empty">Just a moment…</p>';
   await lkReload();
@@ -17280,8 +17328,13 @@ async function gmNext(id,pd){
 function renderGames(){
   const b=$('gamesBody'); if(!b) return;
   const mine=GAMES.filter(g=>lkMe(g.id));
-  const going=mine.filter(g=>g.status==='playing'), over=mine.filter(g=>g.status!=='playing');
-  const appLine=bgAppLine(), tally=bgTallyLine();
+  const going=mine.filter(g=>g.status==='playing');
+  const appLine=bgAppLine();
+  // Finished games are under each game's Results (ML472). A match between
+  // games is still going on, so it stays here, with Next game.
+  const between=GM_KINDS.flatMap(k=>gmMatches(k).filter(m=>!m.won&&!m.live&&m.games.some(g=>g.status!=='playing')));
+  const res=k=>`<button class="btn" id="${k}Res" style="border:1.5px solid var(--rule)">Results</button>`;
+  const how='style="border:1.5px solid var(--rule)"';
   b.innerHTML=`<div class="card lkintro">
       <div class="lkhead"><span class="lklogo">${LK_GATES(true)}</span>
         <div><h2>Loxx</h2><p>A dice game for 2 to 5 players: real dice or the
@@ -17289,36 +17342,35 @@ function renderGames(){
         come down, and closing a lock shuts that colour for everyone.</p></div></div>
       ${GAMES_READY?'':`<div class="field"><dd style="color:var(--red)">Loxx needs
         step 57 run in Supabase first.</dd></div>`}
-      <div class="setadd lkbtns"><button class="btn primary" id="lkNew">New game</button>
-        <button class="btn" id="lkHow" style="border:1.5px solid var(--rule)">How to play</button></div></div>
+      <div class="setadd lkbtns gmbtns"><button class="btn primary" id="lkNew">New game</button>
+        <button class="btn" id="lkHow" ${how}>How to play</button>${res('lk')}</div></div>
     <div class="card lkintro">
       <div class="lkhead"><span class="lklogo pdlogo">${PD_LOGO}</span>
         <div><h2>Pounds</h2><p>Five dice, up to three rolls a turn, and 13 boxes to
         fill. For 1 to 6 players, on your own or a phone each, with the phone's
         dice or real ones.</p></div></div>
-      <div class="setadd lkbtns"><button class="btn primary" id="pdNew">New game</button>
-        <button class="btn" id="pdHow" style="border:1.5px solid var(--rule)">How to play</button></div></div>
+      <div class="setadd lkbtns gmbtns"><button class="btn primary" id="pdNew">New game</button>
+        <button class="btn" id="pdHow" ${how}>How to play</button>${res('pd')}</div></div>
     <div class="card lkintro">
       <div class="lkhead"><span class="lklogo cglogo">${CG_LOGO}</span>
         <div><h2>Cargo</h2><p>A word game for 2 to 6 players, a phone each. Seven
         letters each, words across and down the board, crossword style, and the
         bonus squares to aim for.</p></div></div>
-      <div class="setadd lkbtns"><button class="btn primary" id="cgNew">New game</button>
-        <button class="btn" id="cgHow" style="border:1.5px solid var(--rule)">How to play</button></div></div>
+      <div class="setadd lkbtns gmbtns"><button class="btn primary" id="cgNew">New game</button>
+        <button class="btn" id="cgHow" ${how}>How to play</button>${res('cg')}</div></div>
     <div class="card lkintro">
       <div class="lkhead"><span class="lklogo bglogo">${BG_LOGO}</span>
         <div><h2>Backgammon</h2><p>The old race round the board for two, with the
         doubling cube. Against the app on this phone, with no signal needed, or
         with someone on their own phone.</p></div></div>
-      ${tally?`<p class="coords" style="margin:8px 0 0">${esc(tally)}</p>`:''}
       <div class="setadd lkbtns bgbtnrow"><button class="btn primary" id="bgVsApp">Against the app</button>
-        <button class="btn" id="bgNew" style="border:1.5px solid var(--rule)">With someone</button>
-        <button class="btn" id="bgHow" style="border:1.5px solid var(--rule)">How to play</button></div></div>
+        <button class="btn" id="bgNew" ${how}>With someone</button>
+        <button class="btn" id="bgHow" ${how}>How to play</button>${res('bg')}</div></div>
     ${GAMES_FAILED?`<div class="card"><div class="field"><dd style="color:var(--red)">Could not
       fetch the games just now. Nothing is lost: try the refresh button.</dd></div></div>`:''}
-    ${going.length||appLine?`<p class="dsec">Going on</p><div class="card">${appLine}${going.map(lkGameLine).join('')}</div>`:''}
-    ${gmFinishedHtml(over)}
-    ${GAMES_READY&&!GAMES_FAILED&&!mine.length&&!appLine?'<p class="empty">No games yet. New game starts one.</p>':''}`;
+    ${going.length||appLine||between.length?`<p class="dsec">Going on</p><div class="card">${appLine}${going.map(lkGameLine).join('')}${between.map(gmMatchHtml).join('')}</div>`:''}
+    ${!GAMES_READY||GAMES_FAILED?'':!mine.length&&!appLine?'<p class="empty">No games yet. New game starts one.</p>'
+      :!going.length&&!appLine&&!between.length?'<p class="empty">No games going on. Each game&rsquo;s Results has its finished ones.</p>':''}`;
   $('lkNew').onclick=()=>lkNewGame();
   $('lkHow').onclick=()=>openHelp('games');
   $('pdNew').onclick=()=>pdNewGame();
@@ -17328,14 +17380,110 @@ function renderGames(){
   $('bgVsApp').onclick=()=>bgAppStart();
   $('bgNew').onclick=()=>bgNewGame();
   $('bgHow').onclick=()=>openHelp('backgammon');
+  [['lk','lockkeeper'],['pd','pounds'],['cg','cargo'],['bg','backgammon']].forEach(([k,kind])=>{ $(k+'Res').onclick=()=>gmOpenRes(kind); });
   if($('bgAppGo')) $('bgAppGo').onclick=()=>bgOpen(BG_APP);
+  gmWireList(b, ()=>{ const y=b.scrollTop; renderGames(); b.scrollTop=y; });
+  gmResPaint();
+}
+// A list of games and matches: a game opens, a match opens or closes, and
+// Next game carries one on. On Games and on Results.
+function gmWireList(b, again){
   b.querySelectorAll('[data-lkgame]').forEach(x=>x.onclick=()=>{
     const id=Number(x.dataset.lkgame), g=lkGame(id); if(pdIs(g)) pdOpen(id); else if(cgIs(g)) cgOpen(id); else if(bgIs(g)) bgOpen(id); else lkOpen(id); });
-  const again=()=>{ const y=b.scrollTop; renderGames(); b.scrollTop=y; };
   b.querySelectorAll('[data-gmmatch]').forEach(x=>x.onclick=()=>{
     GM_OPEN.set(x.dataset.gmmatch, x.getAttribute('aria-expanded')!=='true'); again(); });
   b.querySelectorAll('[data-gmnext]').forEach(x=>x.onclick=()=>gmNext(Number(x.dataset.gmnext), x.dataset.kind));
 }
+
+/* ---------- Results (ML472) and deleting games (ML473) ----------
+   Each game's finished games, in their matches, on a screen of their own,
+   opened by Results on the game's card; Pounds on your own by itself, and
+   Backgammon's score against the app. Select games to delete ticks
+   finished games and deletes them, for everyone who played them: since
+   step 75 anyone who played a game can, not only whoever started it. */
+const GM_KINDS=['lockkeeper','pounds','cargo','backgammon'];
+const GM_NAMES={lockkeeper:'Loxx', pounds:'Pounds', cargo:'Cargo', backgammon:'Backgammon'};
+let GM_RES=null, GM_SEL=null;     // whose Results are open; the games ticked to delete (a Set), or null
+const gmDone = kind => GAMES.filter(g=>lkMe(g.id)&&gmKind(g)===kind&&g.status!=='playing')
+  .sort((a,b)=>gmWhen(b)-gmWhen(a)||Number(b.id)-Number(a.id));
+function gmDelErr(error){
+  return /Only whoever started/i.test((error&&error.message)||'')
+    ?'Deleting a game someone else started needs step 75 run in Supabase first'
+    :'Could not delete it: check your signal';
+}
+function gmOpenRes(kind){
+  GM_RES=gmK(kind); GM_SEL=null;
+  showSheet('gmRes'); $('gmResBody').scrollTop=0; lockBackground();
+  gmResPaint();
+}
+function gmResShut(){
+  GM_RES=null; GM_SEL=null;
+  $('gmRes').classList.add('hidden'); lockBackground();
+  if(!$('games').classList.contains('hidden')) renderGames();
+}
+// What a game's row says, without its button: for the list to tick.
+function gmRowWords(g){
+  const d=document.createElement('div'); d.innerHTML=lkGameLine(g);
+  const w=d.querySelector('.pplwho'); return w?w.innerHTML:'';
+}
+function gmResPaint(){
+  const b=$('gmResBody'); if(!b||$('gmRes').classList.contains('hidden')||!GM_RES) return;
+  const kind=GM_RES, name=GM_NAMES[kind], done=gmDone(kind);
+  $('gmResTitle').textContent=name+' results';
+  if(GM_SEL){
+    [...GM_SEL].forEach(id=>{ if(!done.some(g=>Number(g.id)===id)) GM_SEL.delete(id); });
+    const n=GM_SEL.size, all=done.length&&n===done.length;
+    b.innerHTML=`<div class="card"><div class="setadd" style="padding-bottom:4px"><p class="coords" style="margin:0">Tick the games
+        to delete. Each goes for everyone who played it, and comes off its match&rsquo;s score.</p></div>
+      <div class="setadd lkbtns gmbtns"><button class="btn" id="gmDelAll" style="border:1.5px solid var(--rule)">${all?'Untick all':'Tick all'}</button>
+        <button class="btn" id="gmDelCancel" style="border:1.5px solid var(--rule)">Cancel</button>
+        <button class="btn primary" id="gmDelGo"${n?'':' disabled'}>Delete${n?' '+n:''}</button></div></div>
+      ${done.length?`<div class="card">${done.map(g=>`<label class="pplrow gmdel"><input type="checkbox" data-gmdel="${esc(g.id)}"${
+        GM_SEL.has(Number(g.id))?' checked':''}><span class="pplwho">${gmRowWords(g)}</span></label>`).join('')}</div>`
+        :`<p class="empty">No finished games of ${esc(name)} to delete.</p>`}`;
+    b.querySelectorAll('[data-gmdel]').forEach(x=>x.onchange=()=>{
+      const id=Number(x.dataset.gmdel); if(x.checked) GM_SEL.add(id); else GM_SEL.delete(id); gmResPaint(); });
+    $('gmDelAll').onclick=()=>{ if(all) GM_SEL.clear(); else done.forEach(g=>GM_SEL.add(Number(g.id))); gmResPaint(); };
+    $('gmDelCancel').onclick=()=>{ GM_SEL=null; gmResPaint(); };
+    $('gmDelGo').onclick=gmDelete;
+    return;
+  }
+  const list=gmMatches(kind).filter(m=>m.games.some(g=>g.status!=='playing'));
+  const solo=kind==='pounds'?done.filter(g=>lkPlayers(g.id).length===1):[];
+  const tally=kind==='backgammon'?bgTallyLine():'';
+  let h='';
+  if(tally) h+=`<p class="dsec">Against the app</p><div class="card"><div class="setadd"><p style="margin:0">${esc(tally)}</p></div></div>`;
+  if(list.length) h+=`<p class="dsec">${kind==='backgammon'?'With someone':'Matches'}</p><div class="card">${list.map(gmMatchHtml).join('')}</div>`;
+  if(solo.length) h+=`<p class="dsec">On your own</p><div class="card">${solo.map(lkGameLine).join('')}</div>`;
+  if(done.length) h+=`<div class="setadd lkbtns gmbtns"><button class="btn" id="gmSelect" style="border:1.5px solid var(--rule)">Select games to delete</button></div>`;
+  if(GAMES_FAILED) h=`<div class="card"><div class="field"><dd style="color:var(--red)">Could not
+      fetch the games just now. Nothing is lost: try the refresh button.</dd></div></div>`+h;
+  else if(!h) h=`<p class="empty">No finished games of ${esc(name)} yet.</p>`;
+  b.innerHTML=h;
+  gmWireList(b, ()=>{ const y=b.scrollTop; gmResPaint(); b.scrollTop=y; });
+  if($('gmSelect')) $('gmSelect').onclick=()=>{ GM_SEL=new Set(); gmResPaint(); };
+}
+async function gmDelete(){
+  const ids=[...(GM_SEL||[])]; if(!ids.length) return;
+  const n=ids.length;
+  if(!confirm('Delete '+(n===1?'this game':n+' games')+' for everyone who played '+(n===1?'it':'them')
+    +'? '+(n===1?'It':'They')+' can’t be brought back.')) return;
+  const go=$('gmDelGo'); if(go) go.disabled=true;
+  let gone=0, old=0, bad=0;
+  for(const id of ids){
+    const {error}=await sb.rpc('delete_game',{g:id});
+    if(error){ console.error(error); if(/Only whoever started/i.test(error.message||'')) old++; else bad++; continue; }
+    GAMES=GAMES.filter(x=>Number(x.id)!==id);
+    GAME_PLAYERS=GAME_PLAYERS.filter(x=>Number(x.game_id)!==id);
+    gone++;
+  }
+  GM_SEL=null; gmResPaint();
+  if(!$('games').classList.contains('hidden')) renderGames();
+  toast([gone?gone+(gone===1?' game':' games')+' deleted':'',
+    old?(old===1?'One':old)+' started by someone else '+(old===1?'needs':'need')+' step 75 run in Supabase first':'',
+    bad?(bad===1?'One':bad)+' could not be deleted: check your signal':''].filter(Boolean).join('. '));
+}
+$('gmResBack').onclick=gmResShut;
 
 /* ---------- starting one ---------- */
 // Which dice, then who is playing, as in Pounds (ML203). Real dice starts
@@ -17706,7 +17854,7 @@ function lkOverHtml(g){
     ${mt.line}<div class="lkoverbtns">${mt.next?`<button class="lkdone" id="lkNext" data-gm="${mt.next.id}">Next game</button>`
       :'<button class="lkdone" id="lkAgain">Play again</button>'}
       <button class="lkback" id="lkOverBack">Back to games</button>
-      ${g.created_by===ME.id?'<button class="lkback" id="lkClear">Clear it away</button>':''}</div></div>`;
+      <button class="lkback" id="lkClear">Clear it away</button></div></div>`;
 }
 
 /* Questions during a game (ML219). The phone's own confirm box always
@@ -18021,7 +18169,7 @@ async function lkFinish(g,moveOn){
 async function lkClearAway(id){
   if(!await lkAsk('Clear this game away, for everyone who played it?','Clear it away')) return;
   const {error}=await sb.rpc('delete_game',{g:id});
-  if(error){ console.error(error); toast('Could not clear it away'); return; }
+  if(error){ console.error(error); toast(gmDelErr(error)); return; }
   GAMES=GAMES.filter(x=>Number(x.id)!==Number(id));
   GAME_PLAYERS=GAME_PLAYERS.filter(x=>Number(x.game_id)!==Number(id));
   lkBackToList();
@@ -18466,7 +18614,7 @@ function pdOverHtml(g){
     ${mt.line}<div class="lkoverbtns">${mt.next?`<button class="btn primary" id="pdNext" data-gm="${mt.next.id}">Next game</button>`
       :'<button class="btn primary" id="pdPlayAgain">Play again</button>'}
       <button class="btn" id="pdOverBack">Back to games</button>
-      ${g.created_by===ME.id?'<button class="btn" id="pdClear">Clear it away</button>':''}</div></div>`;
+      <button class="btn" id="pdClear">Clear it away</button></div></div>`;
 }
 function pdPaint(){
   const b=$('pdBody'); if(!b||$('pdPlay').classList.contains('hidden')) return;
@@ -18605,7 +18753,7 @@ async function pdClearAway(id){
   const solo=lkPlayers(id).length===1;
   if(!await pdAsk(solo?'Clear this game away?':'Clear this game away, for everyone who played it?','Clear it away')) return;
   const {error}=await sb.rpc('delete_game',{g:id});
-  if(error){ console.error(error); toast('Could not clear it away'); return; }
+  if(error){ console.error(error); toast(gmDelErr(error)); return; }
   GAMES=GAMES.filter(x=>Number(x.id)!==Number(id));
   GAME_PLAYERS=GAME_PLAYERS.filter(x=>Number(x.game_id)!==Number(id));
   pdBackToList();
@@ -19160,7 +19308,7 @@ function cgOverHtml(g){
     ${mt.line}<div class="lkoverbtns">${mt.next?`<button class="btn primary" id="cgNext" data-gm="${mt.next.id}">Next game</button>`
       :'<button class="btn primary" id="cgPlayAgain">Play again</button>'}
       <button class="btn" id="cgOverBack">Back to games</button>
-      ${g.created_by===ME.id?'<button class="btn" id="cgClear">Clear it away</button>':''}</div></div>`;
+      <button class="btn" id="cgClear">Clear it away</button></div></div>`;
 }
 const CG_ZOOM_ICON=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>`;
 function cgPaint(){
@@ -19296,7 +19444,7 @@ async function cgStop(){
 async function cgClearAway(id){
   if(!await cgAsk('Clear this game away, for everyone who played it?','Clear it away')) return;
   const {error}=await sb.rpc('delete_game',{g:id});
-  if(error){ console.error(error); toast('Could not clear it away'); return; }
+  if(error){ console.error(error); toast(gmDelErr(error)); return; }
   GAMES=GAMES.filter(x=>Number(x.id)!==Number(id));
   GAME_PLAYERS=GAME_PLAYERS.filter(x=>Number(x.game_id)!==Number(id));
   cgBackToList();
@@ -19427,7 +19575,7 @@ function bgPlays(a,b,dice){
   if(!need) return [{steps:[], a, b}];
   const go=(a,b,left,steps,top)=>{
     if(steps.length===need){ const k=a.join()+'|'+b.join(); if(!out.has(k)) out.set(k,{steps, a, b}); return; }
-    const ds=dbl?[left[0]]:[...new Set(left)];
+    const ds=dbl?[left[0]]:need===1?[...new Set(left)].sort((x,y)=>y-x):[...new Set(left)];
     for(const d of ds){
       const i=left.indexOf(d), rest=left.slice(0,i).concat(left.slice(i+1));
       for(let f=dbl?top:25;f>=1;f--){
@@ -19611,7 +19759,7 @@ function bgAppTakes(a,b,level){
 
 /* ---------- the board ---------- */
 let BG_CUR=null, BG_SUB=null, BG_POLL=null, BG_SOON=null, BG_T=null, BG_SEL=null, BG_BUSY=false,
-    BG_SHOW=null, BG_THINK=false, BG_TIMER=null;
+    BG_SHOW=null, BG_THINK=false, BG_TIMER=null, BG_AUTO=null, BG_AUTOT=null, BG_AUTOING=false;
 // How long the app takes over its turn and each counter it moves (1 = as
 // written; the tests make it quicker).
 let BG_PACE=1;
@@ -19794,7 +19942,7 @@ function bgAppNext(){
   const s=BG_CUR===BG_APP&&bgAppLoad();
   if(!s||s.status!=='playing'||s.turn!==1){ BG_THINK=false; return; }
   BG_THINK=true; bgPaint();
-  BG_TIMER=setTimeout(bgAppStep,700*BG_PACE);
+  BG_TIMER=setTimeout(bgAppStep,900*BG_PACE);
 }
 function bgAppStep(){
   if(BG_CUR!==BG_APP) return;
@@ -19816,8 +19964,9 @@ function bgAppStep(){
       try{ navigator.vibrate&&navigator.vibrate(60); }catch(e){}
       return;
     }
+    // Its dice stay up a moment before it moves (ML475).
     bd.dice=[bgDie(),bgDie()]; bgAppSave(s); bgPaint();
-    BG_TIMER=setTimeout(bgAppStep,900*BG_PACE); return;
+    BG_TIMER=setTimeout(bgAppStep,1600*BG_PACE); return;
   }
   const me=bgSide(bd,1), play=bgAppChoose(me.a,me.b,bd.dice,s.level);
   const before=JSON.parse(JSON.stringify(bd));
@@ -19848,9 +19997,66 @@ function bgAnimate(before,seat,m,done){
   const step=()=>{
     if(BG_CUR!==id||!BG_SHOW){ BG_SHOW=null; return; }
     if(BG_SHOW.i>=BG_SHOW.frames.length-1){ BG_SHOW=null; bgPaint(); done&&done(); return; }
-    BG_SHOW.i++; bgPaint(); BG_TIMER=setTimeout(step,520*BG_PACE);
+    BG_SHOW.i++; bgPaint(); BG_TIMER=setTimeout(step,1100*BG_PACE);
   };
-  bgPaint(); BG_TIMER=setTimeout(step,420*BG_PACE);
+  bgPaint(); BG_TIMER=setTimeout(step,700*BG_PACE);
+}
+// The board as it was before the last move (ML475), for Show again: the
+// move undone, a counter it hit put back.
+function bgBefore(bd,l){
+  if(!l||l.k!=='move'||!Array.isArray(l.m)||!l.m.length) return null;
+  let {a,b}=bgSide(bd,l.seat); a=a.slice(); b=b.slice();
+  for(const [f,t,h] of l.m.slice().reverse()){ a[t]--; a[f]++; if(h&&t>=1){ b[25]--; b[25-t]++; } }
+  if(a.some(x=>x<0)||b.some(x=>x<0)) return null;
+  return Object.assign({},bd,bgJoin(a,b,l.seat),{dice:l.d});
+}
+function bgReplay(){
+  const v=bgView(); if(!v||BG_SHOW||BG_BUSY) return;
+  const l=v.bd.last, before=bgBefore(v.bd,l); if(!before) return;
+  clearTimeout(BG_AUTOT);
+  bgAnimate(before,l.seat,l.m.map(x=>[x[0],x[1]]),null);
+}
+
+/* ---------- auto bear-off (ML475) ----------
+   Once the two sides have passed each other, no counter can be hit again,
+   and Auto bear-off plays your turns for you: it rolls, and moves as the
+   app would at its best, one counter at a time, until the game ends or
+   you tap it again. No doubling while it is on; a double from the other
+   side stops it, for you to answer. */
+const bgRace = v => { const {a,b}=bgSide(v.bd,v.seat); return bgNoContact(a,b); };
+function bgAutoSet(on){
+  const v=bgView(); if(!v) return;
+  clearTimeout(BG_AUTOT);
+  BG_AUTO=on&&v.playing&&bgRace(v)?String(v.id):null;
+  bgPaint();
+}
+function bgAutoTick(){
+  clearTimeout(BG_AUTOT);
+  const v=bgView();
+  if(!v||String(v.id)!==BG_AUTO){ return; }
+  if(!v.playing){ BG_AUTO=null; return; }
+  if(v.turn!==v.seat||BG_SHOW||BG_BUSY||BG_AUTOING) return;
+  if(v.bd.offer!=null){ BG_AUTO=null; toast('Auto bear-off stopped: take or drop the double'); bgPaint(); return; }
+  BG_AUTOT=setTimeout(bgAutoStep,900*BG_PACE);
+}
+async function bgAutoStep(){
+  const v=bgView();
+  if(!v||String(v.id)!==BG_AUTO||!v.playing||v.turn!==v.seat||BG_SHOW||BG_BUSY||BG_AUTOING||v.bd.offer!=null) return;
+  BG_AUTOING=true;
+  try{
+    if(!v.bd.dice){ await bgRoll(); return; }
+    const before=JSON.parse(JSON.stringify(v.bd)), {a,b}=bgSide(v.bd,v.seat);
+    const play=bgAppChoose(a,b,v.bd.dice,'hard');
+    BG_T=null; BG_SEL=null;
+    if(!bgTurnNow(v)) return;
+    play.steps.forEach(([f,d])=>{ BG_T=bgDo(BG_T,f,d); });
+    if(BG_T.steps.length!==play.steps.length){
+      BG_T=null; BG_AUTO=null; toast('Auto bear-off stopped: play this turn yourself'); bgPaint(); return; }
+    if(!play.steps.length){ await bgDone(); return; }
+    await new Promise(res=>bgAnimate(before,v.seat,play.steps.map(x=>[x[0],x[2]]),res));
+    if(String(bgView()&&bgView().id)!==BG_AUTO) return;
+    await bgDone();
+  } finally { BG_AUTOING=false; bgAutoTick(); }
 }
 
 /* ---------- games with someone else ---------- */
@@ -19921,7 +20127,7 @@ async function bgOpen(id){
   bgPaint();
 }
 function bgShut(){
-  bgAskShut(); bgUnwatch(); clearTimeout(BG_TIMER);
+  bgAskShut(); bgUnwatch(); clearTimeout(BG_TIMER); clearTimeout(BG_AUTOT); BG_AUTO=null; BG_AUTOING=false;
   if(BG_CUR!=null){ try{ screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock(); }catch(e){} }
   if($('bgPlay')) $('bgPlay').classList.add('hidden');
   BG_CUR=null; BG_T=null; BG_SEL=null; BG_SHOW=null; BG_THINK=false; BG_BUSY=false;
@@ -19944,7 +20150,7 @@ function bgPickPlayer(was){
         you starts the game: it appears on the other’s phone, under Games &rsaquo; Going on.</p>
       ${USERS.map(u=>`<button class="pplrow${u.id===was?' gmnot':''}" data-bgwho="${esc(u.id)}"><span class="pplwho"><b>${
         esc(lkWho(u.id))}</b></span><span aria-hidden="true">&rsaquo;</span></button>`).join('')}
-      <label class="bgcubeq"><input type="checkbox" id="bgwCube" checked> With the doubling cube</label>
+      <label class="bgcubeq"><input type="checkbox" id="bgwCube"> With the doubling cube</label>
       <div class="pfoot" style="margin-top:8px"><button id="bgwCancel">Cancel</button></div></div>`;
     document.body.appendChild(box);
     const done=v=>{ box.remove(); resolve(v); };
@@ -20001,7 +20207,7 @@ async function bgAppStart(again){
         You have the light counters.</p>
       <button class="pplrow" data-bglevel="easy"><span class="pplwho"><b>Easy</b><small>It makes mistakes</small></span><span aria-hidden="true">&rsaquo;</span></button>
       <button class="pplrow" data-bglevel="hard"><span class="pplwho"><b>Hard</b><small>It plays its best</small></span><span aria-hidden="true">&rsaquo;</span></button>
-      <label class="bgcubeq"><input type="checkbox" id="bglCube"${!s||s.board.cubeon?' checked':''}> With the doubling cube</label>
+      <label class="bgcubeq"><input type="checkbox" id="bglCube"> With the doubling cube</label>
       <div class="pfoot" style="margin-top:8px"><button id="bglCancel">Cancel</button></div></div>`;
     document.body.appendChild(box);
     const done=v=>{ box.remove(); resolve(v); };
@@ -20077,23 +20283,55 @@ const bgTri = (p,cls) => { const x=bgPx(p), top=p>=13, y0=top?BG_Y0:BG_Y1, y1=to
 function bgDieSvg(x,y,s,v,used){
   const q=s/4, at={1:[[2,2]],2:[[1,1],[3,3]],3:[[1,1],[2,2],[3,3]],4:[[1,1],[3,1],[1,3],[3,3]],
     5:[[1,1],[3,1],[2,2],[1,3],[3,3]],6:[[1,1],[3,1],[1,2],[3,2],[1,3],[3,3]]}[v]||[];
-  return `<g class="bgdie${used?' used':''}"><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*0.18}"/>${
+  return `<g class="bgdie${used===2?' past':used?' used':''}"><rect x="${x+2.5}" y="${y+4}" width="${s}" height="${s}" rx="${s*0.18}" class="bgdsh"/><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*0.18}"/>${
     at.map(([i,j])=>`<circle cx="${x+i*q}" cy="${y+j*q}" r="${s*0.09}"/>`).join('')}</g>`;
 }
+// Where the top counter of a side is (ML475): on a point (that side's own
+// number), on the bar (25) or borne off (0). mine: the side at the bottom.
+function bgSpot(bd,seat,mine,p){
+  const s=bgSide(bd,seat), a=mine?s.a:s.b, n=Math.max(1,a[p]||0);
+  if(p===25){ const m=Math.min(n,4); return {x:459, y:mine?BG_YM-44-(m-1)*40:BG_YM+44+(m-1)*40}; }
+  if(p===0) return {x:BG_TRAY+34, y:mine?BG_Y1-6-12*n+5:BG_Y0+6+12*(n-1)+5};
+  const vp=mine?p:25-p;
+  return {x:bgPx(vp)+BG_PW/2, y:bgCy(vp>=13,n-1,n)};
+}
+// A counter, in the round (ML475): its shadow, the counter, a ring round
+// its rim and the light on it. The circle keeps its own class, bgc.
+const bgCounter = (x,y,r,c,extra) => `<g class="bgk${extra?' '+extra.cls:''}"${extra?` style="${extra.style}"`:''}>
+  <ellipse cx="${x+2}" cy="${y+3.5}" rx="${r+1}" ry="${r}" class="bgsh"/><circle cx="${x}" cy="${y}" r="${r}" class="bgc ${c}"/>
+  <circle cx="${x}" cy="${y}" r="${(r*0.68).toFixed(1)}" class="bgring ${c}"/><ellipse cx="${x-r*0.3}" cy="${y-r*0.38}" rx="${(r*0.42).toFixed(1)}" ry="${(r*0.24).toFixed(1)}" class="bghl"/></g>`;
 function bgSvg(v,bd,o){
   const me=v.seat, side=bgSide(bd,me), a=side.a, b=side.b, col=k=>k===0?'l':'d';
   const mine=col(me), theirs=col(1-me), H=BG_Y1-BG_Y0;
   let s=`<svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The board">
-    <defs><radialGradient id="bgGl" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4DBC6"/></radialGradient>
-      <radialGradient id="bgGd" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#57504A"/><stop offset="1" stop-color="#1B1815"/></radialGradient></defs>
-    <rect x="0" y="0" width="1000" height="560" rx="16" class="bgframe"/>
+    <defs><radialGradient id="bgGl" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F1EADA"/><stop offset="1" stop-color="#CFC3A6"/></radialGradient>
+      <radialGradient id="bgGd" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#6A625A"/><stop offset=".55" stop-color="#2E2924"/><stop offset="1" stop-color="#0E0C0A"/></radialGradient>
+      <linearGradient id="bgWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A5A34"/><stop offset=".08" stop-color="#A06C42"/>
+        <stop offset=".35" stop-color="#7E4E2B"/><stop offset=".6" stop-color="#946239"/><stop offset=".85" stop-color="#734526"/><stop offset="1" stop-color="#5E371C"/></linearGradient>
+      <pattern id="bgGrain" width="240" height="60" patternUnits="userSpaceOnUse"><path d="M0 12C60 6 120 18 240 10M0 31C70 25 150 38 240 29M0 49C80 44 160 55 240 47"
+        fill="none" stroke="#3B220F" stroke-opacity=".16" stroke-width="2"/><path d="M0 21C50 17 140 26 240 20M0 40C90 36 170 45 240 39" fill="none" stroke="#FFE2BC" stroke-opacity=".08" stroke-width="1.5"/></pattern>
+      <radialGradient id="bgBaize" cx="50%" cy="50%" r="75%"><stop offset="0" stop-color="#2F7553"/><stop offset=".7" stop-color="#26633F"/><stop offset="1" stop-color="#1B4A2F"/></radialGradient>
+      <linearGradient id="bgPa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C24A36"/><stop offset="1" stop-color="#8E2B1E"/></linearGradient>
+      <linearGradient id="bgPb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3E9CF"/><stop offset="1" stop-color="#CDBB8E"/></linearGradient>
+      <linearGradient id="bgDieFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E3DDCF"/></linearGradient>
+      <linearGradient id="bgTrayG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#123522"/><stop offset=".25" stop-color="#1D4A31"/><stop offset="1" stop-color="#215337"/></linearGradient>
+      <marker id="bgArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#FFD43B"/></marker></defs>
+    <rect x="0" y="0" width="1000" height="560" rx="16" class="bgframe"/><rect x="0" y="0" width="1000" height="560" rx="16" fill="url(#bgGrain)"/>
+    <rect x="1.5" y="1.5" width="997" height="557" rx="15" class="bgbevel"/>
     <rect x="${BG_X0}" y="${BG_Y0}" width="420" height="${H}" class="bgfelt"/><rect x="${BG_X1}" y="${BG_Y0}" width="420" height="${H}" class="bgfelt"/>
-    <rect x="${BG_TRAY}" y="${BG_Y0}" width="68" height="${H}" rx="6" class="bgtray"/>`;
+    <rect x="${BG_X0}" y="${BG_Y0}" width="420" height="${H}" class="bgdeep"/><rect x="${BG_X1}" y="${BG_Y0}" width="420" height="${H}" class="bgdeep"/>
+    <line x1="459" y1="${BG_Y0}" x2="459" y2="${BG_Y1}" class="bggroove"/>
+    <rect x="${BG_TRAY}" y="${BG_Y0}" width="68" height="${H}" rx="6" class="bgtray"/><rect x="${BG_TRAY}" y="${BG_Y0}" width="68" height="${H}" rx="6" class="bgdeep"/>`;
   // The points, and their numbers on the frame.
   for(let p=1;p<=24;p++){
-    s+=bgTri(p,'bgpt '+(p%2?'bgpa':'bgpb'));
+    s+=bgTri(p,'bgpt '+(p%2?'bgpa':'bgpb'))+bgTri(p,'bgptedge');
     s+=`<text x="${bgPx(p)+BG_PW/2}" y="${p>=13?BG_Y0-6:BG_Y1+18}" class="bgnum">${p}</text>`;
   }
+  // Where the other side's counters came from (ML475), until you roll.
+  (o.arrows||[]).forEach(([f,t])=>{
+    const mx=(f.x+t.x)/2, my=(f.y+t.y)/2-Math.min(90,Math.hypot(t.x-f.x,t.y-f.y)*0.25);
+    s+=`<circle cx="${f.x}" cy="${f.y}" r="${BG_R-4}" class="bgfrom"/><path d="M${f.x} ${f.y}Q${mx} ${my} ${t.x} ${t.y}" class="bgarrow" marker-end="url(#bgArrow)"/>`;
+  });
   // Where the selected counter can go.
   const tg=o.targets||new Map();
   tg.forEach((_,t)=>{
@@ -20109,7 +20347,7 @@ function bgSvg(v,bd,o){
   for(let p=1;p<=24;p++){
     const n=a[p]||b[25-p], c=a[p]?mine:theirs; if(!n) continue;
     const x=bgPx(p)+BG_PW/2, top=p>=13;
-    for(let i=0;i<n;i++) s+=`<circle cx="${x}" cy="${bgCy(top,i,n)}" r="${BG_R}" class="bgc ${c}"/>`;
+    for(let i=0;i<n;i++) s+=bgCounter(x,bgCy(top,i,n),BG_R,c,o.fly&&o.fly.p===p&&i===n-1?o.fly:null);
     const ty=bgCy(top,n-1,n);
     if(n>5) s+=`<text x="${x}" y="${ty+7}" class="bgcn ${c}">${n}</text>`;
     if(o.sel===p) s+=`<circle cx="${x}" cy="${ty}" r="${BG_R+4}" class="bgsel"/>`;
@@ -20119,12 +20357,13 @@ function bgSvg(v,bd,o){
   // theirs below.
   [[a[25],mine,true],[b[25],theirs,false]].forEach(([n,c,up],k)=>{
     const y=i=>up?BG_YM-44-i*40:BG_YM+44+i*40, m=Math.min(n,4);
-    for(let i=0;i<m;i++) s+=`<circle cx="459" cy="${y(i)}" r="21" class="bgc ${c}"/>`;
+    for(let i=0;i<m;i++) s+=bgCounter(459,y(i),21,c,null);
     if(n>1) s+=`<text x="459" y="${y(m-1)+7}" class="bgcn ${c}">${n}</text>`;
     if(k===0&&n&&o.sel===25) s+=`<circle cx="459" cy="${y(m-1)}" r="25" class="bgsel"/>`;
   });
   // Borne off: yours from the bottom of the tray, theirs from the top.
-  for(let i=0;i<a[0];i++) s+=`<rect x="${BG_TRAY+6}" y="${BG_Y1-6-12*(i+1)}" width="56" height="10" rx="3" class="bgoff ${mine}"/>`;
+  for(let i=0;i<a[0];i++) s+=`<rect x="${BG_TRAY+6}" y="${BG_Y1-6-12*(i+1)}" width="56" height="10" rx="3" class="bgoff ${mine}${
+    o.fly&&o.fly.p===0&&i===a[0]-1?' '+o.fly.cls+'" style="'+o.fly.style:''}"/>`;
   for(let i=0;i<b[0];i++) s+=`<rect x="${BG_TRAY+6}" y="${BG_Y0+6+12*i}" width="56" height="10" rx="3" class="bgoff ${theirs}"/>`;
   // The cube: in the middle of the tray, or towards whoever has it.
   if(bd.cubeon){
@@ -20161,8 +20400,9 @@ function bgLastLine(v){
 }
 function bgStatus(v,t){
   const bd=v.bd, them=v.app?'The app':v.them, c=bd.cube;
-  if(BG_SHOW) return '<b>'+esc(BG_SHOW.seat===v.seat?'You':them)+' moving…</b>';
+  if(BG_SHOW) return '<b>'+esc(BG_SHOW.seat===v.seat?(BG_AUTO===String(v.id)?'Auto bear-off: moving for you':'You moving'):them+' moving')+'…</b>';
   if(!v.playing) return '';
+  if(BG_AUTO===String(v.id)&&v.turn===v.seat&&bd.offer==null) return '<b>Auto bear-off.</b> '+(bd.dice?'Moving for you…':'Rolling for you…');
   if(v.turn!==v.seat){
     if(bd.offer===v.seat) return '<b>You have doubled.</b> Waiting for '+esc(v.app?'the app':v.them)+' to take or drop.';
     if(v.app) return '<b>The app is thinking…</b>';
@@ -20211,8 +20451,31 @@ function bgPaint(){
   else if(t) dice=bgDiceUsed(t.dice,t.steps.map(x=>x[1]));
   else if(bd.dice&&v.playing){ dice=bgDiceList(bd.dice).map(x=>[x,false]); diceMine=v.turn===v.seat; }
   const l=bd.last, last=!BG_SHOW&&l&&l.k==='move'&&l.seat!==v.seat&&Array.isArray(l.m)?l.m.map(x=>x[1]).filter(x=>x>0).map(x=>25-x):[];
-  const svg=bgSvg(v,board,{targets:t&&BG_SEL!=null?bgTargets(t,BG_SEL):null, sel:t?BG_SEL:null, dice, diceMine, last});
-  const mine=v.playing&&v.turn===v.seat&&!BG_SHOW, me=bgSide(board,v.seat);
+  // Their move just made (ML475): their dice left on the board, faded, and
+  // an arrow from where each counter came, until you roll.
+  const theirs=v.playing&&!BG_SHOW&&!bd.dice&&bd.offer==null&&v.turn===v.seat&&l&&l.k==='move'&&l.seat!==v.seat&&Array.isArray(l.d)&&l.d.length===2;
+  if(theirs&&!dice){ dice=bgDiceList(l.d).map(x=>[x,2]); diceMine=false; }
+  let arrows=[];
+  if(theirs&&Array.isArray(l.m)){
+    const before=bgBefore(bd,l);
+    if(before){ let at=before;
+      for(const [f,to] of l.m.map(x=>[x[0],x[1]])){
+        const fr=bgFrames(at,l.seat,[[f,to]]); if(!fr) break;
+        arrows.push([bgSpot(at,v.seat,false,f),bgSpot(fr[0],v.seat,false,to)]); at=Object.assign({},at,fr[0]); }
+    }
+  }
+  // A counter sliding across (ML475): from where it was to where it lands.
+  let fly=null;
+  if(BG_SHOW&&BG_SHOW.i>0&&!document.hidden){
+    const [f,to]=BG_SHOW.m[BG_SHOW.i-1], prev=Object.assign({},bd,BG_SHOW.frames[BG_SHOW.i-1]), mineSide=BG_SHOW.seat===v.seat;
+    const a0=bgSpot(prev,v.seat,mineSide,f), a1=bgSpot(board,v.seat,mineSide,to);
+    fly={p:to===0?0:mineSide?to:25-to, cls:'bgfly', style:`--dx:${(a0.x-a1.x).toFixed(1)}px;--dy:${(a0.y-a1.y).toFixed(1)}px`};
+    if(to!==0&&!mineSide) fly.p=25-to;
+    if(to===0&&!mineSide) fly=null;     // theirs borne off: no slide in the tray at the top
+  }
+  const svg=bgSvg(v,board,{targets:t&&BG_SEL!=null?bgTargets(t,BG_SEL):null, sel:t?BG_SEL:null, dice, diceMine, last, arrows, fly});
+  const auto=BG_AUTO===String(v.id);
+  const mine=v.playing&&v.turn===v.seat&&!BG_SHOW&&!(auto&&bd.offer==null), me=bgSide(board,v.seat);
   let btns='';
   if(mine){
     if(bd.offer!=null) btns=`<button class="lkback" id="bgDrop">Drop</button><button class="lkdone" id="bgTake">Take</button>`;
@@ -20224,15 +20487,21 @@ function bgPaint(){
   const cube=!bd.cubeon?'No doubling cube in this game.':bd.crawford?'The Crawford game: no doubling.'
     :'The cube: '+(bd.owner==null?'in the middle, the game worth 1.':(bd.owner===v.seat?'yours':esc(v.app?'the app’s':v.them+'’s'))+', the game worth '+bd.cube+'.');
   const lastLine=bgLastLine(v);
+  const race=v.playing&&bgRace(v);
+  const autoBtn=v.playing&&(race||auto)?`<button class="${auto?'lkdone':'lkback'} bgauto" id="bgAuto"
+    aria-pressed="${auto}">${auto?'Stop auto bear-off':'Auto bear-off'}</button>`:'';
+  const just=theirs&&!auto?`<div class="bgjust">${bgBefore(bd,l)?'<button class="lkback" id="bgReplay">Show again</button>':''}<span>${
+    esc(v.app?'The app':v.them)} rolled <b>${esc(bgDiceWords(l.d[0]===l.d[1]?[l.d[0],l.d[0],l.d[0],l.d[0]]:l.d))}</b>${
+    Array.isArray(l.m)&&l.m.length?': '+esc(bgMoveWords(l,v.seat).replace(/^[0-9]-[0-9]: /,'')):' and couldn’t move'}</span></div>`:'';
   st.innerHTML=`<div class="bgboardbox">${svg}</div>
     <div class="bgside">
       <div class="bgtop"><button class="lkback" id="bgBack">&lsaquo; Games</button>
         <button class="bt bghelp" id="bgHelp" aria-label="How to play Backgammon" title="How to play">?</button></div>
       <div class="bghead"><b>Backgammon</b><small>${head}</small></div>
-      <div class="bgsay" id="bgStatus" role="status">${bgStatus(v,t)}</div>
-      ${btns?`<div class="bgbtns">${btns}</div>`:''}
+      ${just}<div class="bgsay" id="bgStatus" role="status">${bgStatus(v,t)}</div>
+      ${btns||autoBtn?`<div class="bgbtns">${btns}${autoBtn}</div>`:''}
       <div class="bgmeta"><span>Pip count: you ${bgPips(me.a)}, ${esc(v.app?'the app':v.them)} ${bgPips(me.b)}</span>
-        <span>${cube}</span>${lastLine?`<span>${lastLine}</span>`:''}
+        <span>${cube}</span>${lastLine&&!just?`<span>${lastLine}</span>`:''}
         <span class="bgyou"><i class="bgchip ${v.seat===0?'l':'d'}"></i> Your counters</span></div>
       ${v.playing?'<button class="lkstop" id="bgStop">Stop game</button>':''}
     </div>
@@ -20243,9 +20512,12 @@ function bgPaint(){
   on('bgBack',bgBackToList); on('bgHelp',()=>openHelp('backgammon'));
   on('bgRoll',bgRoll); on('bgDouble',bgDouble); on('bgTake',()=>bgAnswer(true)); on('bgDrop',()=>bgAnswer(false));
   on('bgUndo',bgUndo); on('bgDone',bgDone); on('bgPass',bgDone); on('bgStop',bgStop);
+  on('bgReplay',bgReplay); on('bgAuto',()=>bgAutoSet(!auto));
   on('bgOverBack',bgBackToList); on('bgClear',()=>bgClearAway(v.id));
   on('bgAgain',()=>v.app?bgAppStart(true):bgNewGame([lkPlayers(v.id).find(p=>p.user_id!==ME.id).user_id]));
   on('bgNext',()=>gmNext(Number($('bgNext').dataset.gm),'backgammon'));
+  if(!v.playing&&auto) BG_AUTO=null;
+  bgAutoTick();
 }
 function bgOverHtml(v){
   const bd=v.bd, w=bd.win, how=w?['','a single','a gammon','a backgammon'][w.kind]||'':'';
@@ -20262,7 +20534,7 @@ function bgOverHtml(v){
     <div class="lkoverbtns">${mt.next?`<button class="lkdone" id="bgNext" data-gm="${mt.next.id}">Next game</button>`
       :'<button class="lkdone" id="bgAgain">Play again</button>'}
       <button class="lkback" id="bgOverBack">Back to games</button>
-      ${v.g.created_by===ME.id?'<button class="lkback" id="bgClear">Clear it away</button>':''}</div></div>`;
+      <button class="lkback" id="bgClear">Clear it away</button></div></div>`;
 }
 
 /* Questions during a game, on the game's own stage so they turn with it. */
@@ -20301,7 +20573,7 @@ async function bgStop(){
 async function bgClearAway(id){
   if(!await bgAsk('Clear this game away, for both of you?','Clear it away')) return;
   const {error}=await sb.rpc('delete_game',{g:id});
-  if(error){ console.error(error); toast('Could not clear it away'); return; }
+  if(error){ console.error(error); toast(gmDelErr(error)); return; }
   GAMES=GAMES.filter(x=>Number(x.id)!==Number(id));
   GAME_PLAYERS=GAME_PLAYERS.filter(x=>Number(x.game_id)!==Number(id));
   bgBackToList();
@@ -25141,7 +25413,10 @@ async function sldFull(){
   try{
     if(screen.orientation&&screen.orientation.lock)
       // Both ways: the phone turns as it is held, so it is left free.
-      if(s.shape!=='both') await screen.orientation.lock(s.shape==='side'?'landscape':'portrait');
+      // Not waited for (ML474): a phone that never said it had turned left
+      // the show on its title. If it doesn't turn, the picture turns itself
+      // round, as for a phone held upright.
+      if(s.shape!=='both') screen.orientation.lock(s.shape==='side'?'landscape':'portrait').catch(()=>{});
   }catch(e){}
   sldWake();
 }
@@ -25373,7 +25648,7 @@ function shade(hex,amt){
 const TILE_SKIN={contacts:['app'], log:['log','logEd'], diary:['diary','itemEd','rtEd'],
   shop:['shop'], where:['where'], io:['io'], offers:['offers'],
   chats:['chats','chat'], money:['money','moneyEd','recon','moneyImp','pairs','reports'],
-  settings:['settings'], pick:['app'], jig:['jig','jigPlay'], games:['games','lkPlay','pdPlay','cgPlay','bgPlay'],
+  settings:['settings'], pick:['app'], jig:['jig','jigPlay'], games:['games','gmRes','lkPlay','pdPlay','cgPlay','bgPlay'],
   recipes:['recipes','recipe','recipeEd','ideas','cook','weekMenu'], stuff:['stuff','stuffView','stuffEd'],
   books:['books','bookView','bookEd'], tv:['tv','tvShow','tvEd'], tml:['tml','tmlEd','tmlKeys'], sld:['sld','sldTheme'],
   music:['music'], pods:['pods','podEps'], fam:['fam','famPerson','famImp']};
@@ -25648,7 +25923,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.02.4';
+const APP_VERSION='2026.12.03.1';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){

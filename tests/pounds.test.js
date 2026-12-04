@@ -231,7 +231,7 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|
   const two = await rpcs('new_pounds');
   ok('  Sandra first', two.length === 1 && JSON.stringify(two[0]) === JSON.stringify({ players: ['me', 'sandra'], first_seat: 1, real_dice: false }));
   const G2 = (await game()).id;
-  ok('  her turn: she is waiting to roll, and her card is the one shown', /^Sandra’s turn\. Waiting for them to roll\. Round 1 of 13$/.test(await status())
+  ok('  her turn: she is waiting to roll, and her card is the one shown', /^Sandra’s turn\. Waiting for them to roll\. Nudge Round 1 of 13$/.test(await status())
     && await ev(() => /Sandra’s card/.test(document.querySelector('.pdcardhd').textContent)
       && document.querySelector('.pdwho .roll').textContent.includes('Sandra')));
   ok('  no Roll button, just her dice', await ev(() => !$('pdRoll') && /Sandra’s dice, not rolled yet/.test(document.querySelector('.pdwatch').textContent)));

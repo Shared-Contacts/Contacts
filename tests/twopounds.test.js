@@ -151,7 +151,7 @@ const ok = (w, c, e = '') => { if (c) { pass++; console.log('  ✓ ' + w); } els
   ok('Barry puts 25 in Full house: Sandra is told it is her turn', /Your turn/.test(await toasts(S))
     && /^Your turn\. Roll the dice\. Round 1 of 13$/.test(await status(S)), await toasts(S) + ' / ' + await status(S));
   ok('  his 25 is by his name on her phone', /Barry 25/.test(await chips(S)), await chips(S));
-  ok('  his phone says it is Sandra’s turn, round 1, with her card showing', /^Sandra’s turn\. Waiting for them to roll\. Round 1 of 13$/.test(await status(B))
+  ok('  his phone says it is Sandra’s turn, round 1, with her card showing', /^Sandra’s turn\. Waiting for them to roll\. Nudge Round 1 of 13$/.test(await status(B))
     && await B.evaluate(() => /Sandra’s card/.test(document.querySelector('.pdcardhd').textContent)));
   ok('  the dice are cleared for her', await shown(S) === 'Die 1: not rolled / Die 2: not rolled / Die 3: not rolled / Die 4: not rolled / Die 5: not rolled');
   const line = p => p.evaluate(() => { const e = document.querySelector('.pdjust'); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; });

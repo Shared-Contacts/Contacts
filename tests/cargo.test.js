@@ -318,7 +318,7 @@ const worth = s => s.split('').reduce((a, l) => a + (WORTH[l] ?? 1), 0);
     && (await rack()).endsWith('EIOUT') && (await rpcs('cargo_rack')).length >= 1, await rack());
   ok('  81 letters left in the bag', await text('.cgbag') === '81 letters in the bag');
   ok('  it says what you played, and it is Sandra’s turn', await lastLine() === 'You played CANAL for 14'
-    && await status() === 'Sandra’s turn. Waiting for them to play.');
+    && await status() === 'Sandra’s turn. Waiting for them to play. Nudge');
   ok('  your word stays picked out on the board until the next', await ev(() => ['7,5', '7,6', '7,7', '7,8', '7,9'].every(k =>
     document.querySelector(`[data-cg="${k}"]`).classList.contains('last'))));
   ok('  you are on 14', await ev(() => document.querySelector('.pdwho .me').textContent.replace(/\s+/g, ' ').trim() === 'You 14'));

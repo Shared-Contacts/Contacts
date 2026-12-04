@@ -271,6 +271,41 @@ ul.list{padding-bottom:calc(var(--tray) + 70px + env(safe-area-inset-bottom,0px)
   padding:9px 14px;font-weight:700;font-size:15px}
 .notice .x{position:absolute;top:6px;right:8px;font-size:22px;line-height:1;
   color:var(--muted);padding:4px 8px}
+/* What each screen is for (ML479): under the bar of every screen a tile opens. */
+.scrintro{flex:0 0 auto;position:relative;margin:8px 10px 0;padding:8px 10px 9px 38px;border-radius:12px;
+  background:#F6E7C9;border:1.5px solid var(--brass);color:var(--ink);font-size:14.5px;line-height:1.4}
+.scrintro p{margin:0 0 7px}
+.scrintro .sii{position:absolute;left:10px;top:9px;width:20px;height:20px;border-radius:50%;
+  background:var(--brass);color:#fff;font:italic 700 14px/20px Georgia,'Times New Roman',serif;text-align:center}
+.scrintro .sibtns{display:flex;flex-wrap:wrap;gap:6px;margin-left:-28px}
+.scrintro .sibtns button{min-height:34px;padding:0 8px;border-radius:8px;border:1.5px solid var(--rule);
+  background:#fff;color:var(--hull);font-weight:700;font-size:13px}
+.scrintro .sibtns [data-sihow]{background:var(--hull);border-color:var(--hull);color:#F2EFE4}
+.scrintro.parked{margin:2px 10px 0;padding:0;border:none;background:none}
+.scrintro .sipark{display:flex;align-items:center;gap:8px;min-height:30px;padding:2px 0;
+  color:var(--muted);font-size:13.5px;font-weight:600}
+.scrintro .sipark .sii{position:static;flex:0 0 auto;width:18px;height:18px;font-size:12.5px;line-height:18px}
+/* The Daily Log's main photo as a slideshow (ML480) */
+.heroshow{position:relative;display:grid}
+.heroshow img{grid-area:1/1;opacity:0;transition:opacity .9s ease;pointer-events:none}
+.heroshow img.on{opacity:1;pointer-events:auto}
+.herodots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.herodots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.herodots i.on{background:#fff}
+@media (prefers-reduced-motion:reduce){.heroshow img{transition:none}}
+/* Nudge (ML481) */
+.gmnrow{display:flex;align-items:center;border-bottom:1px solid #F0EEE7}
+.card .gmnrow:last-child{border-bottom:none}
+.gmnrow>.pplrow{flex:1 1 auto;min-width:0;border-bottom:none}
+.gmnudge{flex:0 0 auto;min-height:34px;padding:0 13px;margin:0 10px 0 0;border-radius:999px;
+  background:#2E7D4F;color:#fff;font-weight:700;font-size:14px}
+.lkstatus .gmnudge,.pdstatus .gmnudge,.cgsay .gmnudge,.bgsay .gmnudge{min-height:0;padding:.15em .75em;
+  margin:0 0 0 .3em;font-size:.86em;line-height:1.35;vertical-align:baseline}
+.gmnudgebox.gmnfixed{position:fixed;z-index:90}
+.gmnwho{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:0 0 12px}
+.gmnwho>b{min-width:64px}
+.gmnwho .sendways{flex:1 1 190px;margin:0}
+.gmnwho small{flex:1 1 190px;color:var(--muted);font-size:14px;line-height:1.35}
 .setrow.cmprow{align-items:flex-start;border-bottom:1px solid var(--rule)}
 .setrow.cmprow:last-of-type{border-bottom:none}
 .setrow.fieldrow{flex-wrap:wrap;align-items:center;
@@ -5772,7 +5807,17 @@ async function openSettings(goTo){
         the week&rsquo;s menu has a dinner planned.</dd></div>
       <div class="checks" style="padding:0 14px 14px"><label>
         <input type="checkbox" id="rcpTodayOn" ${RCP_PREFS.today?'checked':''}>
-        Suggest a recipe on Today</label></div>`,
+        Suggest a recipe on Today</label></div>
+      <div class="field"><dd style="color:var(--muted);font-size:15px">
+        <strong>What each screen is for</strong>: a short note at the top of
+        every screen, with a button to how that screen works. <em>Park</em>
+        folds it down to one line; <em>Hide for good</em> takes it off that screen.</dd></div>
+      <div class="checks" style="padding:0 14px 14px"><label>
+        <input type="checkbox" id="introOn" ${SCR_INTRO.off?'':'checked'}>
+        Say what each screen is for</label></div>
+      ${SCR_INTRO.hide.length||SCR_INTRO.park.length?`<div class="setadd" style="padding-top:0"><button class="btn" id="introBack"
+        style="border:1.5px solid var(--rule)">Bring back the ${SCR_INTRO.hide.length+SCR_INTRO.park.length===1?'one':SCR_INTRO.hide.length+SCR_INTRO.park.length}
+        you hid or parked</button></div>`:''}`,
     people: `${peopleRows()}<div class="field"><dd>Accounts are created in the Supabase dashboard
         under Authentication &rsaquo; Users, then given group access with one line of
         SQL. That cannot be done here safely \u2014 it needs an admin key which must
@@ -5944,6 +5989,12 @@ async function openSettings(goTo){
   const wo=$('wxOn');
   if(wo) wo.onchange=async()=>{ WX_OFF=!wo.checked; await saveTiles();
     toast(WX_OFF?'No weather on Today':'Today will show the weather'); };
+  const io=$('introOn');
+  if(io) io.onchange=async()=>{ SCR_INTRO={...SCR_INTRO, off:!io.checked}; scrIntroPaint();
+    toast(SCR_INTRO.off?'No notes on the screens':'Each screen will say what it is for'); await saveTiles(); };
+  const ib=$('introBack');
+  if(ib) ib.onclick=async()=>{ SCR_INTRO={...SCR_INTRO, hide:[], park:[]}; scrIntroPaint();
+    toast('All back'); await saveTiles(); openSettings(true); };
   $('setBody').querySelectorAll('[data-menustar]').forEach(b=>b.onclick=()=>
     menuStar(b.dataset.menustar, ()=>openSettings()));
   const ba=$('briefAgain');
@@ -6072,6 +6123,13 @@ function openHelp(where){
   takes it off — nothing is deleted, and you can add it back from the dashed
   square at the end. Each screen takes its tile's colour, so changing a tile
   changes the bar at the top of that screen too. Your arrangement is yours alone.</p>
+  <p><strong>What each screen is for.</strong> Every screen a tile opens starts
+  with a short note saying what it is for, and a <strong>How this screen
+  works</strong> button that opens this help at the right place.
+  <strong>Park</strong> folds the note down to one line, which you tap to open it
+  again; <strong>Hide for good</strong> takes it off that screen. Settings
+  &rsaquo; Home screen brings back any you have hidden, or turns them all off.
+  It is the same on every phone you sign in on.</p>
 
   <h4 id="h-money">Finances</h4>
   <p>A cashbook. A <strong>transaction</strong> is the whole event &mdash; a shop
@@ -6929,6 +6987,13 @@ function openHelp(where){
   tap it to play. They don&rsquo;t start one of their own: that would make two
   games, each waiting for the other. New game asks first if you already have a
   game going with the same people.</p>
+  <p><strong>Nudge:</strong> when a game is waiting for somebody else, a green
+  <strong>Nudge</strong> button sits beside it under Games &rsaquo; Going on, and
+  beside whose turn it is in the game itself. It opens WhatsApp or Messages with
+  a note saying it is their turn, and a link to the app, for you to send. It
+  uses their phone number under Settings &rsaquo; The app &rsaquo; People who can
+  sign in, or the mobile on their card in Contacts. Pounds, Cargo and
+  Backgammon have it too.</p>
   <p><strong>Each roll:</strong> whoever is rolling throws all six dice. Everyone
   may mark the total of the two white dice, in any one row. The roller may also
   add one white die to one coloured die and mark that in the row of that colour.
@@ -7447,6 +7512,11 @@ function openHelp(where){
   aboard. Drop a pin, or use Find. They stay empty unless you use them, and
   never carry over to the next day &mdash; being away is not the usual state of
   things. The button inside clears one again.</p>
+  <p><strong>The main photo</strong> sits at the top of Where. When the day has
+  more than one photo it becomes a slideshow: it starts by itself and fades to
+  the next one every few seconds, with dots underneath to say which one is
+  showing. Tap it to see that photo full size. The first photo under Photos
+  comes first; tap &#9733; on another to put that one first.</p>
   <p>Filling in a day follows the same section order as Settings, and anything
   you have turned off is left out. What is already stored in a section you have
   turned off stays as it is.</p>
@@ -11021,6 +11091,36 @@ let LOG_OPEN={};
 try{ LOG_OPEN=JSON.parse(localStorage.getItem('logopen')||'{}'); }catch(e){}
 function rememberOpen(){ try{ localStorage.setItem('logopen',JSON.stringify(LOG_OPEN)); }catch(e){} }
 
+/* The day's main photo as a slideshow (ML480). With two photos or more
+   each fades to the next by itself, every few seconds, round and round;
+   the dots say which is showing, and a tap opens that one full size. It
+   stops when the Daily Log is put away, and a redraw of the same day
+   carries on from the photo it was on. */
+const LOG_HERO_MS=4000;
+let LOG_HERO={date:null, i:0, t:null};
+function logHeroHtml(shots){
+  if(!shots.length) return '';
+  if(shots.length===1) return `<div class="hero"><img src="${esc(SIGNED[shots[0].path])}" alt=""
+      data-big="${esc(shots[0].path)}" loading="lazy"></div>`;
+  const at=LOG_HERO.date===LOG_DATE&&LOG_HERO.i<shots.length?LOG_HERO.i:0;
+  return `<div class="hero heroshow" id="logHero" role="img" aria-label="The day’s ${shots.length} photos, one after another">
+    ${shots.map((p,i)=>`<img src="${esc(SIGNED[p.path])}" alt="" data-big="${esc(p.path)}"${i===at?' class="on"':''}>`).join('')}
+    <span class="herodots" aria-hidden="true">${shots.map((p,i)=>`<i${i===at?' class="on"':''}></i>`).join('')}</span></div>`;
+}
+function logHeroRun(){
+  clearInterval(LOG_HERO.t); LOG_HERO.t=null;
+  const h=$('logHero'); if(!h) return;
+  const pics=[...h.querySelectorAll('img')], dots=[...h.querySelectorAll('.herodots i')];
+  LOG_HERO.date=LOG_DATE; LOG_HERO.i=Math.max(0,pics.findIndex(x=>x.classList.contains('on')));
+  LOG_HERO.t=setInterval(()=>{
+    if(!h.isConnected||$('log').classList.contains('hidden')){ clearInterval(LOG_HERO.t); LOG_HERO.t=null; return; }
+    if(document.hidden) return;
+    LOG_HERO.i=(LOG_HERO.i+1)%pics.length;
+    pics.forEach((x,i)=>x.classList.toggle('on',i===LOG_HERO.i));
+    dots.forEach((x,i)=>x.classList.toggle('on',i===LOG_HERO.i));
+  },LOG_HERO_MS);
+}
+
 function renderLog(){
   const e=logEntry(LOG_DATE);
   $('logPick').textContent=dayLabelShort(LOG_DATE);
@@ -11043,7 +11143,7 @@ function renderLog(){
       ${logCanEdit()?`<div class="setadd"><button class="btn primary" id="logStart">Start this day</button></div>`:''}</div>`;
     const ls=$('logStart'); if(ls) ls.onclick=()=>editLog(LOG_DATE);
     wireLogWho();
-    killMaps(); return;
+    killMaps(); logHeroRun(); return;
   }
 
   const svc=[e.diesel&&'diesel',e.coal&&'coal',e.lpg_gas&&'gas',
@@ -11065,10 +11165,9 @@ function renderLog(){
           ${p.where?esc(p.where)+'<br>':''}<span style="font-weight:400;color:var(--muted)">
           ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)} &rsaquo;</span></button></dd></div>`;
       const run=stayRun(LOG_DATE);
-      const hero=logHidden().includes('photos') ? null
-        : arr(e.photos).find(p=>SIGNED[p.path]);
-      return (hero?`<div class="hero"><img src="${esc(SIGNED[hero.path])}" alt=""
-          data-big="${esc(hero.path)}" loading="lazy"></div>`:'')
+      const shots=logHidden().includes('photos') ? []
+        : arr(e.photos).filter(p=>SIGNED[p.path]);
+      return logHeroHtml(shots)
         + R(esc(e.stay_label||'Stayed'),esc(e.boat_address))
         + (run ? R('Days here', run.days+(run.days>1
             ? ' \u2014 since '+dayLabel(run.from) : '')) : '')
@@ -11176,6 +11275,7 @@ function renderLog(){
     const [la,ln]=b.dataset.maps.split(','); openInMaps(la,ln); });
   $('logBody').querySelectorAll('[data-big]').forEach(img=>
     img.onclick=()=>lightbox(SIGNED[img.dataset.big]));
+  logHeroRun();
   $('logBody').querySelectorAll('[data-rmlogphoto]').forEach(b=>
     b.onclick=ev=>{ ev.stopPropagation(); removeLogPhoto(b.dataset.rmlogphoto); });
   $('logBody').querySelectorAll('[data-mainphoto]').forEach(b=>
@@ -17368,7 +17468,7 @@ function renderGames(){
         <button class="btn" id="bgHow" ${how}>How to play</button>${res('bg')}</div></div>
     ${GAMES_FAILED?`<div class="card"><div class="field"><dd style="color:var(--red)">Could not
       fetch the games just now. Nothing is lost: try the refresh button.</dd></div></div>`:''}
-    ${going.length||appLine||between.length?`<p class="dsec">Going on</p><div class="card">${appLine}${going.map(lkGameLine).join('')}${between.map(gmMatchHtml).join('')}</div>`:''}
+    ${going.length||appLine||between.length?`<p class="dsec">Going on</p><div class="card">${appLine}${going.map(gmGoingLine).join('')}${between.map(gmMatchHtml).join('')}</div>`:''}
     ${!GAMES_READY||GAMES_FAILED?'':!mine.length&&!appLine?'<p class="empty">No games yet. New game starts one.</p>'
       :!going.length&&!appLine&&!between.length?'<p class="empty">No games going on. Each game&rsquo;s Results has its finished ones.</p>':''}`;
   $('lkNew').onclick=()=>lkNewGame();
@@ -17394,6 +17494,75 @@ function gmWireList(b, again){
     GM_OPEN.set(x.dataset.gmmatch, x.getAttribute('aria-expanded')!=='true'); again(); });
   b.querySelectorAll('[data-gmnext]').forEach(x=>x.onclick=()=>gmNext(Number(x.dataset.gmnext), x.dataset.kind));
 }
+
+/* ---------- Nudge (ML481) ----------
+   When a game is waiting for someone else, Nudge (beside it under Going
+   on, and beside whose turn it is in the game) opens WhatsApp or Messages
+   with a line saying it is their turn and a link to the app, for you to
+   send. The number is theirs under People who can sign in, or failing
+   that the mobile on their card in Contacts. The app sends nothing itself. */
+const GM_APP_LINK=START_LINK.replace(/start\.html$/,'');
+// Who a game is waiting for, other than you. Loxx: whoever is to roll the
+// phone's dice, or once you have tapped Done, whoever has not.
+function gmWaitingOn(g){
+  if(!g||g.status!=='playing') return [];
+  const me=lkMe(g.id); if(!me) return [];
+  const ps=lkPlayers(g.id), r=lkRoller(g);
+  if(gmKind(g)==='lockkeeper'){
+    if(lkNoDice(g)) return r&&r!==ME.id?[r]:[];
+    if(!lkDoneThisRoll(g,me)) return [];
+    return ps.filter(p=>p.user_id!==ME.id&&!lkDoneThisRoll(g,p)).map(p=>p.user_id);
+  }
+  return r&&r!==ME.id&&ps.some(p=>p.user_id===r)?[r]:[];
+}
+const gmNudgeBtn = g => gmWaitingOn(g).length
+  ? ` <button type="button" class="gmnudge" data-gmnudge="${esc(g.id)}">Nudge</button>` : '';
+function gmGoingLine(g){
+  const line=lkGameLine(g), who=gmWaitingOn(g);
+  if(!line||!who.length) return line;
+  return `<div class="gmnrow">${line}<button type="button" class="gmnudge" data-gmnudge="${esc(g.id)}"
+    aria-label="Nudge ${esc(lkAnd(who.map(lkWho)))}">Nudge</button></div>`;
+}
+function gmNudgeWays(u){
+  if(!u) return {};
+  const w=u.phone?sendTyped(u.phone):{};
+  if(w.whatsapp||w.text) return {whatsapp:w.whatsapp, text:w.text};
+  const c=personContact(u), b=c?bdayWays(c):{};
+  return {whatsapp:b.whatsapp, text:b.text};
+}
+function gmNudgeWords(g,uid){
+  const first=String(lkWho(uid)).trim().split(/\s+/)[0]||'there', name=GM_NAMES[gmKind(g)]||'the game';
+  return 'Hi '+first+', '+(gmKind(g)==='lockkeeper'?name+' is waiting for you':'it’s your turn in '+name)+'. '+GM_APP_LINK;
+}
+function gmNudge(id,from){
+  const g=lkGame(id), who=gmWaitingOn(g);
+  document.querySelectorAll('.gmnudgebox').forEach(x=>x.remove());
+  if(!who.length){ toast('Nobody to nudge just now'); return; }
+  const host=(from&&from.closest&&from.closest('.lkstage,.bgstage'))||document.body;
+  const box=document.createElement('div');
+  box.className='lkask gmnudgebox'+(host===document.body?' gmnfixed':'');
+  box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Nudge');
+  box.innerHTML=`<div class="lkaskin"><p><b>Nudge ${esc(lkAnd(who.map(lkWho)))}</b> to play. WhatsApp or
+    Messages opens with a note ready for you to send.</p>
+    ${who.map(uid=>{ const ways=gmNudgeWays(USERS.find(x=>x.id===uid)), t=gmNudgeWords(g,uid);
+      const a=(way,label)=>ways[way]?`<a class="sendway" data-gmnway="${way}" href="${esc(sendLink(ways,way,t))}"${
+        way==='whatsapp'?' target="_blank" rel="noopener"':''}>${label}</a>`:'';
+      return `<div class="gmnwho"><b>${esc(lkWho(uid))}</b>${ways.whatsapp||ways.text
+        ?`<div class="sendways">${a('whatsapp','WhatsApp')}${a('text','Text')}</div>`
+        :`<small>No phone number for them yet. Put one in under Settings &rsaquo; The app &rsaquo;
+          People who can sign in.</small>`}</div>`; }).join('')}
+    <div class="lkaskbtns"><button type="button" class="lkback" data-gmnshut>Cancel</button></div></div>`;
+  const shut=()=>box.remove();
+  box.querySelector('[data-gmnshut]').onclick=shut;
+  box.querySelectorAll('[data-gmnway]').forEach(x=>x.addEventListener('click',()=>setTimeout(shut,60)));
+  box.onclick=ev=>{ if(ev.target===box) shut(); };
+  host.appendChild(box);
+}
+// Caught on the way down, so a status line's own tap never sees it.
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest&&ev.target.closest('[data-gmnudge]'); if(!b) return;
+  ev.preventDefault(); ev.stopPropagation(); gmNudge(Number(b.dataset.gmnudge),b);
+},true);
 
 /* ---------- Results (ML472) and deleting games (ML473) ----------
    Each game's finished games, in their matches, on a screen of their own,
@@ -17724,10 +17893,10 @@ function lkStatus(g,me){
   if(g.status!=='playing') return 'Game over: '+(g.end_reason||'ended');
   const r=lkRoller(g), done=lkDoneThisRoll(g,me);
   const waiting=lkPlayers(g.id).filter(p=>!lkDoneThisRoll(g,p)&&p.user_id!==ME.id).map(p=>lkWho(p.user_id));
-  if(done) return waiting.length?'Waiting for '+lkAnd(waiting):'Passing the dice on…';
+  if(done) return waiting.length?'Waiting for '+lkAnd(waiting)+gmNudgeBtn(g):'Passing the dice on…';
   // The phone's dice (ML203): short words, as the dice sit beside them.
   if(lkNoDice(g)) return r===ME.id?'<b>Your roll.</b> Tap Roll.'
-    :'<b>'+esc(lkWho(r))+' is rolling.</b> Waiting for the dice.';
+    :'<b>'+esc(lkWho(r))+' is rolling.</b> Waiting for the dice.'+gmNudgeBtn(g);
   const v=lkDice(g);
   const s=lkSheet(me.sheet);
   const closing=LK_ROWS.filter(x=>lkClosed(g,x.c)&&!lkClosedBefore(g,x.c)&&!s.locked.includes(x.c))
@@ -18588,8 +18757,8 @@ function pdStatus(g,d){
   const at=' <span class="pdround">Round '+round+' of 13</span>';
   if(r!==ME.id){
     const who=esc(lkWho(r));
-    if(!d.rolls) return '<b>'+who+'’s turn.</b> Waiting for them to roll.'+at;
-    return '<b>'+who+'’s turn:</b> roll '+d.rolls+' of 3.'+(real&&!full?' Typing in the dice…':'')+at;
+    if(!d.rolls) return '<b>'+who+'’s turn.</b> Waiting for them to roll.'+gmNudgeBtn(g)+at;
+    return '<b>'+who+'’s turn:</b> roll '+d.rolls+' of 3.'+(real&&!full?' Typing in the dice…':'')+gmNudgeBtn(g)+at;
   }
   const you=ps.length>1?'<b>Your turn.</b> ':'';
   if(!d.rolls) return you+(real?'Roll the five dice on the table, then tap the numbers they show.'
@@ -19288,7 +19457,7 @@ function cgStatus(g,mine,m){
   if(CG_SWAP) return '<b>Swapping.</b> Tap the letters to put back in the bag, then Swap.';
   if(!mine){
     const who=esc(lkWho(lkRoller(g)));
-    return '<b>'+who+'’s turn.</b> Waiting for them to play.';
+    return '<b>'+who+'’s turn.</b> Waiting for them to play.'+gmNudgeBtn(g);
   }
   if(!CG_PUT.length) return '<b>Your turn.</b> '+(CG_SEL!=null?'Now tap a square.':'Tap a letter, then a square.');
   if(!m.ok) return '<span class="bad">'+esc(m.why)+'</span>';
@@ -20404,9 +20573,10 @@ function bgStatus(v,t){
   if(!v.playing) return '';
   if(BG_AUTO===String(v.id)&&v.turn===v.seat&&bd.offer==null) return '<b>Auto bear-off.</b> '+(bd.dice?'Moving for you…':'Rolling for you…');
   if(v.turn!==v.seat){
-    if(bd.offer===v.seat) return '<b>You have doubled.</b> Waiting for '+esc(v.app?'the app':v.them)+' to take or drop.';
+    const nudge=v.app?'':gmNudgeBtn(lkGame(v.id));
+    if(bd.offer===v.seat) return '<b>You have doubled.</b> Waiting for '+esc(v.app?'the app':v.them)+' to take or drop.'+nudge;
     if(v.app) return '<b>The app is thinking…</b>';
-    return '<b>'+esc(them)+'’s turn.</b> '+(bd.dice?'Rolled '+bd.dice.join('-')+'.':'Waiting for them to roll.');
+    return '<b>'+esc(them)+'’s turn.</b> '+(bd.dice?'Rolled '+bd.dice.join('-')+'.':'Waiting for them to roll.')+nudge;
   }
   if(bd.offer!=null) return '<b>'+esc(them)+' doubles to '+c*2+'.</b> Take, and play on for '+c*2+', or drop, and lose '+c+'.';
   if(!bd.dice){
@@ -25761,6 +25931,7 @@ function loadTiles(){
   NOT_SAME = arr(saved&&saved.notsame).filter(x=>typeof x==='string');
   NOT_PAIR = arr(saved&&saved.notpair).filter(x=>typeof x==='string');
   SLD_HIDE = arr(saved&&saved.sldhide).filter(x=>typeof x==='string');
+  SCR_INTRO = scrIntroFrom(saved); scrIntroPaint();
   applyHomeBg();
   if(!list||!list.length){ TILES=defaultTiles(); return; }
   TILES=list.filter(t=>t&&TILE_DEST[t.dest]).map(t=>({
@@ -25779,7 +25950,7 @@ function loadTiles(){
 async function saveTiles(){
   const blob={tiles:TILES, hidden:TILES_HIDDEN, bg:HOME_BG, brief:BRIEF_ON, hidegone:HIDE_GONE,
               backup:BACKUP_DONE, bsky:BSKY_OWN, bskyoff:BSKY_OFF, wxoff:WX_OFF, menuof:MENU_OF, links:LINK_PREFS,
-              recipes:RCP_PREFS, notsame:NOT_SAME, notpair:NOT_PAIR, sldhide:SLD_HIDE,
+              recipes:RCP_PREFS, notsame:NOT_SAME, notpair:NOT_PAIR, sldhide:SLD_HIDE, intro:SCR_INTRO,
               tax:String(TAX_START.m+1).padStart(2,'0')+'-'+String(TAX_START.d).padStart(2,'0')};
   // Taken as saved straight away, so going Home while it is still on its way
   // can't put back what was there before (found 23 Nov 2026 with ML386's ticks).
@@ -25787,6 +25958,81 @@ async function saveTiles(){
   const {error}=await sb.from('profiles').update({home_tiles:blob}).eq('id',ME.id);
   if(error){ toast('Could not save the home screen'); console.error(error); return; }
 }
+
+/* What each screen is for (ML479). A short note under the bar of every
+   screen a tile opens, with How this screen works (its help), Park (folds
+   it down to one line, which opens it again) and Hide for good (Settings >
+   Home screen brings them back). Kept with the home screen's settings, so
+   it is the same on every phone you sign in on. */
+let SCR_INTRO={hide:[], park:[], off:false};
+const SCR_INTRO_AT=[
+  ['contacts','app','Everyone you know, in one address book: names, numbers, addresses, birthdays, boats and pets. Search for anyone, or send a copy of a contact to someone else.'],
+  ['log','log','Record your daily activities, your overnight location, highlight images from the day, visited attractions, medication etc.'],
+  ['diary','diary','Your appointments and to-dos, with reminders, regular jobs and the ASAP list, so nothing gets forgotten.'],
+  ['shop','shop','Shopping lists, one for each shop. Share a list so others can add to it and tick things off.'],
+  ['where','where','Where the people sharing their position with you are, on a map. Share where you are for a few hours at a time.'],
+  ['wish','wish','Ideas and wishes for this app. Add your own, and follow each one from Idea to Done.'],
+  ['links','links','An area to store links to your favourite websites, so you can find them again on any phone and share them.'],
+  ['io','io','Bring contacts in from a phone, Google or a spreadsheet, and save a copy of your whole address book.'],
+  ['settings','settings','Change how the app looks and works for you, with a card for each part of the app.'],
+  ['offers','offers','Contacts other people have sent you. Keep the ones you want in your own address book.'],
+  ['chats','chats','Messages between the people who use this app, with a group for everyone and Notices to read.'],
+  ['money','money','Your cashbook: accounts, spending and income, split by what the money was for, with reports and bank statements to check against.'],
+  ['jig','jig','Barry’s photographs as jigsaw puzzles. Pick a picture, choose how many pieces, and play.'],
+  ['games','games','Dice, word and board games to play together, each on your own phone, or on your own.'],
+  ['recipes','recipes','The family cookbook: everyone’s recipes in one place, with a menu for the week and a step-by-step view for cooking.'],
+  ['stuff','stuff','The things you own and the papers that go with them: vehicles, boats, insurance, documents and cards.'],
+  ['books','books','Books you love, are reading, or want to read next. Scan the barcode to add one.'],
+  ['tv','tv','Films and TV series you’ve watched, are watching, or want to watch.'],
+  ['music','music','Your favourite playlists, albums, songs, artists and stations from Spotify or BBC Sounds, as big pictures to tap.'],
+  ['pods','pods','Your favourite podcasts, with their newest episodes, ready to play.'],
+  ['tml','tml','Your life as coloured lines, from the day you were born to today: where you lived, and whatever else you want to mark.'],
+  ['fam','fam','Your family tree: ancestors above, descendants below, with the details of each person.'],
+  ['sld','sld','Your photos as a full-screen slideshow, at random or by date, upright or sideways.']];
+function scrIntroFrom(saved){
+  const v=(saved&&saved.intro&&typeof saved.intro==='object')?saved.intro:{};
+  const keys=x=>arr(x).filter(k=>typeof k==='string');
+  return {hide:keys(v.hide), park:keys(v.park), off:v.off===true};
+}
+function scrIntroHtml(key,text){
+  if(SCR_INTRO.park.includes(key)) return `<button type="button" class="sipark" data-siopen="${key}"
+    aria-expanded="false"><span class="sii" aria-hidden="true">i</span>What this screen is for</button>`;
+  return `<span class="sii" aria-hidden="true">i</span><p>${esc(text)}</p>
+    <div class="sibtns"><button type="button" data-sihow="${key}">How this screen works</button><button
+      type="button" data-sipark="${key}">Park</button><button type="button" data-sigone="${key}">Hide for good</button></div>`;
+}
+function scrIntroPaint(){
+  SCR_INTRO_AT.forEach(([key,host,text])=>{
+    const h=$(host); if(!h) return;
+    let box=h.querySelector(':scope > .scrintro');
+    if(SCR_INTRO.off||SCR_INTRO.hide.includes(key)){ if(box) box.remove(); return; }
+    if(!box){
+      const after=host==='app'?$('topbar'):h.querySelector(':scope > .sheetbar');
+      if(!after) return;
+      box=document.createElement('div'); box.className='scrintro';
+      box.setAttribute('role','note'); box.dataset.intro=key;
+      after.after(box);
+    }
+    box.classList.toggle('parked',SCR_INTRO.park.includes(key));
+    box.innerHTML=scrIntroHtml(key,text);
+  });
+}
+async function scrIntroSet(key,how){
+  const drop=list=>list.filter(k=>k!==key);
+  if(how==='park') SCR_INTRO={...SCR_INTRO, park:drop(SCR_INTRO.park).concat(key)};
+  if(how==='open') SCR_INTRO={...SCR_INTRO, park:drop(SCR_INTRO.park)};
+  if(how==='gone') SCR_INTRO={...SCR_INTRO, park:drop(SCR_INTRO.park), hide:drop(SCR_INTRO.hide).concat(key)};
+  scrIntroPaint();
+  if(how==='gone') toast('Hidden for good. Settings › Home screen brings it back');
+  await saveTiles();
+}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest&&ev.target.closest('[data-sihow],[data-sipark],[data-sigone],[data-siopen]');
+  if(!b) return;
+  const d=b.dataset;
+  if(d.sihow){ openHelp(d.sihow==='offers'?'sharing':d.sihow); return; }
+  scrIntroSet(d.sipark||d.sigone||d.siopen, d.sipark?'park':d.sigone?'gone':'open');
+});
 
 // One notice, once, so nobody has to be told by hand what changed.
 const NOTICE_KEY='notice-sharing-1';
@@ -25923,7 +26169,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.03.1';
+const APP_VERSION='2026.12.04.1';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){

@@ -1,6 +1,14 @@
 {
-  "version": "2026.12.03.1",
+  "version": "2026.12.04.1",
   "history": [
+    {
+      "version": "2026.12.04.1",
+      "changes": [
+        "Every screen says what it is for, with How this screen works, Park and Hide for good.",
+        "Daily Log: a day with more than one photo shows them as a slideshow at the top of Where.",
+        "Games: a Nudge button opens WhatsApp or Messages to tell someone it’s their turn."
+      ]
+    },
     {
       "version": "2026.12.03.1",
       "changes": [

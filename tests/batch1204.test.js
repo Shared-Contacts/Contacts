@@ -51,7 +51,7 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|
     const before = x && x.previousElementSibling;
     return { k, x: !!x, under: !!before && (h === 'app' ? before.id === 'topbar' : before.classList.contains('sheetbar')),
       said: !!x && x.querySelector('p').textContent === t, key: x && x.dataset.intro }; }));
-  ok('a note on each of the 23 screens a tile opens, straight under its bar, saying what it is for', boxes.length === 23
+  ok('a note on each of the 24 screens a tile opens, straight under its bar, saying what it is for (Lists, the 24th, came on 4 Dec 2026)', boxes.length === 24
     && boxes.every(x => x.x && x.under && x.said && x.key === x.k), JSON.stringify(boxes.filter(x => !(x.x && x.under && x.said))));
   ok('  every tile that opens a screen has one (Multi Select, Menu and Alarm do not open screens)', await ev(() =>
     Object.keys(TILE_DEST).filter(k => !['pick', 'menu', 'alarm'].includes(k)).every(k => SCR_INTRO_AT.some(x => x[0] === k))));
@@ -108,7 +108,7 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|
   ok('unticking it takes the notes off every screen, Contacts too', await ev(() => !document.querySelector('.scrintro'))
     && (await saved()).off === true);
   await ev(() => { const x = $('introOn'); x.checked = true; x.dispatchEvent(new Event('change')); }); await settle(300);
-  ok('  ticking it puts them back', await ev(() => document.querySelectorAll('.scrintro').length === 23) && (await saved()).off === false);
+  ok('  ticking it puts them back', await ev(() => document.querySelectorAll('.scrintro').length === 24) && (await saved()).off === false);
   await ev(() => { $('settings').classList.add('hidden'); lockBackground(); });
 
   console.log('\nThe same on every phone');
@@ -117,7 +117,7 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|
     !$('log').querySelector('.scrintro') && $('games').querySelector('.scrintro').classList.contains('parked')
     && !$('shop').querySelector('.scrintro').classList.contains('parked')));
   await ev(() => { MY_PROFILE = { ...MY_PROFILE, home_tiles: { ...(MY_PROFILE.home_tiles || {}), intro: 'rubbish' } }; loadTiles(); });
-  ok('  settings it cannot read leave every note showing', await ev(() => document.querySelectorAll('.scrintro:not(.parked)').length === 23));
+  ok('  settings it cannot read leave every note showing', await ev(() => document.querySelectorAll('.scrintro:not(.parked)').length === 24));
   await ev(() => { MY_PROFILE = { ...MY_PROFILE, home_tiles: { ...(MY_PROFILE.home_tiles || {}), intro: undefined } }; loadTiles(); });
 
   console.log('\nOn small and big phones');

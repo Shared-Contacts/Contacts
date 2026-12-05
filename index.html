@@ -2097,6 +2097,16 @@ label.rcping input{display:inline-block;width:22px;height:22px;margin:1px 0 0;fl
   font-size:18px;color:var(--hull)}
 .aislerow button:disabled{opacity:.3}
 .aislerow button.ax{color:var(--red)}
+.chkrow{align-items:center;cursor:pointer}
+.chkrow .grip{padding:4px 2px}
+.chkrow .chkchev{flex:0 0 auto;color:var(--muted);font-size:26px;line-height:1}
+.chkit{align-items:center}
+.chkit .grip{padding:4px 0;margin-right:-4px}
+.chkit div.mid{cursor:pointer}
+.chkit .t{overflow-wrap:anywhere}
+.linkrow .grip{padding:2px 0}
+.linkrow div.to{cursor:pointer}
+.lnkback{color:var(--hull);font-weight:600;text-decoration:underline;font-size:15px;padding:4px 0}
 .sthumb{flex:0 0 44px;width:44px;height:44px;object-fit:cover;border-radius:6px;background:#F0EEE7;
   margin-right:6px;align-self:center}
 .sthumb.right{flex-basis:52px;width:52px;height:52px;margin:0 0 0 6px}
@@ -2639,6 +2649,19 @@ input.tmlkname{width:0;flex:1 1 auto;padding:9px 10px;border:1.5px solid var(--r
   <button class="fab sheetfab" id="shopAdd" aria-label="Add a shopping list">+</button>
 </div>
 
+<div id="lists" class="sheet hidden">
+  <div class="sheetbar"><button class="bt" data-home="lists" aria-label="Home screen" title="Home screen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.4 4.2 2.6 12l7.8 7.8 1.9-1.9-4.6-4.6H21v-2.6H7.7l4.6-4.6z"/></svg></button><button class="bt" id="lstMenu" data-menu="lists" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <span class="title">Lists</span><span class="bartools"><button class="bt" data-barref="1" aria-label="Refresh Data and Images" title="Refresh Data and Images"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5V9H15"/></svg></button></span></div>
+  <div class="sheetbody" id="lstBody"></div>
+  <button class="fab sheetfab" id="lstAdd" aria-label="Make a new list">+</button>
+</div>
+
+<div id="chkList" class="sheet hidden">
+  <div class="sheetbar"><button id="chkListBack">Back</button>
+    <span class="title" id="chkListTitle">List</span><button id="chkListName">Rename</button></div>
+  <div class="sheetbody" id="chkListBody"></div>
+</div>
+
 <div id="where" class="sheet hidden">
   <div class="sheetbar"><button class="bt" data-home="where" aria-label="Home screen" title="Home screen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.4 4.2 2.6 12l7.8 7.8 1.9-1.9-4.6-4.6H21v-2.6H7.7l4.6-4.6z"/></svg></button><button class="bt" id="whereMenu" data-menu="where" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <span class="title">Where we are</span><span class="bartools"><button class="bt" data-barref="1" aria-label="Refresh Data and Images" title="Refresh Data and Images"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5V9H15"/></svg></button></span></div>
@@ -2881,7 +2904,7 @@ const arr = v => Array.isArray(v) ? v : [];
 
 const SHEET_IDS=['detail','editor','settings','menu','help','verSheet','brief','invite','diary','itemEd','rtEd','log',
   'logEd','where','wish','links','music','pods','podEps','recipes','recipe','recipeEd','ideas','cook','weekMenu',
-  'shop','io','offers','chats','chat',
+  'shop','lists','chkList','io','offers','chats','chat',
   'money','moneyEd','recon','moneyImp','pairs','reports','jig','jigPlay','games','gmRes','lkPlay','pdPlay','cgPlay','bgPlay','stuff','stuffView','stuffEd',
   'books','bookView','bookEd','tv','tvShow','tvEd','tml','tmlEd','tmlKeys','sld','sldTheme','fam','famPerson','famImp'];
 function sheetsOpen(){
@@ -3708,6 +3731,8 @@ async function refreshAll(){
   await refreshPhotos(true);
   if(!$('home').classList.contains('hidden')) renderHome();
   if(!$('links').classList.contains('hidden')){ await loadLinks(); renderLinks(); }
+  if(!$('lists').classList.contains('hidden')||!$('chkList').classList.contains('hidden')){ await chkLoad(); renderLists();
+    if(!$('chkList').classList.contains('hidden')) renderChkList(); }
   if(tunesOpen().length){ await loadLinks(); renderTunes(); }
   if(!$('podEps').classList.contains('hidden')&&EP_CUR) await openEps(EP_CUR,true);
   if(!$('recipes').classList.contains('hidden')){ await loadRecipes(); renderRecipes();
@@ -4099,12 +4124,61 @@ function linksFor(id){
   LINKS.forEach(l=>{
     const k=KINDS.find(x=>x.name===l.kind);
     if(l.from_contact===id)out.push({id:l.id,label:l.kind,other:l.to_contact,
-      owned:true,pinned:l.pinned,on_tile:l.on_tile});
+      owned:true,pinned:l.pinned,on_tile:l.on_tile,kind:l.kind,made:l.created_at,fam:l.family});
     else if(l.to_contact===id)out.push({id:l.id,label:k?k.inverse_name:l.kind,
-      other:l.from_contact,owned:false,pinned:l.pinned,on_tile:l.on_tile});
+      other:l.from_contact,owned:false,pinned:l.pinned,on_tile:l.on_tile,kind:l.kind,made:l.created_at,fam:l.family});
   });
   return out;
 }
+
+/* Connections in order (ML485). Friends, colleagues, moored near and the
+   like at the top, kind by kind as Settings has them and the newest first;
+   then partners (the newest first, by the wedding date where there is one),
+   their children and their brothers and sisters (the youngest first), and
+   their parents at the bottom. Hold one and slide it to change the order.
+   That order is yours alone, kept with the home screen settings, so it works
+   on any contact; the Family Tree keeps its own. */
+const LINK_BACK={parent:'child', child:'parent', partner:'partner', sibling:'sibling'};
+const LINK_RANK={partner:1, parent:2, sibling:3, child:4};
+let LINK_ORDER={};
+function linkOrderFrom(saved){
+  const v=saved&&saved.linkorder, out={};
+  if(v&&typeof v==='object'&&!Array.isArray(v)) Object.keys(v).forEach(k=>{
+    const ids=arr(v[k]).map(Number).filter(n=>Number.isInteger(n)&&n>0);
+    if(/^\d+$/.test(k)&&ids.length) out[k]=ids; });
+  return out;
+}
+// The role of the other person, as this contact sees it: 'parent' means
+// this contact is the parent, so the other is their child.
+function linkRole(l){ const r=famRole(l.kind); return r?(l.owned?r:LINK_BACK[r]):null; }
+function linkSort(cid,links){
+  const kindAt=label=>{ const i=KINDS.findIndex(k=>k.name===label||k.inverse_name===label); return i<0?KINDS.length:i; };
+  const day=v=>String(v||'').slice(0,10);
+  const key=l=>{ const r=linkRole(l);
+    if(r==='partner') return day(l.fam&&l.fam.married&&l.fam.married.d)||day(l.made);
+    if(r){ const b=famEv(CONTACTS.find(x=>x.id===l.other)||famFindOwn(l.other),'birth').d;
+      return b?'1'+day(b):'0'+day(l.made); }
+    return day(l.made); };
+  const def=links.slice().sort((a,b)=>{
+    const ra=LINK_RANK[linkRole(a)]||0, rb=LINK_RANK[linkRole(b)]||0;
+    if(ra!==rb) return ra-rb;
+    if(!ra){ const ka=kindAt(a.label), kb=kindAt(b.label); if(ka!==kb) return ka-kb; }
+    const x=key(a), y=key(b);
+    return x===y?b.id-a.id:(x<y?1:-1);
+  });
+  const saved=arr(LINK_ORDER[cid]).filter(i=>links.some(l=>l.id===i));
+  if(!saved.length) return def;
+  // Any connection made since goes in where it would have come.
+  return famMerge(saved,def.map(l=>l.id)).map(i=>links.find(l=>l.id===i)).filter(Boolean);
+}
+async function linkOrderSet(cid,ids){
+  const o={...LINK_ORDER};
+  if(ids&&ids.length) o[cid]=ids.map(Number); else delete o[cid];
+  LINK_ORDER=o;
+  if(CURRENT&&CURRENT.id===cid&&!$('detail').classList.contains('hidden')) openDetail(cid,true);
+  if(await saveTiles()) toast(ids?'Order saved':'Back in the usual order');
+}
+const linkOrderMoved=(keys,list)=>linkOrderSet(Number(list.split(':')[1]),keys);
 
 async function openDetail(id, keepPlace){
   const wasAt = keepPlace ? $('detBody').scrollTop : 0;
@@ -4215,11 +4289,16 @@ async function openDetail(id, keepPlace){
   // A link to someone in the family tree alone: their names come with the tree.
   if(!FAM_ONLY&&!FAM_LOAD_FAILED&&myLinks.some(l=>!CONTACTS.some(x=>x.id===l.other)))
     famLoad().then(ok=>{ if(ok&&CURRENT&&CURRENT.id===c.id&&!$('detail').classList.contains('hidden')) openDetail(c.id,true); });
-  const links=myLinks.map(l=>{
+  // Two or more go in order and can be moved (ML485). The name is then not a
+  // button, so holding it can lift the row; a quick tap still opens them.
+  const linkMove=myLinks.length>1;
+  const links=(linkMove?linkSort(c.id,myLinks):myLinks).map(l=>{
     const o=CONTACTS.find(x=>x.id===l.other)||famFindOwn(l.other);
-    return `<div class="linkrow">
-      <span class="kind">${esc(l.label)}</span>
-      <button class="to" ${o&&o.tree_only?'data-famgo':'data-go'}="${l.other}">${esc(o?(o.tree_only?famName(o,true):fullName(o)):'(hidden)')}</button>
+    const go=`${o&&o.tree_only?'data-famgo':'data-go'}="${l.other}"`,
+      nm=esc(o?(o.tree_only?famName(o,true):fullName(o)):'(hidden)');
+    return `<div class="linkrow"${linkMove?` data-hm="clink:${c.id}:${l.id}"`:''}>
+      ${linkMove?'<span class="grip" aria-hidden="true">&#10303;</span>':''}<span class="kind">${esc(l.label)}</span>
+      ${linkMove?`<div class="to" role="button" tabindex="0" ${go}>${nm}</div>`:`<button class="to" ${go}>${nm}</button>`}
       ${l.owned?`<button class="del" data-del="${l.id}" aria-label="Remove link">&times;</button>`:''}
       <span class="tgs">
         <button class="tg" data-pin="${l.id}"  aria-pressed="${!!l.pinned}">Top of page</button>
@@ -4277,7 +4356,9 @@ async function openDetail(id, keepPlace){
       ${links?`<div class="field"><dd style="color:var(--muted);font-size:15px">
         <strong>Top of page</strong> shows a connection beside their name here.
         <strong>On the list</strong> shows it on their line in the main list &mdash;
-        worth keeping to one or two.</dd></div>`+links
+        worth keeping to one or two.${linkMove?' Hold one for a moment and slide it to change the order.':''}</dd></div>`+links
+        +(linkMove&&arr(LINK_ORDER[c.id]).length?`<div class="setadd"><button type="button" class="lnkback"
+          id="linkOrderBack">Back to the usual order</button></div>`:'')
         :'<div class="field"><dd>No links yet.</dd></div>'}
       <div class="addlink">
         <select id="linkKind">
@@ -4325,6 +4406,12 @@ async function openDetail(id, keepPlace){
   };
   $('detBody').querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>flip(b,'pinned'));
   $('detBody').querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>flip(b,'on_tile'));
+  const lob=$('linkOrderBack');
+  if(lob) lob.onclick=()=>linkOrderSet(c.id,null);
+  HM_SAVE.clink=linkOrderMoved;
+  $('detBody').querySelectorAll('div.to[role="button"]').forEach(d=>d.onkeydown=ev=>{
+    if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); d.click(); } });
+  holdMove($('detBody'));
   $('detBody').querySelectorAll('[data-maps]').forEach(b=>b.onclick=()=>{
     const [la,ln]=b.dataset.maps.split(',');openInMaps(la,ln);});
   $('detBody').querySelectorAll('[data-unshare]').forEach(b=>
@@ -6029,7 +6116,7 @@ async function openSettings(goTo){
 const SCREEN_ORDER=[['invite','settings'],['brief','home'],['chat','chats'],['chats','chats'],
   ['moneyImp','money'],['pairs','money'],['reports','reports'],['recon','money'],['moneyEd','money'],['money','money'],
   ['logEd','log'],['log','log'],['itemEd','diary'],['rtEd','diary'],['diary','diary'],
-  ['editor','contacts'],['detail','contacts'],['shop','shop'],['where','where'],
+  ['editor','contacts'],['detail','contacts'],['shop','shop'],['chkList','lists'],['lists','lists'],['where','where'],
   ['wish','wish'],['cook','recipes'],['recipeEd','recipes'],['ideas','recipes'],['weekMenu','recipes'],['recipe','recipes'],
   ['recipes','recipes'],['links','links'],['music','music'],['podEps','pods'],['pods','pods'],['jigPlay','jig'],['jig','jig'],['bgPlay','games'],['cgPlay','games'],['pdPlay','games'],['lkPlay','games'],['gmRes','games'],['games','games'],
   ['stuffEd','stuff'],['stuffView','stuff'],['stuff','stuff'],
@@ -6044,7 +6131,7 @@ function currentScreen(){
   }
   return 'contacts';
 }
-const HELP_AT={contacts:'h-contacts', log:'h-log', diary:'h-diary', shop:'h-shop',
+const HELP_AT={contacts:'h-contacts', log:'h-log', diary:'h-diary', shop:'h-shop', lists:'h-lists',
   where:'h-where', wish:'h-wish', links:'h-urllinks', music:'h-music', pods:'h-music', io:'h-io', settings:'h-settings',
   menu:'h-settings', home:'h-home', sharing:'h-sharing', chats:'h-messages',
   money:'h-money', recon:'h-recon', import:'h-import', pairs:'h-pairs', reports:'h-reports',
@@ -6479,6 +6566,22 @@ function openHelp(where){
   add something, or tap it later to choose one. Once something has been in an
   aisle it goes there by itself next time, including things added from a recipe.
   Each list has its own aisles, so a different shop can have a different order.</p>
+
+  <h4 id="h-lists">Lists</h4>
+  <p>Your own tick lists, as many as you like: things to pack when travelling,
+  people to visit in NZ, jobs before a trip. The round <strong>+</strong> makes a
+  new one; tap a list to open it. Hold a list for a moment and slide it to move it
+  up or down. The order of your lists is yours alone.</p>
+  <p>Type a line in the box at the top and tap <strong>Add it</strong> (or Enter),
+  and the box is ready for the next one. Tap the circle to tick a line, and it
+  drops to <strong>Ticked</strong> at the bottom. It stays ticked until you tap
+  <strong>Untick all</strong>, so the same packing list is ready for the next trip.
+  Tap the words to change them, &times; to take a line off, and hold a line and
+  slide it to put the list in order.</p>
+  <p>Open <strong>Who can use this list</strong> at the bottom and tick someone to
+  let them add to it and tick things off. Lists shared with you show whose they
+  are. Only whoever made a list can rename it (<strong>Rename</strong> at the
+  top), share it or delete it.</p>
 
   <h4 id="h-messages">Messages</h4>
   <p>Conversations inside the app, between the people who have an account here.
@@ -7451,6 +7554,11 @@ function openHelp(where){
   <strong>Add &hellip; as a new contact</strong> and the link is made when you save.</p>
   <p>Connections work both ways from a single entry: store "Parent of" on the
   mother and the child's record shows "Child of" by itself.</p>
+  <p>Friends, colleagues, moored near and the like come first, then partners
+  (the newest first), children and brothers and sisters (the youngest first),
+  and parents last. Hold a connection for a moment and slide it to change the
+  order; <strong>Back to the usual order</strong> puts it back. The order is
+  yours alone, and the Family Tree keeps its own.</p>
   <p>Each connection has two buttons. <strong>Top of page</strong> shows it
   beside their name on their own page &mdash; partner, married and engaged links
   switch this on themselves. <strong>On the list</strong> shows it on their line
@@ -16706,6 +16814,251 @@ function editShopItem(x){
 
 
 /* ============================================================
+   Lists (ML484, step 76): your own tick lists, such as things to pack
+   when travelling or people to visit in NZ. A list is yours; tick who else
+   may use it and they can add lines and tick them off, as with a shared
+   shopping list. Ticked lines drop to the bottom and stay ticked until
+   Untick all, so a packing list is ready for the next trip. The order of
+   the lists themselves is yours alone, kept with the home screen settings.
+   ============================================================ */
+let CHK_LISTS=[], CHK_ITEMS=[], CHK_SHARES=[], CHK_CUR=null, CHK_LOADED=false, CHK_WHY='', CHK_ORDER=[];
+const chkMissing = e => /does not exist|schema cache|PGRST205|42P01/i.test(
+  String((e&&e.code)||'')+' '+String((e&&e.message)||''));
+const chkBy = (a,b) => (a.sort_order-b.sort_order)
+  ||String(a.created_at||'').localeCompare(String(b.created_at||''))||a.id-b.id;
+
+async function chkLoad(){
+  const r=await Promise.all([
+    sb.from('checklists').select('*').order('created_at'),
+    sb.from('checklist_items').select('*').order('sort_order').order('created_at'),
+    sb.from('checklist_shares').select('*')]);
+  const bad=r.find(x=>x.error);
+  // A load that failed says so, rather than showing no lists.
+  if(bad){ console.error(bad.error); CHK_WHY=chkMissing(bad.error)?'notset':'error'; return false; }
+  CHK_WHY=''; CHK_LOADED=true;
+  CHK_LISTS=r[0].data||[]; CHK_ITEMS=(r[1].data||[]).sort(chkBy); CHK_SHARES=r[2].data||[];
+  return true;
+}
+function chkWhyHtml(){
+  return `<div class="card"><div class="field"><dd style="color:${
+    CHK_WHY==='notset'?'var(--muted)':'var(--red)'}">${CHK_WHY==='notset'
+    ? 'Lists needs its place in the database first. Run the step 76 file in '
+      +'Supabase, then press refresh at the top.'
+    : 'Could not load your lists just now. Nothing has been lost &mdash; '
+      +'check your signal and press refresh at the top.'}</dd></div></div>`;
+}
+// Your own order first saved; any list not in it yet (a new one, or one just
+// shared with you) goes at the top, the newest first.
+function chkSorted(){
+  const have=new Set(CHK_LISTS.map(l=>l.id));
+  const saved=CHK_ORDER.filter(i=>have.has(i));
+  const fresh=CHK_LISTS.filter(l=>!saved.includes(l.id))
+    .sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))||b.id-a.id);
+  return [...fresh,...saved.map(i=>CHK_LISTS.find(l=>l.id===i))];
+}
+
+async function openLists(){
+  CHK_CUR=null; $('chkList').classList.add('hidden');
+  showSheet('lists'); lockBackground();
+  if(!CHK_LOADED) $('lstBody').innerHTML='<p class="empty">Fetching your lists…</p>';
+  await chkLoad();
+  renderLists(); $('lstBody').scrollTop=0;
+}
+
+function renderLists(){
+  const body=$('lstBody'); if(!body) return;
+  if(CHK_WHY){ body.innerHTML=chkWhyHtml(); return; }
+  const lists=chkSorted();
+  if(!lists.length){
+    body.innerHTML=`<div class="card"><div class="field"><dd>No lists yet. Tap the round
+      <strong>+</strong> to make your first one, such as Things to pack or People to visit.</dd></div></div>`;
+    return;
+  }
+  body.innerHTML=`<div class="card rtlist" id="chkLists">${lists.map(l=>{
+      const it=CHK_ITEMS.filter(x=>x.list_id===l.id), done=it.filter(x=>x.done).length;
+      const mine=l.owner_id===ME.id, shared=mine&&CHK_SHARES.some(x=>x.list_id===l.id);
+      const what=!it.length?'Nothing on it yet'
+        :done?`${done} of ${it.length} ticked`:`${it.length} ${it.length===1?'line':'lines'}`;
+      return `<div class="item chkrow" data-hm="chkl:${l.id}" data-chkopen="${l.id}" role="button" tabindex="0">
+        ${lists.length>1?'<span class="grip" aria-hidden="true">&#10303;</span>':''}
+        <div class="mid"><span class="t">${esc(l.name)}</span>
+          <span class="w">${what}${mine?(shared?' &middot; shared':'')
+            :' &middot; '+esc(whoWrote(l.owner_id))+'’s'}</span></div>
+        <span class="chkchev" aria-hidden="true">&rsaquo;</span></div>`;
+    }).join('')}</div>
+    ${lists.length>1?'<p class="coords">Hold a list for a moment and slide it to move it up or down.</p>':''}`;
+  body.querySelectorAll('[data-chkopen]').forEach(b=>{
+    b.onclick=()=>chkOpen(Number(b.dataset.chkopen));
+    b.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); b.click(); } };
+  });
+  holdMove(body);
+}
+HM_SAVE.chkl=async keys=>{
+  CHK_ORDER=keys.map(Number);
+  renderLists();
+  if(await saveTiles()) toast('Order saved');
+};
+
+function chkOpen(id){
+  CHK_CUR=id; showSheet('chkList'); lockBackground();
+  renderChkList(); $('chkListBody').scrollTop=0;
+}
+function chkBack(){
+  $('chkList').classList.add('hidden'); CHK_CUR=null; lockBackground(); renderLists();
+}
+
+function renderChkList(){
+  const body=$('chkListBody'); if(!body) return;
+  if(CHK_WHY){ body.innerHTML=chkWhyHtml(); return; }
+  const l=CHK_LISTS.find(x=>x.id===CHK_CUR);
+  if(!l){ if(!$('chkList').classList.contains('hidden')){ chkBack(); toast('That list has gone'); } return; }
+  const mine=l.owner_id===ME.id;
+  $('chkListTitle').textContent=l.name;
+  $('chkListName').hidden=!mine;
+  const items=CHK_ITEMS.filter(x=>x.list_id===l.id);
+  const todo=items.filter(x=>!x.done), done=items.filter(x=>x.done);
+  const row=x=>`<div class="item chkit"${x.done?'':` data-hm="chki:${x.id}"`}>
+    ${!x.done&&todo.length>1?'<span class="grip" aria-hidden="true">&#10303;</span>':''}<button class="tick ${x.done?'on':''}" data-chktick="${x.id}"
+      aria-label="${x.done?'Untick it':'Tick it'}">${x.done?'&#10003;':''}</button>
+    <div class="mid" role="button" tabindex="0" data-chkedit="${x.id}"><span class="t ${x.done?'done':''}">${esc(x.text)}</span>
+      ${x.created_by&&x.created_by!==ME.id&&!x.done?`<span class="w">added by ${esc(whoWrote(x.created_by))}</span>`:''}</div>
+    <button class="del" data-chkdel="${x.id}" aria-label="Take it off the list">&times;</button></div>`;
+
+  let html=`<div class="card"><div class="setadd">
+      <input id="chkNew" placeholder="Add a line, e.g. Passport" autocomplete="off" enterkeyhint="done">
+      <button class="btn primary" id="chkAdd">Add it</button></div></div>
+    <p class="dsec">To do <span class="lcount">${todo.length}</span></p>
+    <div class="card rtlist" id="chkTodo">${todo.length?todo.map(row).join('')
+      :`<div class="field"><dd>${items.length?'Everything is ticked.':'Nothing on this list yet.'}</dd></div>`}</div>
+    ${todo.length>1?'<p class="coords">Hold a line for a moment and slide it to move it. Tap the words to change them.</p>':''}
+    ${done.length?`<p class="dsec">Ticked <span class="lcount">${done.length}</span></p>
+      <div class="card rtlist">${done.map(row).join('')}
+        <div class="setadd"><button class="btn" id="chkUntick"
+          style="border:1.5px solid var(--rule)">Untick all</button></div></div>`:''}`;
+
+  if(mine){
+    const shared=CHK_SHARES.filter(x=>x.list_id===l.id).map(x=>x.user_id);
+    html+=`<details class="card logsec"><summary>Who can use this list</summary>
+      <div class="field"><dd style="color:var(--muted);font-size:15px">
+        Only you and the people you tick. They can add to it and tick things off.</dd></div>
+      ${USERS.length?`<div class="setadd"><div class="checks ppl">
+        ${USERS.map(u=>`<label><input type="checkbox" data-chkshare="${u.id}"
+          ${shared.includes(u.id)?'checked':''}> ${pplWho(u)}</label>`).join('')}
+        </div></div>`
+        :'<div class="field"><dd>Nobody else has an account yet.</dd></div>'}
+      <div class="setadd"><button class="btn danger" id="chkDelList">Delete this list</button></div></details>`;
+  }else{
+    html+=`<div class="card"><div class="field"><dd style="color:var(--muted);font-size:15px">
+      ${esc(whoWrote(l.owner_id))} shared this list with you. You can add to it and
+      tick things off.</dd></div></div>`;
+  }
+  body.innerHTML=html;
+
+  const add=async()=>{
+    const inp=$('chkNew'), t=inp.value.trim();
+    if(!t){ toast('Type what to add'); inp.focus(); return; }
+    const same=items.find(x=>x.text.trim().toLowerCase()===t.toLowerCase());
+    if(same&&!confirm('"'+same.text+'" is already on this list'+(same.done?', ticked':'')+'.\n\n'
+      +'OK to add it again, or Cancel to leave it.')) return;
+    const top=Math.max(0,...items.map(x=>x.sort_order||0));
+    const {error}=await sb.from('checklist_items')
+      .insert({list_id:l.id, created_by:ME.id, text:t, sort_order:top+10});
+    if(error){ toast('Could not add it'); console.error(error); return; }
+    await chkLoad(); renderChkList();
+    const again=$('chkNew'); if(again) again.focus();     // ready for the next one
+  };
+  $('chkAdd').onclick=add;
+  $('chkNew').onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); add(); } };
+
+  body.querySelectorAll('[data-chktick]').forEach(b=>b.onclick=async()=>{
+    const x=CHK_ITEMS.find(y=>y.id===Number(b.dataset.chktick)); if(!x) return;
+    const want=!x.done, at=want?new Date().toISOString():null;
+    const {error}=await sb.from('checklist_items').update({done:want, done_at:at}).eq('id',x.id);
+    if(error){ toast('Could not change that'); console.error(error); return; }
+    x.done=want; x.done_at=at; renderChkList();
+  });
+  body.querySelectorAll('[data-chkedit]').forEach(b=>{
+    b.onclick=async()=>{
+      const x=CHK_ITEMS.find(y=>y.id===Number(b.dataset.chkedit)); if(!x) return;
+      const t=prompt('Change this line:', x.text);
+      if(t===null||!t.trim()||t.trim()===x.text) return;
+      const {error}=await sb.from('checklist_items').update({text:t.trim()}).eq('id',x.id);
+      if(error){ toast('Could not change it'); console.error(error); return; }
+      x.text=t.trim(); renderChkList();
+    };
+    b.onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); b.click(); } };
+  });
+  body.querySelectorAll('[data-chkdel]').forEach(b=>b.onclick=async()=>{
+    const id=Number(b.dataset.chkdel);
+    const {error}=await sb.from('checklist_items').delete().eq('id',id);
+    if(error){ toast('Could not take it off'); console.error(error); return; }
+    CHK_ITEMS=CHK_ITEMS.filter(y=>y.id!==id); renderChkList();
+  });
+  const un=$('chkUntick');
+  if(un) un.onclick=async()=>{
+    if(!confirm('Untick everything on "'+l.name+'", ready to use it again?')) return;
+    const {error}=await sb.from('checklist_items').update({done:false, done_at:null})
+      .eq('list_id',l.id).eq('done',true);
+    if(error){ toast('Could not untick them'); console.error(error); return; }
+    await chkLoad(); renderChkList(); toast('All unticked');
+  };
+  body.querySelectorAll('[data-chkshare]').forEach(b=>b.onchange=async()=>{
+    const uid=b.dataset.chkshare;
+    const {error}=b.checked
+      ? await sb.from('checklist_shares').insert({list_id:l.id, user_id:uid})
+      : await sb.from('checklist_shares').delete().eq('list_id',l.id).eq('user_id',uid);
+    if(error){ toast('Could not change who can use it'); b.checked=!b.checked; console.error(error); return; }
+    await chkLoad(); renderChkList();
+    toast(b.checked?'Shared':'No longer shared');
+  });
+  const dl=$('chkDelList');
+  if(dl) dl.onclick=async()=>{
+    if(!confirm('Delete the list "'+l.name+'"'
+      +(items.length?' and the '+items.length+' line'+(items.length===1?'':'s')+' on it':'')
+      +'?\n\nThis cannot be undone.')) return;
+    const {error}=await sb.from('checklists').delete().eq('id',l.id);
+    if(error){ toast('Could not delete it'); console.error(error); return; }
+    await chkLoad(); chkBack(); toast('List deleted');
+  };
+  holdMove(body);
+}
+// A line moved among those still to do. Each ticked one keeps its place
+// after the line it followed, so after Untick all it is back beside it.
+HM_SAVE.chki=async keys=>{
+  const items=CHK_ITEMS.filter(x=>x.list_id===CHK_CUR).sort(chkBy);
+  const full=famMerge(keys,items.map(x=>String(x.id))), ups=[];
+  full.forEach((id,n)=>{ const x=items.find(y=>String(y.id)===id), v=(n+1)*10;
+    if(x&&x.sort_order!==v){ x.sort_order=v; ups.push(sb.from('checklist_items').update({sort_order:v}).eq('id',x.id)); } });
+  CHK_ITEMS.sort(chkBy); renderChkList();
+  const bad=(await Promise.all(ups)).find(r=>r.error);
+  if(bad){ console.error(bad.error); toast('Could not save the new order'); await chkLoad(); renderChkList(); }
+};
+
+async function chkRename(){
+  const l=CHK_LISTS.find(x=>x.id===CHK_CUR);
+  if(!l||l.owner_id!==ME.id) return;
+  const n=prompt('Call this list:', l.name);
+  if(n===null||!n.trim()||n.trim()===l.name) return;
+  const {error}=await sb.from('checklists').update({name:n.trim()}).eq('id',l.id);
+  if(error){ toast('Could not rename it'); console.error(error); return; }
+  l.name=n.trim(); renderChkList();
+}
+async function chkNewList(){
+  const n=prompt('What is the new list for?\n\nFor example Things to pack, or People to visit in NZ.','');
+  if(n===null||!n.trim()) return;
+  const {data,error}=await sb.from('checklists').insert({owner_id:ME.id, name:n.trim()}).select().single();
+  if(error||!data){ console.error(error);
+    toast(chkMissing(error)?'Lists needs the step 76 file run in Supabase first':'Could not make the list'); return; }
+  if($('lists').classList.contains('hidden')){ showSheet('lists'); lockBackground(); }
+  await chkLoad(); renderLists(); chkOpen(data.id);
+  const i=$('chkNew'); if(i) i.focus();
+}
+$('lstAdd').onclick=chkNewList;
+$('chkListBack').onclick=chkBack;
+$('chkListName').onclick=chkRename;
+
+
+/* ============================================================
    Jigsaws — Barry's photographs as puzzles, the same ones as the
    Jigsaw Puzzles page on barryandsandra.com. The puzzles are played in
    jigsawexplorer.com's player; all this keeps is the picture, the words and
@@ -25765,6 +26118,7 @@ const TILE_DEST={
   log:     {label:'Daily Log',  go:openLog},
   diary:   {label:'Calendar',   go:openDiary},
   shop:    {label:'Shopping',   go:openShop},
+  lists:   {label:'Lists',      go:openLists},
   where:   {label:'Where I am', go:openWhere},
   wish:    {label:'Wishlist',   go:openWish},
   links:   {label:'URL Links',  go:openLinks},
@@ -25793,12 +26147,12 @@ const TILE_DEST={
 const TILE_COLOURS=['#2F4858','#1D4A3A','#6B3F2A','#4A5340','#3C4E6B','#5B3A52',
   '#4A4A48','#2E5E63','#5A4B2F','#6B3030','#3A4A3C','#55406B'];
 const TILE_DEFAULT_COLOUR={contacts:'#2F4858', log:'#1D4A3A', diary:'#6B3F2A',
-  shop:'#4A5340', where:'#3C4E6B', settings:'#4A4A48',
+  shop:'#4A5340', lists:'#2E5E63', where:'#3C4E6B', settings:'#4A4A48',
   io:'#5A4B2F', pick:'#6B3030', menu:'#3A4A3C', money:'#55406B', alarm:'#6B3030',
   offers:'#2E5E63', chats:'#3F5A46', recipes:'#5B3A52', jig:'#5A4B2F', links:'#3C4E6B',
   stuff:'#3A4A3C', games:'#6B3030', books:'#2E5E63', tv:'#3C4E6B', tml:'#5B3A52', sld:'#6B3F2A', fam:'#5A4B2F',
   music:'#6B3030', pods:'#4A5340'};
-const TILE_DEFAULTS=['contacts','log','diary','shop','where','chats','offers',
+const TILE_DEFAULTS=['contacts','log','diary','shop','lists','where','chats','offers',
   'money','recipes','alarm','jig','games','links','stuff','books','tv','tml','sld','music','pods','fam','settings'];
 
 let TILES=[], ARRANGING=false;
@@ -25816,7 +26170,7 @@ function shade(hex,amt){
 // Which screens wear a tile's colour. Clearing them first means a tile you
 // took off the home screen hands its screen back to the colour scheme.
 const TILE_SKIN={contacts:['app'], log:['log','logEd'], diary:['diary','itemEd','rtEd'],
-  shop:['shop'], where:['where'], io:['io'], offers:['offers'],
+  shop:['shop'], lists:['lists','chkList'], where:['where'], io:['io'], offers:['offers'],
   chats:['chats','chat'], money:['money','moneyEd','recon','moneyImp','pairs','reports'],
   settings:['settings'], pick:['app'], jig:['jig','jigPlay'], games:['games','gmRes','lkPlay','pdPlay','cgPlay','bgPlay'],
   recipes:['recipes','recipe','recipeEd','ideas','cook','weekMenu'], stuff:['stuff','stuffView','stuffEd'],
@@ -25931,6 +26285,8 @@ function loadTiles(){
   NOT_SAME = arr(saved&&saved.notsame).filter(x=>typeof x==='string');
   NOT_PAIR = arr(saved&&saved.notpair).filter(x=>typeof x==='string');
   SLD_HIDE = arr(saved&&saved.sldhide).filter(x=>typeof x==='string');
+  CHK_ORDER = arr(saved&&saved.chkorder).map(Number).filter(n=>Number.isInteger(n)&&n>0);
+  LINK_ORDER = linkOrderFrom(saved);
   SCR_INTRO = scrIntroFrom(saved); scrIntroPaint();
   applyHomeBg();
   if(!list||!list.length){ TILES=defaultTiles(); return; }
@@ -25950,13 +26306,14 @@ function loadTiles(){
 async function saveTiles(){
   const blob={tiles:TILES, hidden:TILES_HIDDEN, bg:HOME_BG, brief:BRIEF_ON, hidegone:HIDE_GONE,
               backup:BACKUP_DONE, bsky:BSKY_OWN, bskyoff:BSKY_OFF, wxoff:WX_OFF, menuof:MENU_OF, links:LINK_PREFS,
-              recipes:RCP_PREFS, notsame:NOT_SAME, notpair:NOT_PAIR, sldhide:SLD_HIDE, intro:SCR_INTRO,
+              recipes:RCP_PREFS, notsame:NOT_SAME, notpair:NOT_PAIR, sldhide:SLD_HIDE, intro:SCR_INTRO, chkorder:CHK_ORDER, linkorder:LINK_ORDER,
               tax:String(TAX_START.m+1).padStart(2,'0')+'-'+String(TAX_START.d).padStart(2,'0')};
   // Taken as saved straight away, so going Home while it is still on its way
   // can't put back what was there before (found 23 Nov 2026 with ML386's ticks).
   MY_PROFILE={...(MY_PROFILE||{}), home_tiles:blob};
   const {error}=await sb.from('profiles').update({home_tiles:blob}).eq('id',ME.id);
-  if(error){ toast('Could not save the home screen'); console.error(error); return; }
+  if(error){ toast('Could not save the home screen'); console.error(error); return false; }
+  return true;
 }
 
 /* What each screen is for (ML479). A short note under the bar of every
@@ -25970,6 +26327,7 @@ const SCR_INTRO_AT=[
   ['log','log','Record your daily activities, your overnight location, highlight images from the day, visited attractions, medication etc.'],
   ['diary','diary','Your appointments and to-dos, with reminders, regular jobs and the ASAP list, so nothing gets forgotten.'],
   ['shop','shop','Shopping lists, one for each shop. Share a list so others can add to it and tick things off.'],
+  ['lists','lists','Make your own tick lists, such as things to pack when travelling or people to visit in NZ, so nothing gets forgotten. Share a list so others can use it too.'],
   ['where','where','Where the people sharing their position with you are, on a map. Share where you are for a few hours at a time.'],
   ['wish','wish','Ideas and wishes for this app. Add your own, and follow each one from Idea to Done.'],
   ['links','links','An area to store links to your favourite websites, so you can find them again on any phone and share them.'],
@@ -26169,7 +26527,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.04.1';
+const APP_VERSION='2026.12.04.2';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){
@@ -27362,6 +27720,9 @@ union all select 'shopping_lists',       count(*), coalesce(jsonb_agg(t), '[]') 
 union all select 'shopping',             count(*), coalesce(jsonb_agg(t), '[]') from shopping t
 union all select 'shopping_list_shares', count(*), coalesce(jsonb_agg(t), '[]') from shopping_list_shares t
 union all select 'shopping_aisle_memory', count(*), coalesce(jsonb_agg(t), '[]') from shopping_aisle_memory t
+union all select 'checklists',           count(*), coalesce(jsonb_agg(t), '[]') from checklists t
+union all select 'checklist_items',      count(*), coalesce(jsonb_agg(t), '[]') from checklist_items t
+union all select 'checklist_shares',     count(*), coalesce(jsonb_agg(t), '[]') from checklist_shares t
 union all select 'wishes',               count(*), coalesce(jsonb_agg(t), '[]') from wishes t
 -- URL Links
 union all select 'url_links',            count(*), coalesce(jsonb_agg(t), '[]') from url_links t
@@ -33374,6 +33735,7 @@ const AREAS={
   log:     {title:'Daily Log',    set:'Daily Log', help:'log'},
   diary:   {title:'Calendar',     set:null,        help:'diary'},
   shop:    {title:'Shopping',     set:null,        help:'shop'},
+  lists:   {title:'Lists',        set:null,        help:'lists'},
   wish:    {title:'Wishlist',     set:null,        help:'wish'},
   links:   {title:'URL Links',    set:'URL Links', help:'links'},
   recipes: {title:'Recipes',      set:'Recipes',   help:'recipes'},
@@ -33403,6 +33765,7 @@ const AREA_SHUT={
               if(typeof paintMoneyPickBar==='function') paintMoneyPickBar(); },
   diary:()=>$('diary').classList.add('hidden'),
   shop: ()=>$('shop').classList.add('hidden'),
+  lists:()=>{ CHK_CUR=null; ['lists','chkList'].forEach(id=>$(id).classList.add('hidden')); },
   wish: ()=>{ if(DPH&&DPH.box==='wPics') dphCancel(); $('wish').classList.add('hidden'); },
   links:()=>$('links').classList.add('hidden'),
   music:()=>$('music').classList.add('hidden'),
@@ -33431,7 +33794,7 @@ const AREA_SHUT={
 };
 const AREA_OPEN={
   contacts:()=>hideHome(), money:openMoney, log:openLog, diary:openDiary,
-  shop:openShop, wish:openWish, links:openLinks, recipes:openRecipes, jig:openJig, games:openGames, stuff:openStuff, books:openBooks, tv:openShows, music:()=>openTunes('music'), pods:()=>openTunes('pods'), tml:openTimeline, sld:openSlides, fam:openFam, where:openWhere, chats:openChats, home:showHome
+  shop:openShop, lists:openLists, wish:openWish, links:openLinks, recipes:openRecipes, jig:openJig, games:openGames, stuff:openStuff, books:openBooks, tv:openShows, music:()=>openTunes('music'), pods:()=>openTunes('pods'), tml:openTimeline, sld:openSlides, fam:openFam, where:openWhere, chats:openChats, home:showHome
 };
 
 // What you can do in each one. Everything else — settings, help, fetching
@@ -33454,6 +33817,8 @@ function areaItems(area){
     it('Add an entry',            ()=>{ shutMenu(); newItem(); })];
   if(area==='links') return [
     it('Paste a link',            ()=>{ shutMenu(); pasteLink(); })];
+  if(area==='lists') return [
+    it('Make a new list',         ()=>{ shutMenu(); chkNewList(); })];
   if(area==='music'||area==='pods') return [
     it('Paste a link',            ()=>{ shutMenu(); pasteLink({subjects:[TUNES[area].subject]},area); })];
   if(area==='stuff') return [

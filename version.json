@@ -1,6 +1,13 @@
 {
-  "version": "2026.12.04.1",
+  "version": "2026.12.04.2",
   "history": [
+    {
+      "version": "2026.12.04.2",
+      "changes": [
+        "Lists: a new tile for your own tick lists, such as things to pack or people to visit. Share a list so others can use it too.",
+        "Contacts: connections go in order, friends first and parents last. Hold one and slide it to change the order."
+      ]
+    },
     {
       "version": "2026.12.04.1",
       "changes": [

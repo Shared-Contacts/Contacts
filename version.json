@@ -1,6 +1,17 @@
 {
-  "version": "2026.12.04.2",
+  "version": "2026.12.07.1",
   "history": [
+    {
+      "version": "2026.12.07.1",
+      "changes": [
+        "Cargo: the Play button now sits under your letters, so it no longer covers them or the buttons below.",
+        "Cargo: the 2L squares are lilac, so they no longer look like tiles.",
+        "Cargo: Check a word, above the board, says whether a word is allowed and shows the nearest spellings.",
+        "Backgammon: after a game, Play again's questions come up sideways with the game.",
+        "Games: at the end of a game, Say well done to the winner, or Message everyone.",
+        "Games: a short chime when a game comes round to you while the app is open, on any screen."
+      ]
+    },
     {
       "version": "2026.12.04.2",
       "changes": [

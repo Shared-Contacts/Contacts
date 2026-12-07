@@ -302,6 +302,10 @@ ul.list{padding-bottom:calc(var(--tray) + 70px + env(safe-area-inset-bottom,0px)
 .lkstatus .gmnudge,.pdstatus .gmnudge,.cgsay .gmnudge,.bgsay .gmnudge{min-height:0;padding:.15em .75em;
   margin:0 0 0 .3em;font-size:.86em;line-height:1.35;vertical-align:baseline}
 .gmnudgebox.gmnfixed{position:fixed;z-index:90}
+/* Play again's questions on Backgammon's sideways stage (ML493): they fill
+   the stage, not the phone held upright. */
+.bgstage>.daypick{position:absolute;z-index:40}
+.bgstage>.daypick.pplbox .inner{height:100%;max-height:100%}
 .gmnwho{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:0 0 12px}
 .gmnwho>b{min-width:64px}
 .gmnwho .sendways{flex:1 1 190px;margin:0}
@@ -1122,6 +1126,7 @@ body.vbtyping #verBar{display:none}
 .lkres li{display:flex;justify-content:space-between;max-width:320px;padding:4px 0;font-size:17px}
 .lkres li.win{font-weight:800;color:var(--hull)}
 .lkoverbtns{display:flex;gap:10px;flex-wrap:wrap}
+
 /* A question during the game, on the sheet so it turns with it (ML219) */
 .lkask{position:absolute;inset:0;z-index:5;background:rgba(16,35,28,.45);display:flex;
   align-items:center;justify-content:center;padding:4cqh 6cqw}
@@ -1230,6 +1235,18 @@ body:has(#lkPlay:not(.hidden)) #verBar,body:has(#bgPlay:not(.hidden)) #verBar{di
 .cgzoom{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:99px;
   border:1.5px solid var(--rule);background:#fff;color:var(--hull);font-weight:700;font-size:14px}
 .cgzoom svg{width:18px;height:18px}
+.cgbarbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+/* Check a word (ML491): near the top, clear of the keyboard */
+#cgPlay .lkask.cgcheck{align-items:flex-start;padding-top:calc(76px + env(safe-area-inset-top,0px))}
+.cgcheck input{width:100%;box-sizing:border-box;min-height:48px;margin:0 0 10px;padding:0 12px;border:1.5px solid var(--rule);
+  border-radius:10px;font-size:20px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.cgcheck .lkaskin p.cgckyes{color:#22663A;margin-bottom:8px}
+.cgcheck .lkaskin p.cgckno{color:#9B2C1F;margin-bottom:8px}
+.cgcheck .lkaskin p.cgcksub{margin:10px 0 6px;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.cgckws{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.cgckw{min-height:38px;padding:0 10px;border-radius:8px;border:1.5px solid var(--rule);background:#fff;color:var(--ink);
+  font-weight:700;letter-spacing:.04em}
+.cgcheck .lkaskbtns{margin-top:12px}
 .cgwrap{max-width:600px;margin:0 auto;padding:3px;border-radius:10px;background:var(--hull);overflow:auto;
   overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .cgwrap.zoom{max-height:min(50vh,600px)}
@@ -1238,7 +1255,7 @@ body:has(#lkPlay:not(.hidden)) #verBar,body:has(#bgPlay:not(.hidden)) #verBar{di
 .cgsq{position:relative;aspect-ratio:1;min-width:0;min-height:0;padding:0;border-radius:2px;background:#EEF1EA;
   color:#5F6B65;display:flex;align-items:center;justify-content:center;overflow:hidden;
   font-size:2.3cqw;font-weight:800;line-height:1;letter-spacing:-.02em}
-.cgsq.l2{background:#FFF0BF;color:#7A5A00}
+.cgsq.l2{background:#E5DCF4;color:#563F8C}   /* lilac (ML492): pale yellow looked like a tile */
 .cgsq.l3{background:#E0B21B;color:#3A2C00}
 .cgsq.w2{background:#CFE9D7;color:#22663A}
 .cgsq.w3{background:#2E7D46;color:#fff}
@@ -1265,6 +1282,9 @@ body:has(#lkPlay:not(.hidden)) #verBar,body:has(#bgPlay:not(.hidden)) #verBar{di
 .cgtile.drag{z-index:5;transition:none;box-shadow:0 0 0 3px #E8BE2E,0 12px 16px rgba(0,0,0,.45)}
 .cgempty{color:#F2EFE4;font-size:14px;padding:12px 0}
 .cgctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:600px;margin:0 auto 8px}
+/* Play (ML494): straight under your letters, in its place, rather than
+   floating at the foot of the screen over the letters and the buttons. */
+.pdgo.cggo{position:static;max-width:600px;margin:0 auto 10px}
 .cgctl button{min-height:42px;padding:0 15px;border-radius:10px;border:1.5px solid var(--rule);background:#fff;
   color:var(--hull);font-weight:700;font-size:15px}
 .cgctl button.go{background:var(--hull);border-color:var(--hull);color:#F2EFE4}
@@ -7097,6 +7117,16 @@ function openHelp(where){
   uses their phone number under Settings &rsaquo; The app &rsaquo; People who can
   sign in, or the mobile on their card in Contacts. Pounds, Cargo and
   Backgammon have it too.</p>
+  <p><strong>Your turn:</strong> when a game comes round to you while the app is
+  open, on any screen, it plays a short chime of three notes and says whose game it
+  is. A phone set to silent makes no sound. A game already waiting when you open the
+  app doesn&rsquo;t chime: the Games tile shows a number for it.</p>
+  <p><strong>Well done:</strong> at the end of a game with others,
+  <strong>Say well done</strong> opens Messages with the winner, with a note ready
+  written, and <strong>Message everyone</strong> (with just one other player, Message
+  and their name) opens a conversation with all the players. Change the words if
+  you like: nothing is sent until you tap Send. Pounds, Cargo and Backgammon have
+  them too.</p>
   <p><strong>Each roll:</strong> whoever is rolling throws all six dice. Everyone
   may mark the total of the two white dice, in any one row. The roller may also
   add one white die to one coloured die and mark that in the row of that colour.
@@ -7238,8 +7268,8 @@ function openHelp(where){
   <p><strong>Your turn:</strong> tap one of your letters, then a square on the board,
   and so on until your word is down. Tap a letter on the board to take it back, or
   <strong>Take back</strong> for all of them. As you go it shows the words you are
-  making and what they score. Then tap <strong>Play &hellip;</strong> at the bottom:
-  your letters are filled up from the bag and the turn passes on. <strong>Zoom
+  making and what they score. Then tap <strong>Play &hellip;</strong>, under your
+  letters: they are filled up from the bag and the turn passes on. <strong>Zoom
   in</strong> makes the board twice the size, in a box you can scroll about;
   <strong>Shuffle</strong> mixes up your letters. To put them in your own order,
   press and hold a letter and slide it along your rack; this phone keeps that
@@ -7261,6 +7291,10 @@ function openHelp(where){
   Only words in the list can be played: if one of yours isn&rsquo;t, it says so and
   your letters stay where they are for you to change. (A word with a star by it was
   played before this rule.)</p>
+  <p><strong>Check a word:</strong> the <strong>Check a word</strong> button above the
+  board tells you whether a word is in the list, as you type it. If it isn&rsquo;t, it
+  shows the nearest spellings that are, and words that start the same way: tap one to
+  check that instead. It works with no signal once a game has fetched the list.</p>
   <p><strong>Swap or pass:</strong> instead of a word, <strong>Swap</strong> puts the
   letters you tap back in the bag for new ones (while there are at least 7 in the bag),
   and <strong>Pass</strong> does nothing. Either way the turn passes on.</p>
@@ -17489,6 +17523,7 @@ async function lkReload(id){
   if(was&&now&&now.turn_no!==was.turn_no&&lkMyRoll(now)&&Number(LK_CUR)===Number(id)){
     toast(lkReal(now)?'Your roll':'Your roll: tap Roll');
     try{ navigator.vibrate&&navigator.vibrate(60); }catch(e){}
+    gmBell(now);
   }
   // Someone else closed a lock on this roll, or opened it again with Undo.
   if(was&&now&&now.turn_no===was.turn_no&&now.status==='playing'&&Number(LK_CUR)===Number(id)){
@@ -17758,7 +17793,7 @@ async function gmPickMatch(players,pd){
       ${GM_OF.map(n=>`<button class="pplrow" data-gmof="${n}"><span class="pplwho"><b>${bg?'Match to '+n+' points':'Best of '+n}</b>
         <small>${bg?'The first to '+n+' points':'The first to win '+gmNeed(n)+' games'}</small></span><span aria-hidden="true">&rsaquo;</span></button>`).join('')}
       <div class="pfoot" style="margin-top:8px"><button id="gmpCancel">Cancel</button></div></div>`;
-    document.body.appendChild(box);
+    gmPopHost().appendChild(box);
     const done=v=>{ box.remove(); resolve(v); };
     box.onclick=ev=>{ if(ev.target===box) done(null); };
     box.querySelector('#gmpCancel').onclick=()=>done(null);
@@ -17916,6 +17951,117 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest&&ev.target.closest('[data-gmnudge]'); if(!b) return;
   ev.preventDefault(); ev.stopPropagation(); gmNudge(Number(b.dataset.gmnudge),b);
 },true);
+
+/* ---------- Well done (ML490) ----------
+   At the end of a game with others: Say well done opens Messages with the
+   winner, a note ready written, and Message everyone a conversation with all
+   the players (the one you already have with just them, or a new one).
+   Nothing goes until you tap Send. */
+const gmFirst = u => String(lkWho(u)).trim().split(/\s+/)[0]||'them';
+function gmCheerHtml(g,cls){
+  if(!g||!ME) return '';
+  const others=lkPlayers(g.id).map(p=>p.user_id).filter(u=>u!==ME.id);
+  if(!others.length) return '';
+  const w=gmWinner(g), b=(k,label)=>`<button type="button" class="${cls}" data-gmcheer="${k}" data-gm="${esc(g.id)}">${esc(label)}</button>`;
+  return (w&&w!==ME.id?b('win','Say well done to '+gmFirst(w)):'')
+    +(others.length>1||!w||w===ME.id?b('all',others.length>1?'Message everyone':'Message '+gmFirst(others[0])):'');
+}
+async function gmCheer(id,k){
+  const g=lkGame(id); if(!g||!ME) return;
+  const others=lkPlayers(g.id).map(p=>p.user_id).filter(u=>u!==ME.id), w=gmWinner(g);
+  const who=k==='win'&&w&&w!==ME.id?[w]:others;
+  if(!who.length) return;
+  if(!CHATS_READY){ toast('Messages needs its database step first'); return; }
+  const name=GM_NAMES[gmKind(g)]||'the game';
+  const words=k==='win'?'Well done, '+gmFirst(w)+', on winning our game of '+name+'! 🏆'
+    :who.length===1?'Good game, '+gmFirst(who[0])+'!':'Good game, everyone!';
+  const key=who.concat(ME.id).map(String).sort().join(',');
+  const have=myChats().find(c=>!c.is_everyone&&!c.announce&&membersOf(c.id).map(String).sort().join(',')===key);
+  if(have) await openChat(have.id); else await startChat(who,null);
+  const t=$('chatText');
+  if(t&&$('chat')&&!$('chat').classList.contains('hidden')&&!t.value.trim()){
+    t.value=words; t.dispatchEvent(new Event('input')); }
+}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest&&ev.target.closest('[data-gmcheer]'); if(!b) return;
+  ev.preventDefault(); ev.stopPropagation(); gmCheer(Number(b.dataset.gm),b.dataset.gmcheer);
+},true);
+
+/* ---------- Your turn, wherever you are in the app (ML489) ----------
+   Every 20 seconds while the app is on screen, the games going on are looked
+   at (whose turn it is, not the boards). A turn come round to you since gets a
+   chime and a note, once. Not while a game is open: that game watches its own
+   turns and says so itself, with the same chime (gmBell), and any other game's
+   turn is told when you come out of it. A turn already waiting when the app
+   opens doesn't chime: the Games tile's number shows it. */
+let GM_AC=null, GM_BELLED=new Set(), GM_TURN_SEEN=null;
+function gmAudio(){
+  const C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
+  if(!GM_AC){ try{ GM_AC=new C(); }catch(e){ return null; } }
+  return GM_AC;
+}
+// Phones only let a page make a sound once it has been tapped: any tap while
+// a game is going on gets the sound ready (on the finger lifting, which is
+// what counts as a tap, with a silent sound played there and then for iPhones).
+function gmWake(){
+  if(!GAMES.some(g=>g&&g.status==='playing')) return;
+  const A=gmAudio(); if(!A||A.state==='running') return;
+  try{ A.resume().catch(()=>{});
+    const s=A.createBufferSource(); s.buffer=A.createBuffer(1,1,22050); s.connect(A.destination); s.start(0); }catch(e){}
+}
+['pointerup','touchend','keydown'].forEach(t=>document.addEventListener(t,gmWake,{capture:true,passive:true}));
+// Three notes going up: not the reminders' two.
+function gmChime(){
+  const A=gmAudio(); if(!A) return;
+  try{
+    if(A.state!=='running') A.resume().catch(()=>{});
+    const t0=A.currentTime+0.03;
+    [523.25,659.25,783.99].forEach((f,i)=>{
+      const o=A.createOscillator(), g=A.createGain(), t=t0+i*0.14;
+      o.type='triangle'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.3,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+      o.connect(g); g.connect(A.destination); o.start(t); o.stop(t+0.42);
+    });
+  }catch(e){}
+}
+// Once a turn: whichever notices it first, the game or the look round.
+function gmBell(g){
+  if(!g||lkPlayers(g.id).length<2) return false;
+  const k=g.id+'@'+g.turn_no; if(GM_BELLED.has(k)) return false;
+  GM_BELLED.add(k); gmChime(); return true;
+}
+async function gmTurnLook(){
+  if(typeof ME==='undefined'||!ME||document.hidden||!GAMES_READY) return;
+  if(LK_CUR!=null||PD_CUR!=null||CG_CUR!=null||BG_CUR!=null) return;
+  const g=await sb.from('games').select('id,kind,status,turn,turn_no').eq('status','playing');
+  if(g.error||!Array.isArray(g.data)) return;
+  const ids=g.data.map(x=>x.id);
+  let ps=[];
+  if(ids.length){
+    const p=await sb.from('game_players').select('game_id,user_id,seat').in('game_id',ids);
+    if(p.error||!Array.isArray(p.data)) return;
+    ps=p.data;
+  }
+  const mine=g.data.filter(x=>{ const here=ps.filter(y=>Number(y.game_id)===Number(x.id));
+    return here.length>1&&here.some(y=>y.user_id===ME.id&&Number(y.seat)===Number(x.turn)); });
+  const first=!GM_TURN_SEEN; if(first) GM_TURN_SEEN=new Set();
+  const fresh=mine.filter(x=>!GM_TURN_SEEN.has(x.id+'@'+x.turn_no));
+  fresh.forEach(x=>GM_TURN_SEEN.add(x.id+'@'+x.turn_no));
+  if(first){ fresh.forEach(x=>GM_BELLED.add(x.id+'@'+x.turn_no)); return; }
+  const away=fresh.filter(x=>!GM_BELLED.has(x.id+'@'+x.turn_no));
+  if(!away.length) return;
+  away.forEach(x=>GM_BELLED.add(x.id+'@'+x.turn_no));
+  gmChime();
+  try{ navigator.vibrate&&navigator.vibrate([60,80,60]); }catch(e){}
+  const x=away[0], with_=lkAnd(ps.filter(y=>Number(y.game_id)===Number(x.id)&&y.user_id!==ME.id).map(y=>lkWho(y.user_id)));
+  toast(away.length>1?'Your turn in '+away.length+' games':'Your turn in '+(GM_NAMES[gmKind(x)]||'a game')+(with_?' with '+with_:''));
+  // The Games tile's number, and the list of games if it is open.
+  lkReload().then(ok=>{ if(!ok) return;
+    if($('home')&&!$('home').classList.contains('hidden')) renderHome();
+    if($('games')&&!$('games').classList.contains('hidden')) renderGames(); });
+}
+setInterval(()=>{ gmTurnLook().catch(()=>{}); },20*1000);
 
 /* ---------- Results (ML472) and deleting games (ML473) ----------
    Each game's finished games, in their matches, on a screen of their own,
@@ -18086,7 +18232,7 @@ function lkAlready(g){
         <span aria-hidden="true">&rsaquo;</span></button>
       <div class="pfoot" style="margin-top:8px"><button id="lkaCancel">Cancel</button>
         <button id="lkaNew" class="go">Start another</button></div></div>`;
-    document.body.appendChild(box);
+    gmPopHost().appendChild(box);
     const done=v=>{ box.remove(); resolve(v); };
     box.onclick=ev=>{ if(ev.target===box) done(null); };
     box.querySelector('#lkaCancel').onclick=()=>done(null);
@@ -18373,7 +18519,7 @@ function lkOverHtml(g){
       g.end_reason==='Four penalties'?'Someone took a fourth penalty.':'Two locks were closed.')}</p>
     <ol class="lkres">${res.list.map(x=>`<li class="${x.total===res.best?'win':''}">${
       esc(x.who)}<b>${x.total}</b></li>`).join('')}</ol>
-    ${mt.line}<div class="lkoverbtns">${mt.next?`<button class="lkdone" id="lkNext" data-gm="${mt.next.id}">Next game</button>`
+    ${mt.line}<div class="lkoverbtns">${gmCheerHtml(g,'lkback')}${mt.next?`<button class="lkdone" id="lkNext" data-gm="${mt.next.id}">Next game</button>`
       :'<button class="lkdone" id="lkAgain">Play again</button>'}
       <button class="lkback" id="lkOverBack">Back to games</button>
       <button class="lkback" id="lkClear">Clear it away</button></div></div>`;
@@ -18987,6 +19133,7 @@ async function pdReload(id){
      &&lkRoller(now)===ME.id&&lkPlayers(id).length>1){
     toast('Your turn');
     try{ navigator.vibrate&&navigator.vibrate(60); }catch(e){}
+    gmBell(now);
   }
   return ok;
 }
@@ -19133,7 +19280,7 @@ function pdOverHtml(g){
     ${mt.win}<h3>${esc(res.line)}</h3><p class="coords">${esc(more)}</p>
     ${solo?'':`<ol class="lkres">${res.list.map(x=>`<li class="${x.total===res.best?'win':''}">${
       esc(x.who)}<b>${x.total}</b></li>`).join('')}</ol>`}
-    ${mt.line}<div class="lkoverbtns">${mt.next?`<button class="btn primary" id="pdNext" data-gm="${mt.next.id}">Next game</button>`
+    ${mt.line}<div class="lkoverbtns">${solo?'':gmCheerHtml(g,'btn')}${mt.next?`<button class="btn primary" id="pdNext" data-gm="${mt.next.id}">Next game</button>`
       :'<button class="btn primary" id="pdPlayAgain">Play again</button>'}
       <button class="btn" id="pdOverBack">Back to games</button>
       <button class="btn" id="pdClear">Clear it away</button></div></div>`;
@@ -19665,7 +19812,7 @@ async function cgReload(id){
   if(ok&&was&&now&&Number(CG_CUR)===Number(id)&&now.status==='playing'&&now.turn_no!==turn){
     // The board has changed: anything you had put down on a square now taken comes back.
     const cells=cgBoard(now).cells; CG_PUT=CG_PUT.filter(p=>!cells[p.r+','+p.c]);
-    if(lkRoller(now)===ME.id){ toast('Your turn'); try{ navigator.vibrate&&navigator.vibrate(60); }catch(e){} }
+    if(lkRoller(now)===ME.id){ toast('Your turn'); try{ navigator.vibrate&&navigator.vibrate(60); }catch(e){} gmBell(now); }
   }
   if(ok&&now&&Number(CG_CUR)===Number(id)&&(!CG_RACK||CG_RACK.id!==Number(id))) await cgFetchRack(id);
   return ok;
@@ -19827,7 +19974,7 @@ function cgOverHtml(g){
     ${mt.win}<h3>${esc(res.line)}</h3><p class="coords">${esc(more)}</p>
     <ol class="lkres">${res.list.map(x=>`<li class="${x.total===res.best?'win':''}"><span>${esc(x.who)}${
       x.out?`<span class="cgleft">+${x.out}</span>`:x.left||x.held?`<span class="cgleft">−${x.left}${x.held?' ('+esc(x.held)+')':''}</span>`:''}</span><b>${x.total}</b></li>`).join('')}</ol>
-    ${mt.line}<div class="lkoverbtns">${mt.next?`<button class="btn primary" id="cgNext" data-gm="${mt.next.id}">Next game</button>`
+    ${mt.line}<div class="lkoverbtns">${gmCheerHtml(g,'btn')}${mt.next?`<button class="btn primary" id="cgNext" data-gm="${mt.next.id}">Next game</button>`
       :'<button class="btn primary" id="cgPlayAgain">Play again</button>'}
       <button class="btn" id="cgOverBack">Back to games</button>
       <button class="btn" id="cgClear">Clear it away</button></div></div>`;
@@ -19894,28 +20041,33 @@ function cgPaint(){
       <button type="button" id="cgSwap" ${bd.bag>=7&&!CG_BUSY?'':'disabled'}>Swap</button>
       <button type="button" id="cgPass" ${CG_BUSY?'disabled':''}>Pass</button>`:''}</div>`;
   }
-  const go=mine&&!CG_SWAP&&m.ok?`<button class="pdgo" id="cgGo" ${CG_BUSY?'disabled':''}>Play ${
+  const go=mine&&!CG_SWAP&&m.ok?`<button class="pdgo cggo" id="cgGo" ${CG_BUSY?'disabled':''}>Play ${
     esc(m.words[0].w)} for ${m.score}</button>`:'';
-  const y=b.scrollTop, wrapOld=b.querySelector('.cgwrap'), sx=wrapOld?wrapOld.scrollLeft:0, sy=wrapOld?wrapOld.scrollTop:0;
+  const y=b.scrollTop, wrapOld=b.querySelector('.cgwrap'), sx=wrapOld?wrapOld.scrollLeft:0, sy=wrapOld?wrapOld.scrollTop:0,
+    hadGo=!!b.querySelector('#cgGo');
   b.innerHTML=`${playing?'':cgOverHtml(g)}
     ${chips}
     ${last?`<div class="pdjust" role="status">${last}</div>`:''}
     ${playing?`<div class="cgsay" id="cgStatus">${cgStatus(g,mine,m)}</div>`:''}
     <div class="cgbar"><span class="cgbag">${playing?bd.bag+(bd.bag===1?' letter':' letters')+' in the bag':'The board at the end'}</span>
-      <button type="button" class="cgzoom" id="cgZoom" aria-pressed="${CG_ZOOM}">${CG_ZOOM_ICON}${CG_ZOOM?'Whole board':'Zoom in'}</button></div>
+      <span class="cgbarbtns"><button type="button" class="cgzoom" id="cgCheck">${CG_CHECK_ICON}Check a word</button>
+      <button type="button" class="cgzoom" id="cgZoom" aria-pressed="${CG_ZOOM}">${CG_ZOOM_ICON}${CG_ZOOM?'Whole board':'Zoom in'}</button></span></div>
     <div class="cgwrap${CG_ZOOM?' zoom':''}"><div class="cgboard" role="grid" aria-label="The board">${cells}</div></div>
-    ${rack}${ctl}
-    ${playing?'<div class="pdends"><button class="lkstop" id="cgStop">Stop game</button></div>':''}
-    ${go}`;
+    ${rack}${go}${ctl}
+    ${playing?'<div class="pdends"><button class="lkstop" id="cgStop">Stop game</button></div>':''}`;
   if(ask) b.appendChild(ask);
   b.scrollTop=y;
+  // Play has just appeared: scrolled to, if it is below the screen (ML494).
+  const goNow=$('cgGo');
+  if(goNow&&!hadGo){ const r=goNow.getBoundingClientRect(), bb=b.getBoundingClientRect();
+    if(r.bottom>bb.bottom-4) b.scrollTop+=r.bottom-bb.bottom+12; }
   const wrap=b.querySelector('.cgwrap');
   if(wrap&&CG_ZOOM){ wrap.scrollLeft=sx; wrap.scrollTop=sy; }
   b.querySelectorAll('[data-cg]').forEach(x=>x.onclick=()=>{ const [r,c]=x.dataset.cg.split(',').map(Number); cgTapSquare(r,c); });
   b.querySelectorAll('[data-cgk]').forEach(x=>{ x.onclick=()=>cgTapTile(Number(x.dataset.cgk));
     x.onpointerdown=ev=>cgTileDown(ev,x); x.oncontextmenu=ev=>ev.preventDefault(); });
   const on=(id,f)=>{ const e=$(id); if(e) e.onclick=f; };
-  on('cgZoom',()=>cgZoom(!CG_ZOOM)); on('cgBack1',cgTakeBack); on('cgMix',cgShuffle); on('cgSwap',cgSwapStart);
+  on('cgZoom',()=>cgZoom(!CG_ZOOM)); on('cgCheck',cgCheckOpen); on('cgBack1',cgTakeBack); on('cgMix',cgShuffle); on('cgSwap',cgSwapStart);
   on('cgSwapNo',cgSwapStop); on('cgSwapGo',cgSwapGo); on('cgPass',cgPass); on('cgGo',cgPlay); on('cgStop',cgStop);
   on('cgOverBack',cgBackToList); on('cgClear',()=>cgClearAway(g.id));
   on('cgPlayAgain',()=>cgNewGame(ps.map(p=>p.user_id).filter(x=>x!==ME.id)));
@@ -19931,6 +20083,83 @@ function cgZoom(z){
   const sq=wrap.querySelector(`[data-cg="${p.r},${p.c}"]`); if(!sq) return;
   wrap.scrollLeft=sq.offsetLeft-(wrap.clientWidth-sq.offsetWidth)/2;
   wrap.scrollTop=sq.offsetTop-(wrap.clientHeight-sq.offsetHeight)/2;
+}
+
+/* ---------- Check a word (ML491) ----------
+   Is a word in the list the game checks every play against? Typed into a box
+   on the game's screen, it says as you go; if it isn't, the nearest spellings
+   that are (one letter out, missing, extra or the wrong way round), and the
+   words that start the same way. With no signal, once the list is here. */
+const CG_CHECK_ICON=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg>`;
+let CG_SORTED=null, CG_SORTED_OF=null;
+function cgSortedWords(){
+  if(CG_SORTED_OF!==CG_WORDS){ CG_SORTED=[...CG_WORDS].sort(); CG_SORTED_OF=CG_WORDS; }
+  return CG_SORTED;
+}
+// The words starting with w (w itself left out): the first few, and how many.
+function cgStartsWith(w,most){
+  const a=cgSortedWords(); let lo=0, hi=a.length;
+  while(lo<hi){ const m=(lo+hi)>>1; if(a[m]<w) lo=m+1; else hi=m; }
+  const list=[]; let n=0;
+  for(let i=lo;i<a.length&&a[i].startsWith(w);i++){ if(a[i]===w) continue; n++; if(list.length<most) list.push(a[i]); }
+  return {list, n};
+}
+function cgEdits(w){
+  const A='abcdefghijklmnopqrstuvwxyz', out=[];
+  for(let i=0;i<=w.length;i++){
+    if(i<w.length) out.push(w.slice(0,i)+w.slice(i+1));
+    if(i<w.length-1) out.push(w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2));
+    for(const c of A){ if(i<w.length) out.push(w.slice(0,i)+c+w.slice(i+1)); out.push(w.slice(0,i)+c+w.slice(i)); }
+  }
+  return out;
+}
+// The nearest words in the list: one change away, or if none, two.
+function cgNear(w,most){
+  const got=new Set(), take=x=>{ if(x!==w&&x.length>1&&CG_WORDS.has(x)) got.add(x); };
+  const one=cgEdits(w); one.forEach(take);
+  if(!got.size&&w.length<=12) one.forEach(e=>cgEdits(e).forEach(take));
+  return [...got].sort((a,b)=>Math.abs(a.length-w.length)-Math.abs(b.length-w.length)||(a<b?-1:1)).slice(0,most);
+}
+function cgCheckHtml(v){
+  if(!CG_WORDS) return '<p class="coords">Fetching the word list…</p>';
+  const w=String(v||'').toLowerCase().replace(/[^a-z]/g,'');
+  if(w.length<2) return '<p class="coords">Type a word of 2 to 15 letters, and it says whether Cargo takes it.</p>';
+  const W=esc(w.toUpperCase()), chips=l=>`<div class="cgckws">${l.map(x=>
+    `<button type="button" class="cgckw" data-cgw="${esc(x)}">${esc(x.toUpperCase())}</button>`).join('')}</div>`;
+  const st=cgStartsWith(w,12), more=st.n>st.list.length?`<p class="coords">and ${st.n-st.list.length} more: type more letters to see them.</p>`:'';
+  if(CG_WORDS.has(w)) return `<p class="cgckyes"><b>${W}</b> is in the word list: you can play it.</p>`
+    +(st.n?`<p class="cgcksub">Longer words starting ${W}</p>${chips(st.list)}${more}`:'');
+  const near=cgNear(w,12);
+  return `<p class="cgckno"><b>${W}</b> is not in the word list.</p>`
+    +(near.length?`<p class="cgcksub">Nearest spellings</p>${chips(near)}`:'')
+    +(st.n?`<p class="cgcksub">Words starting ${W}</p>${chips(st.list)}${more}`:'')
+    +(!near.length&&!st.n?'<p class="coords">Nothing in the list is close to it.</p>':'');
+}
+function cgCheckOpen(){
+  const b=$('cgBody'); if(!b) return;
+  cgAskShut();
+  const box=document.createElement('div');
+  box.className='lkask cgcheck'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true');
+  box.setAttribute('aria-label','Check a word');
+  box.innerHTML=`<div class="lkaskin"><p><b>Check a word</b></p>
+    <input type="text" id="cgCkIn" maxlength="15" autocomplete="off" autocorrect="off" autocapitalize="characters"
+      spellcheck="false" enterkeyhint="done" placeholder="Type a word" aria-label="The word to check">
+    <div id="cgCkOut" role="status" aria-live="polite"></div>
+    <div class="lkaskbtns"><button type="button" class="lkback" id="cgCkShut">Close</button></div></div>`;
+  const done=()=>{ box.__done=null; box.remove(); };
+  box.__done=done;
+  box.onclick=ev=>{ if(ev.target===box) done(); };
+  const inp=box.querySelector('#cgCkIn'), out=box.querySelector('#cgCkOut');
+  const show=()=>{ out.innerHTML=cgCheckHtml(inp.value);
+    out.querySelectorAll('[data-cgw]').forEach(x=>x.onclick=()=>{ inp.value=x.dataset.cgw.toUpperCase(); show(); }); };
+  inp.oninput=show;
+  inp.onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); inp.blur(); } };
+  box.querySelector('#cgCkShut').onclick=done;
+  b.appendChild(box);
+  show();
+  cgLoadWords().then(ok=>{ if(!box.isConnected) return;
+    if(ok) show(); else out.innerHTML='<p>Could not fetch the word list: check your signal, then try again.</p>'; });
+  setTimeout(()=>{ if(box.isConnected) inp.focus(); },60);
 }
 
 /* Questions during a game, on the game's own screen, as Pounds' are. */
@@ -20606,7 +20835,7 @@ async function bgReload(id){
     if(now.status==='playing'&&now.turn===me.seat){
       const o=lkPlayers(id).find(p=>p.seat!==me.seat), them=o?lkWho(o.user_id):'They';
       toast(bd.offer!=null?them+' has doubled':l&&l.k==='take'&&l.seat!==me.seat?them+' took: the game is now worth '+bd.cube:'Your turn');
-      try{ navigator.vibrate&&navigator.vibrate(60); }catch(e){} }
+      try{ navigator.vibrate&&navigator.vibrate(60); }catch(e){} gmBell(now); }
   }
   return ok;
 }
@@ -20674,7 +20903,7 @@ function bgPickPlayer(was){
         esc(lkWho(u.id))}</b></span><span aria-hidden="true">&rsaquo;</span></button>`).join('')}
       <label class="bgcubeq"><input type="checkbox" id="bgwCube"> With the doubling cube</label>
       <div class="pfoot" style="margin-top:8px"><button id="bgwCancel">Cancel</button></div></div>`;
-    document.body.appendChild(box);
+    gmPopHost().appendChild(box);
     const done=v=>{ box.remove(); resolve(v); };
     box.onclick=ev=>{ if(ev.target===box) done(null); };
     box.querySelector('#bgwCancel').onclick=()=>done(null);
@@ -20731,7 +20960,7 @@ async function bgAppStart(again){
       <button class="pplrow" data-bglevel="hard"><span class="pplwho"><b>Hard</b><small>It plays its best</small></span><span aria-hidden="true">&rsaquo;</span></button>
       <label class="bgcubeq"><input type="checkbox" id="bglCube"> With the doubling cube</label>
       <div class="pfoot" style="margin-top:8px"><button id="bglCancel">Cancel</button></div></div>`;
-    document.body.appendChild(box);
+    gmPopHost().appendChild(box);
     const done=v=>{ box.remove(); resolve(v); };
     box.onclick=ev=>{ if(ev.target===box) done(null); };
     box.querySelector('#bglCancel').onclick=()=>done(null);
@@ -20955,13 +21184,14 @@ function bgDiceUsed(d,played){
 }
 function bgPaint(){
   const st=$('bgStage'); if(!st||$('bgPlay').classList.contains('hidden')) return;
-  const ask=st.querySelector('.lkask');
+  const ask=st.querySelector('.lkask'), pops=[...st.querySelectorAll(':scope>.daypick')];
   const v=bgView();
   if(!v){
     st.innerHTML=`<div class="bgside"><div class="bgtop"><button class="lkback" id="bgBack">&lsaquo; Games</button></div>
       <p>${BG_CUR===BG_APP?'There is no game against the app on this phone.'
         :GAMES_FAILED?'Could not fetch this game just now. Nothing is lost: try the refresh button.':'Fetching the game…'}</p></div>`;
     if(ask) st.appendChild(ask);
+  pops.forEach(x=>st.appendChild(x));
     $('bgBack').onclick=bgBackToList; return;
   }
   const t=bgTurnNow(v), bd=v.bd;
@@ -21030,6 +21260,7 @@ function bgPaint(){
     </div>
     ${v.playing||BG_SHOW?'':bgOverHtml(v)}`;
   if(ask) st.appendChild(ask);
+  pops.forEach(x=>st.appendChild(x));
   st.querySelectorAll('[data-bgp]').forEach(x=>x.onclick=()=>bgTap(Number(x.dataset.bgp)));
   const on=(id,f)=>{ const e=$(id); if(e){ e.onclick=f; if(BG_BUSY&&e.tagName==='BUTTON'&&id!=='bgBack'&&id!=='bgHelp') e.disabled=true; } };
   on('bgBack',bgBackToList); on('bgHelp',()=>openHelp('backgammon'));
@@ -21054,13 +21285,20 @@ function bgOverHtml(v){
   const mt=gmOverInfo(v.g);
   return `<div class="lkover bgover" role="dialog" aria-label="The result">${mt.win}<h3>${esc(title)}</h3>
     <p class="coords">${esc(more)}</p>${mt.line}
-    <div class="lkoverbtns">${mt.next?`<button class="lkdone" id="bgNext" data-gm="${mt.next.id}">Next game</button>`
+    <div class="lkoverbtns">${gmCheerHtml(v.g,'lkback')}${mt.next?`<button class="lkdone" id="bgNext" data-gm="${mt.next.id}">Next game</button>`
       :'<button class="lkdone" id="bgAgain">Play again</button>'}
       <button class="lkback" id="bgOverBack">Back to games</button>
       <button class="lkback" id="bgClear">Clear it away</button></div></div>`;
 }
 
 /* Questions during a game, on the game's own stage so they turn with it. */
+// Play again's questions (who, how many games, Easy or Hard) asked from
+// Backgammon's own screen go on its stage too, so they come up sideways with
+// it (ML493). From the list of games, the page: a first game starts upright.
+function gmPopHost(){
+  const st=$('bgStage'), pl=$('bgPlay');
+  return st&&pl&&!pl.classList.contains('hidden')?st:document.body;
+}
 function bgAsk(msg,yes,no){
   const st=$('bgStage');
   if(!st||$('bgPlay').classList.contains('hidden')) return Promise.resolve(confirm(msg));
@@ -26527,7 +26765,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.04.2';
+const APP_VERSION='2026.12.07.1';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){

@@ -15,6 +15,9 @@
 // Repeating Diary entries (step 71, ML433): after sending one of their
 // reminders it moves remind_at on to the next, so every date gets its
 // reminder even with every phone switched off.
+//
+// Games (step 77, ML497): it also tells whoever's turn it is in a game
+// going on, once a turn. Before step 77 is run, games are left alone.
 // ============================================================
 
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -57,18 +60,92 @@ function nextReminder(it: any, now: Date): string | null {
   return null;
 }
 
-Deno.serve(async (req) => {
-  // Only our own schedule may trigger this
-  if (req.headers.get("x-reminder-secret") !== Deno.env.get("REMINDER_SECRET")) {
-    return new Response("no", { status: 401 });
+// ---------- Games (step 77, ML497) ----------
+// Whose turn to tell: a game going on whose turn hasn't been told yet and
+// has waited 40 seconds since it moved (a phone with the app open says so
+// itself in that time, and marks it told). A game on your own, or the first
+// turn of a game you started yourself, is marked told with no message.
+const GAME_NAMES: any = { lockkeeper: "Loxx", pounds: "Pounds", cargo: "Cargo", backgammon: "Backgammon" };
+function turnsToTell(games: any[], players: any[], now: Date) {
+  const out: any[] = [];
+  for (const g of games) {
+    if (g.status !== "playing" || (g.turn_told ?? 0) >= g.turn_no) continue;
+    if (g.updated_at && now.getTime() - new Date(g.updated_at).getTime() < 40 * 1000) continue;
+    const ps = players.filter((p: any) => Number(p.game_id) === Number(g.id));
+    const who = ps.find((p: any) => Number(p.seat) === Number(g.turn));
+    const quiet = ps.length < 2 || !who || (g.turn_no === 1 && who.user_id === g.created_by);
+    out.push({
+      g,
+      who: quiet ? null : who.user_id,
+      others: ps.filter((p: any) => !who || p.user_id !== who.user_id).map((p: any) => p.user_id),
+    });
   }
+  return out;
+}
+function firstName(p: any) {
+  const n = String(p?.display_name ?? "").trim(), mail = String(p?.email ?? "").trim();
+  return n && n.toLowerCase() !== mail.toLowerCase() ? n.split(/\s+/)[0] : (mail.split("@")[0] || "Someone");
+}
+function andList(l: string[]) {
+  return l.length < 2 ? (l[0] ?? "") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1];
+}
+function turnMessage(g: any, others: string[], starter: string) {
+  const name = GAME_NAMES[g.kind] ?? "Loxx";
+  return {
+    title: "Your turn in " + name,
+    body: g.turn_no === 1 && starter ? starter + " has started a game with you"
+      : others.length ? "Playing with " + andList(others) : "",
+    tag: "game" + g.id,
+    game: Number(g.id),
+    url: "/Contacts/#game=" + g.id,
+  };
+}
 
-  const privateJWK = JSON.parse(Deno.env.get("VAPID_PRIVATE_KEY")!);
-  const adminContact = Deno.env.get("VAPID_SUBJECT") ?? "mailto:admin@example.com";
+// One message to each of these people's phones and computers; any the
+// browser has thrown away are forgotten.
+async function pushTo(people: string[], payload: any, topic: string, ttl: number, privateJWK: any, adminContact: string) {
+  let sent = 0, failed = 0;
+  if (!people.length) return { sent, failed };
+  const { data: subs } = await admin
+    .from("push_subscriptions").select("*").in("user_id", people);
 
+  for (const sub of subs ?? []) {
+    try {
+      const { endpoint, headers, body } = await buildPushHTTPRequest({
+        privateJWK,
+        subscription: { endpoint: sub.endpoint, keys: sub.keys },
+        message: {
+          payload,
+          adminContact,
+          options: { ttl, urgency: "high", topic },
+        },
+      });
+
+      const res = await fetch(endpoint, { method: "POST", headers, body });
+
+      if (res.status === 404 || res.status === 410) {
+        // The browser has thrown this subscription away; stop trying it
+        await admin.from("push_subscriptions").delete().eq("id", sub.id);
+      } else if (res.ok) {
+        sent++;
+        await admin.from("push_subscriptions")
+          .update({ last_ok_at: new Date().toISOString() }).eq("id", sub.id);
+      } else {
+        failed++;
+        console.error("push failed", res.status, await res.text());
+      }
+    } catch (e) {
+      failed++;
+      console.error("push threw", e);
+    }
+  }
+  return { sent, failed };
+}
+
+// ---------- Reminders ----------
+async function sendReminders(now: Date, privateJWK: any, adminContact: string) {
   // Anything due in the last six hours that has not been sent yet.
   // The six-hour window stops a backlog firing after an outage.
-  const now = new Date();
   const since = new Date(now.getTime() - 6 * 60 * 60 * 1000).toISOString();
 
   const { data: due, error } = await admin
@@ -81,17 +158,12 @@ Deno.serve(async (req) => {
 
   if (error) {
     console.error("items", error);
-    return new Response(JSON.stringify({ error: error.message }), { status: 500 });
-  }
-  if (!due?.length) {
-    return new Response(JSON.stringify({ sent: 0 }), {
-      headers: { "Content-Type": "application/json" },
-    });
+    return { error: error.message };
   }
 
   let sent = 0, failed = 0;
 
-  for (const it of due) {
+  for (const it of due ?? []) {
     // The owner, plus anyone it is shared with
     const { data: shares } = await admin
       .from("item_shares").select("user_id").eq("item_id", it.id);
@@ -119,39 +191,8 @@ Deno.serve(async (req) => {
       url: "/Contacts/",
     };
 
-    const { data: subs } = await admin
-      .from("push_subscriptions").select("*").in("user_id", people);
-
-    for (const sub of subs ?? []) {
-      try {
-        const { endpoint, headers, body } = await buildPushHTTPRequest({
-          privateJWK,
-          subscription: { endpoint: sub.endpoint, keys: sub.keys },
-          message: {
-            payload,
-            adminContact,
-            options: { ttl: 6 * 60 * 60, urgency: "high", topic: "item" + it.id },
-          },
-        });
-
-        const res = await fetch(endpoint, { method: "POST", headers, body });
-
-        if (res.status === 404 || res.status === 410) {
-          // The browser has thrown this subscription away; stop trying it
-          await admin.from("push_subscriptions").delete().eq("id", sub.id);
-        } else if (res.ok) {
-          sent++;
-          await admin.from("push_subscriptions")
-            .update({ last_ok_at: new Date().toISOString() }).eq("id", sub.id);
-        } else {
-          failed++;
-          console.error("push failed", res.status, await res.text());
-        }
-      } catch (e) {
-        failed++;
-        console.error("push threw", e);
-      }
-    }
+    const r = await pushTo(people, payload, "item" + it.id, 6 * 60 * 60, privateJWK, adminContact);
+    sent += r.sent; failed += r.failed;
 
     // Mark it done either way, so a broken device cannot cause a loop.
     // A repeating one moves on to its next reminder instead, which is
@@ -161,8 +202,69 @@ Deno.serve(async (req) => {
       .update(next ? { remind_at: next, pushed_at: null } : { pushed_at: new Date().toISOString() })
       .eq("id", it.id);
   }
+  return { items: (due ?? []).length, sent, failed };
+}
 
-  return new Response(JSON.stringify({ items: due.length, sent, failed }), {
+// ---------- Game turns ----------
+async function sendTurns(now: Date, privateJWK: any, adminContact: string) {
+  // Before step 77 there is no turn_told: this fails, and games are left alone.
+  const { data: games, error } = await admin
+    .from("games")
+    .select("id,kind,status,turn,turn_no,turn_told,created_by,updated_at")
+    .eq("status", "playing");
+  if (error) {
+    console.error("games", error.message);
+    return { turns: 0, turnsSent: 0 };
+  }
+  const waiting = (games ?? []).filter((g) => (g.turn_told ?? 0) < g.turn_no);
+  if (!waiting.length) return { turns: 0, turnsSent: 0 };
+
+  const { data: players } = await admin
+    .from("game_players").select("game_id,user_id,seat").in("game_id", waiting.map((g) => g.id));
+  const list = turnsToTell(waiting, players ?? [], now);
+  if (!list.length) return { turns: 0, turnsSent: 0 };
+
+  const ids = [...new Set((players ?? []).map((p) => p.user_id))];
+  const { data: people } = await admin.from("profiles").select("id,display_name,email").in("id", ids);
+  const nameOf = (id: string) => firstName((people ?? []).find((p) => p.id === id));
+
+  let turnsSent = 0;
+  for (const t of list) {
+    if (t.who) {
+      const msg = turnMessage(t.g, t.others.map(nameOf), t.g.created_by === t.who ? "" : nameOf(t.g.created_by));
+      const r = await pushTo([t.who], msg, "game" + t.g.id, 60 * 60, privateJWK, adminContact);
+      turnsSent += r.sent;
+    }
+    // Told either way, so a phone switched off cannot cause a loop; and only
+    // this turn, in case the game has moved on since.
+    await admin.from("games").update({ turn_told: t.g.turn_no }).eq("id", t.g.id).eq("turn_no", t.g.turn_no);
+  }
+  return { turns: list.length, turnsSent };
+}
+
+Deno.serve(async (req) => {
+  // Only our own schedule may trigger this
+  if (req.headers.get("x-reminder-secret") !== Deno.env.get("REMINDER_SECRET")) {
+    return new Response("no", { status: 401 });
+  }
+
+  const privateJWK = JSON.parse(Deno.env.get("VAPID_PRIVATE_KEY")!);
+  const adminContact = Deno.env.get("VAPID_SUBJECT") ?? "mailto:admin@example.com";
+  const now = new Date();
+
+  const r = await sendReminders(now, privateJWK, adminContact);
+  if ("error" in r) {
+    return new Response(JSON.stringify({ error: r.error }), { status: 500 });
+  }
+  // Games after reminders, and a fault with games cannot stop them.
+  let t: any = { turns: 0, turnsSent: 0 };
+  try {
+    t = await sendTurns(now, privateJWK, adminContact);
+  } catch (e) {
+    console.error("turns threw", e);
+  }
+
+  return new Response(JSON.stringify({ ...r, ...t }), {
     headers: { "Content-Type": "application/json" },
   });
 });

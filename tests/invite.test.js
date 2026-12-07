@@ -11,7 +11,7 @@ const ok = (what, cond, extra='') => {
 };
 
 const beBarry = page => page.evaluate(() => {
-  MY_PROFILE.display_name = 'Barry'; ME.email = 'barry.teutenberg@gmail.com'; });
+  MY_PROFILE.display_name = 'Barry'; ME.email = 'barry@example.com'; });
 
 (async () => {
   const browser = await chromium.launch({
@@ -59,7 +59,7 @@ const beBarry = page => page.evaluate(() => {
   ok('nor in their menu', hidden.menu === false);
 
   const shown = await page.evaluate(async () => {
-    MY_PROFILE.display_name = 'Barry'; ME.email = 'barry.teutenberg@gmail.com';
+    MY_PROFILE.display_name = 'Barry'; ME.email = 'barry@example.com';
     openSettings('The app');
     await new Promise(r => setTimeout(r, 400));
     document.querySelectorAll('.card.logsec').forEach(d => d.open = true);

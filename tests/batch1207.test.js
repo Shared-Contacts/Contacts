@@ -264,9 +264,10 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|
   console.log('\nThe version');
   const fs = require('fs');
   const ver = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
-  ok('version 2026.12.07.1, in the page and the version file', ver.version === '2026.12.07.1' && await ev(() => APP_VERSION) === '2026.12.07.1');
-  ok('  its lines are each 11 to 159 characters', ver.history[0].version === '2026.12.07.1' && ver.history[0].changes.length >= 3
-    && ver.history[0].changes.every(c => c.length > 10 && c.length < 160), JSON.stringify(ver.history[0].changes.map(c => c.length)));
+  const V = ver.history.find(h => h.version === '2026.12.07.1');
+  ok('2026.12.07.1 is in version.json, and the page is the newest', !!V && await ev(() => APP_VERSION) === ver.version && ver.history[0].version === ver.version);
+  ok('  its lines are each 11 to 159 characters', !!V && V.changes.length >= 3
+    && V.changes.every(c => c.length > 10 && c.length < 160), JSON.stringify(V && V.changes.map(c => c.length)));
 
   console.log('\nErrors: ' + (errors.length ? '\n' + errors.join('\n') : 'none'));
   console.log(`\n${pass} passed, ${fail} failed`);

@@ -30,7 +30,7 @@ const ok = (what, cond, extra='') => {
     MY_PROFILE.display_name = 'barry teutenberg'; out.lower = isBarry();
     MY_PROFILE.display_name = 'Sandra'; ME.email = 'sandra@example.com';
     out.sandra = isBarry();
-    MY_PROFILE.display_name = ''; ME.email = 'barry.teutenberg@gmail.com';
+    MY_PROFILE.display_name = ''; ME.email = 'barry@example.com';
     out.byEmail = isBarry();
     MY_PROFILE.display_name = ''; ME.email = '';
     out.nobody = isBarry();
@@ -56,7 +56,7 @@ const ok = (what, cond, extra='') => {
   // ---------------------------------------------------------------
   console.log('\nFor Barry, the card and its four buttons');
   await page.evaluate(async () => {
-    MY_PROFILE.display_name = 'Barry'; ME.email = 'barry.teutenberg@gmail.com';
+    MY_PROFILE.display_name = 'Barry'; ME.email = 'barry@example.com';
     openIO();
     await new Promise(r => setTimeout(r, 200));
   });
@@ -86,7 +86,7 @@ const ok = (what, cond, extra='') => {
   await page.waitForTimeout(400);
   const one = await page.evaluate(() => navigator.clipboard.readText());
   ok('query 1 reaches the clipboard', /QUERY 1/.test(one), one.slice(0, 60));
-  // 63 union alls = 64 selects: the 37 rows it returned when it was run in
+  // 66 union alls = 67 selects: the 37 rows it returned when it was run in
   // Supabase, plus log_shares (step 39), the two URL Links tables (step 42),
   // recipes (step 43), shopping_aisle_memory (step 48), the two My Stuff
   // tables (step 50), the two week's menu tables (step 55), app_owners
@@ -99,15 +99,18 @@ const ok = (what, cond, extra='') => {
   // until 25 Nov 2026), and tree_shares for sharing the Family Tree (step
   // 70), and game_letters for Cargo's letters (step 73, 2 Dec 2026), and the
   // three Lists tables, checklists, checklist_items and checklist_shares
-  // (step 76, 4 Dec 2026), matching backup.sql. One row per table, so a
-  // missing table shows up here.
-  ok('all 64 tables are in it', one.split('union all').length - 1 === 63,
+  // (step 76, 4 Dec 2026), and the three Travel tables, trips, trip_legs
+  // and trip_shares (step 78, 7 Dec 2026), matching backup.sql. One row per
+  // table, so a missing table shows up here.
+  ok('all 67 tables are in it', one.split('union all').length - 1 === 66,
      String(one.split('union all').length - 1) + ' union alls');
   ok('and the slideshows, and who can see whose family tree', /from slideshows t\b/.test(one)
      && /from slideshow_photos t\b/.test(one) && /from tree_shares t\b/.test(one));
   ok('and Cargo’s letters, the bag and each player’s (step 73)', /from game_letters t\b/.test(one));
   ok('and Lists: the lists, their lines and who each is shared with (step 76)', /from checklists t\b/.test(one)
      && /from checklist_items t\b/.test(one) && /from checklist_shares t\b/.test(one));
+  ok('and Travel: the trips, their journeys and who each is shared with (step 78)', /from trips t\b/.test(one)
+     && /from trip_legs t\b/.test(one) && /from trip_shares t\b/.test(one));
   ok('it ends at the photographs',
      /bucket_id = 'photos';$/.test(one.trim()), one.trim().slice(-50));
   ok('and the cashbook is in it', /transactions/.test(one) && /bank_files/.test(one));

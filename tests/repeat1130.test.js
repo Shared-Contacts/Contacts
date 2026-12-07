@@ -431,7 +431,7 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ServiceWorker
 
   console.log('\nThe reminder sender');
   const ts = fs.readFileSync(path.join(__dirname, '..', 'database', 'send-reminders.ts'), 'utf8');
-  const code = ts.slice(ts.indexOf('function remindsOf'), ts.indexOf('Deno.serve'))
+  const code = ts.slice(ts.indexOf('function remindsOf'), ts.indexOf('// ---------- Games'))
     .replace(/: \[string, string\]\[\]/g, '').replace(/: \[string, string\] \| null/g, '')
     .replace(/: string \| null/g, '').replace(/: any/g, '').replace(/: Date/g, '');
   const S = new Function(code + '; return { forReminder, nextReminder };')();

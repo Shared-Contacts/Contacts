@@ -1,6 +1,21 @@
 {
-  "version": "2026.12.07.1",
+  "version": "2026.12.07.3",
   "history": [
+    {
+      "version": "2026.12.07.3",
+      "changes": [
+        "Travel: a new tile for your trips, coming up and past. Add each journey by plane, train, boat, car or anything else, with its stops.",
+        "Travel: a map of each trip, with straight lines between places and curves for flights. Share a trip so others can add to it.",
+        "Travel: each journey coming up goes in the Calendar with a reminder, and a travel day shows the journey in the Daily Log."
+      ]
+    },
+    {
+      "version": "2026.12.07.2",
+      "changes": [
+        "Games: with the app shut, a notification tells you when it is your turn. Tap it to go straight to the game.",
+        "Games: a turn the app has already told you about on screen does not come again as a notification."
+      ]
+    },
     {
       "version": "2026.12.07.1",
       "changes": [

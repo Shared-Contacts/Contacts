@@ -3,7 +3,8 @@
 // Three jobs:
 //   1. make the page installable as an app
 //   2. receive push reminders and show them on the lock screen,
-//      with buttons to put one off for a while
+//      with buttons to put one off for a while; and a game's turn,
+//      which opens that game when tapped (ML497)
 //   3. take in whatever is shared to the app from another app's Share list
 //      (see below)
 //
@@ -87,7 +88,7 @@ self.addEventListener('push', event => {
       // Android shows these as buttons under the message. Some phones only
       // show the first two, which is why "1 hour" comes first.
       actions: d.itemId ? SNOOZE : [],
-      data: { url: d.url || '/', itemId: d.itemId || null }
+      data: { url: d.url || '/', itemId: d.itemId || null, game: d.game || null }
     })
   );
 });
@@ -112,6 +113,14 @@ self.addEventListener('notificationclick', event => {
       const url = (data.url || '/') + '#snooze=' + data.itemId + '-' + hours[1];
       await self.clients.openWindow(url);
       return;
+    }
+
+    // A game's turn (ML497): the app already open opens the game. Shut, it
+    // starts at the game's address, which says which game.
+    if (data.game) {
+      for (const c of all) {
+        if (c.url.includes('/Contacts')) { c.postMessage({ openGame: data.game }); await c.focus(); return; }
+      }
     }
 
     for (const c of all) {

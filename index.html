@@ -2127,6 +2127,24 @@ label.rcping input{display:inline-block;width:22px;height:22px;margin:1px 0 0;fl
 .linkrow .grip{padding:2px 0}
 .linkrow div.to{cursor:pointer}
 .lnkback{color:var(--hull);font-weight:600;text-decoration:underline;font-size:15px;padding:4px 0}
+/* Travel (ML488) */
+.trvmap{height:250px;border-radius:10px;overflow:hidden;margin:0 0 6px}
+.trvmapcard{padding:10px 10px 2px}
+.trvmapcard .coords{margin:2px 2px 8px}
+#trvAllMap .trvmap{margin:4px 14px 6px}
+#trvAllMap .coords{margin:2px 16px 12px}
+.trvleg{align-items:center}
+.trvhow{flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:18px;line-height:1;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.trvleg .mid .w{display:block}
+.trvleg.trvdone .t,.trvleg.trvdone .trvhow{opacity:.7}
+.trvnote{white-space:pre-wrap}
+.trvicons{font-size:14px;white-space:nowrap}
+.trvhowpick button{padding:8px 12px;font-size:15px}
+.trvfound{margin:-2px 0 10px}
+.trvtz{margin:-2px 0 12px}
+.trvtzpick{width:auto;max-width:100%;display:inline-block;padding:6px 8px;font-size:15px}
+.rcpnums label.trvcur{flex:0 0 36%}
 .sthumb{flex:0 0 44px;width:44px;height:44px;object-fit:cover;border-radius:6px;background:#F0EEE7;
   margin-right:6px;align-self:center}
 .sthumb.right{flex-basis:52px;width:52px;height:52px;margin:0 0 0 6px}
@@ -2682,6 +2700,25 @@ input.tmlkname{width:0;flex:1 1 auto;padding:9px 10px;border:1.5px solid var(--r
   <div class="sheetbody" id="chkListBody"></div>
 </div>
 
+<div id="travel" class="sheet hidden">
+  <div class="sheetbar"><button class="bt" data-home="travel" aria-label="Home screen" title="Home screen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.4 4.2 2.6 12l7.8 7.8 1.9-1.9-4.6-4.6H21v-2.6H7.7l4.6-4.6z"/></svg></button><button class="bt" id="trvMenu" data-menu="travel" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <span class="title">Travel</span><span class="bartools"><button class="bt" data-barref="1" aria-label="Refresh Data and Images" title="Refresh Data and Images"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5V9H15"/></svg></button></span></div>
+  <div class="sheetbody" id="trvBody"></div>
+  <button class="fab sheetfab" id="trvAdd" aria-label="Plan a new trip">+</button>
+</div>
+
+<div id="trvTrip" class="sheet hidden">
+  <div class="sheetbar"><button id="trvTripBack">Back</button>
+    <span class="title" id="trvTripTitle">Trip</span><button id="trvTripName">Rename</button></div>
+  <div class="sheetbody" id="trvTripBody"></div>
+</div>
+
+<div id="trvLeg" class="sheet hidden">
+  <div class="sheetbar"><button id="trvLegCancel">Cancel</button>
+    <span class="title" id="trvLegTitle">New journey</span><button id="trvLegSave">Save</button></div>
+  <div class="sheetbody" id="trvLegBody"></div>
+</div>
+
 <div id="where" class="sheet hidden">
   <div class="sheetbar"><button class="bt" data-home="where" aria-label="Home screen" title="Home screen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.4 4.2 2.6 12l7.8 7.8 1.9-1.9-4.6-4.6H21v-2.6H7.7l4.6-4.6z"/></svg></button><button class="bt" id="whereMenu" data-menu="where" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <span class="title">Where we are</span><span class="bartools"><button class="bt" data-barref="1" aria-label="Refresh Data and Images" title="Refresh Data and Images"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5V9H15"/></svg></button></span></div>
@@ -2924,7 +2961,7 @@ const arr = v => Array.isArray(v) ? v : [];
 
 const SHEET_IDS=['detail','editor','settings','menu','help','verSheet','brief','invite','diary','itemEd','rtEd','log',
   'logEd','where','wish','links','music','pods','podEps','recipes','recipe','recipeEd','ideas','cook','weekMenu',
-  'shop','lists','chkList','io','offers','chats','chat',
+  'shop','lists','chkList','travel','trvTrip','trvLeg','io','offers','chats','chat',
   'money','moneyEd','recon','moneyImp','pairs','reports','jig','jigPlay','games','gmRes','lkPlay','pdPlay','cgPlay','bgPlay','stuff','stuffView','stuffEd',
   'books','bookView','bookEd','tv','tvShow','tvEd','tml','tmlEd','tmlKeys','sld','sldTheme','fam','famPerson','famImp'];
 function sheetsOpen(){
@@ -3753,6 +3790,9 @@ async function refreshAll(){
   if(!$('links').classList.contains('hidden')){ await loadLinks(); renderLinks(); }
   if(!$('lists').classList.contains('hidden')||!$('chkList').classList.contains('hidden')){ await chkLoad(); renderLists();
     if(!$('chkList').classList.contains('hidden')) renderChkList(); }
+  if(!$('travel').classList.contains('hidden')||!$('trvTrip').classList.contains('hidden')){ await trvLoad();
+    if(!$('travel').classList.contains('hidden')) renderTravel();
+    if(!$('trvTrip').classList.contains('hidden')) renderTrvTrip(); }
   if(tunesOpen().length){ await loadLinks(); renderTunes(); }
   if(!$('podEps').classList.contains('hidden')&&EP_CUR) await openEps(EP_CUR,true);
   if(!$('recipes').classList.contains('hidden')){ await loadRecipes(); renderRecipes();
@@ -6136,7 +6176,7 @@ async function openSettings(goTo){
 const SCREEN_ORDER=[['invite','settings'],['brief','home'],['chat','chats'],['chats','chats'],
   ['moneyImp','money'],['pairs','money'],['reports','reports'],['recon','money'],['moneyEd','money'],['money','money'],
   ['logEd','log'],['log','log'],['itemEd','diary'],['rtEd','diary'],['diary','diary'],
-  ['editor','contacts'],['detail','contacts'],['shop','shop'],['chkList','lists'],['lists','lists'],['where','where'],
+  ['editor','contacts'],['detail','contacts'],['shop','shop'],['chkList','lists'],['lists','lists'],['trvLeg','travel'],['trvTrip','travel'],['travel','travel'],['where','where'],
   ['wish','wish'],['cook','recipes'],['recipeEd','recipes'],['ideas','recipes'],['weekMenu','recipes'],['recipe','recipes'],
   ['recipes','recipes'],['links','links'],['music','music'],['podEps','pods'],['pods','pods'],['jigPlay','jig'],['jig','jig'],['bgPlay','games'],['cgPlay','games'],['pdPlay','games'],['lkPlay','games'],['gmRes','games'],['games','games'],
   ['stuffEd','stuff'],['stuffView','stuff'],['stuff','stuff'],
@@ -6151,7 +6191,7 @@ function currentScreen(){
   }
   return 'contacts';
 }
-const HELP_AT={contacts:'h-contacts', log:'h-log', diary:'h-diary', shop:'h-shop', lists:'h-lists',
+const HELP_AT={contacts:'h-contacts', log:'h-log', diary:'h-diary', shop:'h-shop', lists:'h-lists', travel:'h-travel',
   where:'h-where', wish:'h-wish', links:'h-urllinks', music:'h-music', pods:'h-music', io:'h-io', settings:'h-settings',
   menu:'h-settings', home:'h-home', sharing:'h-sharing', chats:'h-messages',
   money:'h-money', recon:'h-recon', import:'h-import', pairs:'h-pairs', reports:'h-reports',
@@ -6602,6 +6642,32 @@ function openHelp(where){
   let them add to it and tick things off. Lists shared with you show whose they
   are. Only whoever made a list can rename it (<strong>Rename</strong> at the
   top), share it or delete it.</p>
+
+  <h4 id="h-travel">Travel</h4>
+  <p>Your trips, coming up and past. A trip, such as New Zealand at Christmas, is
+  made of journeys: a flight, a train, a boat, a drive. The round <strong>+</strong>
+  starts a new trip and goes straight on to its first journey; tap a trip to open it.
+  Trips coming up are at the top, the soonest first, and past ones below.</p>
+  <p>For each journey, tap how you are going, then where from and to, and any stops on
+  the way (with a comma between each). Each place is found on the map as you type it
+  in. <strong>Leaves</strong> and <strong>Arrives</strong> are the local time at each
+  place, as on your ticket; tap the time zone under one to change it. Add the flight
+  or train number, the booking reference, the cost and any notes. A new journey starts
+  where the last one finished, and <strong>Add the way back</strong> fills in the
+  return.</p>
+  <p>The map at the top of a trip draws each journey from place to place, through its
+  stops: straight lines, curved for flights. They don&rsquo;t follow the real roads,
+  railways or canals. Tap + or &minus; on the map to move about in it.
+  <strong>All your journeys on a map</strong>, at the bottom of the list of trips,
+  shows every trip at once.</p>
+  <p>Each journey coming up goes in the Calendar by itself, with a reminder: three
+  hours before a flight and an hour before anything else, unless you choose another.
+  Change the journey and its Calendar entry changes too; delete it and the entry goes.
+  Untick <strong>Put it in the Calendar</strong> to leave one out. On a travel day,
+  the Daily Log shows the journey at the top; tap it to open the trip.</p>
+  <p>Open <strong>Who can see this trip</strong> at the bottom and tick someone to let
+  them see it, add journeys and change them. They get the Calendar entries and
+  reminders too. Only whoever made a trip can rename it, share it or delete it.</p>
 
   <h4 id="h-messages">Messages</h4>
   <p>Conversations inside the app, between the people who have an account here.
@@ -7121,6 +7187,11 @@ function openHelp(where){
   open, on any screen, it plays a short chime of three notes and says whose game it
   is. A phone set to silent makes no sound. A game already waiting when you open the
   app doesn&rsquo;t chime: the Games tile shows a number for it.</p>
+  <p><strong>With the app shut:</strong> it comes as a notification instead, within
+  a minute or two, the same way reminders do. Tap it to go straight to the game. It
+  needs reminders turned on on that phone (at the bottom of the Diary); on an iPhone
+  the app must be on the home screen. A turn the app has already told you about
+  doesn&rsquo;t come again as a notification.</p>
   <p><strong>Well done:</strong> at the end of a game with others,
   <strong>Say well done</strong> opens Messages with the winner, with a note ready
   written, and <strong>Message everyone</strong> (with just one other player, Message
@@ -11264,6 +11335,7 @@ function logHeroRun(){
 }
 
 function renderLog(){
+  trvForLog();                 // the journeys on a travel day (ML488)
   const e=logEntry(LOG_DATE);
   $('logPick').textContent=dayLabelShort(LOG_DATE);
   const isToday = LOG_DATE===isoDay(new Date());
@@ -11280,11 +11352,11 @@ function renderLog(){
     return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null;};
 
   if(!e){
-    $('logBody').innerHTML=who+`<div class="card"><div class="field">
+    $('logBody').innerHTML=who+trvLogHtml(LOG_DATE)+`<div class="card"><div class="field">
       <dd>Nothing recorded that day.</dd></div>
       ${logCanEdit()?`<div class="setadd"><button class="btn primary" id="logStart">Start this day</button></div>`:''}</div>`;
     const ls=$('logStart'); if(ls) ls.onclick=()=>editLog(LOG_DATE);
-    wireLogWho();
+    wireLogWho(); trvLogWire();
     killMaps(); logHeroRun(); return;
   }
 
@@ -11408,11 +11480,11 @@ function renderLog(){
     ? `<p class="todayband">Today &mdash; ${esc(dayLabel(LOG_DATE))}</p>`
     : `<div class="pastband">You are looking at
         <strong>${esc(dayLabel(LOG_DATE))}</strong>, not today.
-        <button class="addmore" id="backToday">Go to today</button></div>`) + html;
+        <button class="addmore" id="backToday">Go to today</button></div>`) + trvLogHtml(LOG_DATE) + html;
   $('logBody').innerHTML=html||'<div class="card"><div class="field"><dd>Nothing to show. Tap Edit to fill the day in.</dd></div></div>';
   const bt=$('backToday');
   if(bt) bt.onclick=async()=>{ LOG_DATE=await ensureToday(); killMaps(); renderLog(); };
-  wireLogWho();
+  wireLogWho(); trvLogWire();
   $('logBody').querySelectorAll('[data-maps]').forEach(b=>b.onclick=()=>{
     const [la,ln]=b.dataset.maps.split(','); openInMaps(la,ln); });
   $('logBody').querySelectorAll('[data-big]').forEach(img=>
@@ -17091,6 +17163,642 @@ $('lstAdd').onclick=chkNewList;
 $('chkListBack').onclick=chkBack;
 $('chkListName').onclick=chkRename;
 
+/* ============================================================
+   Travel (ML488, step 78): trips made of journeys, coming up and past.
+   A journey has where from and to, how (plane, train, boat and so on), when
+   it leaves and arrives (the local time at each place, as on the ticket),
+   stops on the way, the flight or train number, the booking reference, the
+   cost and notes. The map draws each journey from place to place through
+   its stops: straight lines, curved for flights, not the real roads,
+   railways or canals. Each journey coming up goes in the Calendar by itself
+   with a reminder, and the database keeps that entry in step with it
+   (trip_leg_calendar). A travel day shows its journeys in the Daily Log. A
+   trip is yours; tick who else may see it and they can add journeys and
+   change them too. Only you can rename it, share it or delete it.
+   ============================================================ */
+let TRV_TRIPS=[], TRV_LEGS=[], TRV_SHARES=[], TRV_CUR=null, TRV_LOADED=false, TRV_WHY='',
+  TRV_LOG_TRIED=false, TRV_MAPS=[], TRV_EDIT=null, TRV_FORM=null, TRV_SAVING=false;
+const trvMissing = e => /does not exist|schema cache|PGRST205|42P01/i.test(
+  String((e&&e.code)||'')+' '+String((e&&e.message)||''));
+const TRV_HOW=[['plane','✈️','Plane'],['train','🚆','Train'],['boat','🛥️','Boat'],['ferry','⛴️','Ferry'],
+  ['car','🚗','Car'],['bus','🚌','Bus'],['bike','🚲','Bike'],['walk','🚶','Walk'],['other','🧭','Other']];
+const trvHow = k => TRV_HOW.find(x=>x[0]===k)||TRV_HOW[TRV_HOW.length-1];
+const TRV_COLOUR={plane:'#B03A2E', train:'#2E6DA4', boat:'#1E7F73', ferry:'#1E7F73', car:'#8A6A1E',
+  bus:'#9A4E22', bike:'#4D8B31', walk:'#5F5F5F', other:'#5F5F5F'};
+const TRV_CURS=['GBP','NZD','EUR','USD','AUD','CAD','CHF','SGD','HKD','JPY','AED','THB'];
+const TRV_REMIND=[['','No reminder'],['30','30 minutes before'],['60','1 hour before'],['120','2 hours before'],
+  ['180','3 hours before'],['1440','The day before']];
+const TRV_MAP_SAYS='Straight lines from place to place, curved for flights: they don&rsquo;t follow the real roads, railways or canals.';
+
+/* ---------- Times, as on the ticket ---------- */
+const TRV_HERE=(()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/London'; }
+  catch(e){ return 'Europe/London'; } })();
+// Pacific/Auckland is "Auckland time".
+const trvZoneName = z => z ? String(z).split('/').pop().replace(/_/g,' ')+' time' : '';
+const trvZoneOk = z => { try{ new Intl.DateTimeFormat('en-GB',{timeZone:z}); return true; }catch(e){ return false; } };
+// How far ahead of the world's clock a place is, in minutes, at a moment.
+function trvOffset(z,ms){
+  try{
+    const p={};
+    new Intl.DateTimeFormat('en-GB',{timeZone:z, hourCycle:'h23', year:'numeric', month:'2-digit', day:'2-digit',
+      hour:'2-digit', minute:'2-digit', second:'2-digit'}).formatToParts(new Date(ms)).forEach(x=>{ p[x.type]=x.value; });
+    return (Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,+p.second)-Math.floor(ms/1000)*1000)/60000;
+  }catch(e){ return -new Date(ms).getTimezoneOffset(); }
+}
+// The moment a local time at a place is: 21:30 on 17 Dec in Auckland.
+function trvUtc(local,z){
+  const m=/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?/.exec(String(local||'')); if(!m) return null;
+  const wall=Date.UTC(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)), zone=z||TRV_HERE;
+  let ms=wall-trvOffset(zone,wall)*60000;
+  ms=wall-trvOffset(zone,ms)*60000;           // the clocks may change between the two
+  return new Date(ms).toISOString();
+}
+// "Thu 17 Dec, 21:30", the local time there.
+function trvWhen(local,withYear){
+  const m=/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?/.exec(String(local||'')); if(!m) return '';
+  return new Date(Date.UTC(+m[1],+m[2]-1,+m[3],12)).toLocaleDateString('en-GB',{timeZone:'UTC',
+    weekday:'short', day:'numeric', month:'short', ...(withYear?{year:'numeric'}:{})}).replace(/,/g,'')+(m[4]?', '+m[4]+':'+m[5]:'');
+}
+// A place's time zone from its country, the nearest where a country has
+// several. Anywhere not listed keeps the one chosen, which can be changed.
+const TRV_ZONES=[['gb','Europe/London',51.5,-0.1],['ie','Europe/Dublin',53.3,-6.3],['nz','Pacific/Auckland',-36.8,174.8],
+  ['au','Australia/Sydney',-33.9,151.2],['au','Australia/Melbourne',-37.8,145],['au','Australia/Brisbane',-27.5,153],
+  ['au','Australia/Adelaide',-34.9,138.6],['au','Australia/Perth',-31.95,115.86],['au','Australia/Darwin',-12.46,130.84],
+  ['au','Australia/Hobart',-42.9,147.3],['us','America/New_York',40.7,-74],['us','America/Chicago',41.9,-87.6],
+  ['us','America/Denver',39.7,-105],['us','America/Phoenix',33.4,-112.1],['us','America/Los_Angeles',34.05,-118.24],
+  ['us','America/Anchorage',61.2,-149.9],['us','Pacific/Honolulu',21.3,-157.9],['ca','America/Toronto',43.65,-79.38],
+  ['ca','America/Vancouver',49.28,-123.12],['ca','America/Edmonton',53.55,-113.49],['ca','America/Winnipeg',49.9,-97.1],
+  ['ca','America/Halifax',44.65,-63.57],['ca','America/St_Johns',47.56,-52.71],['fr','Europe/Paris',48.9,2.35],
+  ['de','Europe/Berlin',52.5,13.4],['es','Europe/Madrid',40.4,-3.7],['es','Atlantic/Canary',28.1,-15.4],
+  ['pt','Europe/Lisbon',38.7,-9.1],['pt','Atlantic/Madeira',32.65,-16.9],['pt','Atlantic/Azores',37.74,-25.67],
+  ['it','Europe/Rome',41.9,12.5],['nl','Europe/Amsterdam',52.37,4.9],['be','Europe/Brussels',50.85,4.35],
+  ['lu','Europe/Luxembourg',49.6,6.13],['ch','Europe/Zurich',47.37,8.54],['at','Europe/Vienna',48.2,16.37],
+  ['gr','Europe/Athens',37.98,23.73],['dk','Europe/Copenhagen',55.68,12.57],['se','Europe/Stockholm',59.33,18.07],
+  ['no','Europe/Oslo',59.91,10.75],['fi','Europe/Helsinki',60.17,24.94],['pl','Europe/Warsaw',52.23,21.01],
+  ['cz','Europe/Prague',50.08,14.44],['hu','Europe/Budapest',47.5,19.04],['hr','Europe/Zagreb',45.81,15.98],
+  ['si','Europe/Ljubljana',46.05,14.5],['tr','Europe/Istanbul',41,28.98],['is','Atlantic/Reykjavik',64.15,-21.94],
+  ['mt','Europe/Malta',35.9,14.51],['cy','Asia/Nicosia',35.17,33.36],['im','Europe/Isle_of_Man',54.15,-4.48],
+  ['je','Europe/Jersey',49.19,-2.1],['gg','Europe/Guernsey',49.46,-2.54],['gi','Europe/Gibraltar',36.14,-5.35],
+  ['sg','Asia/Singapore',1.35,103.82],['hk','Asia/Hong_Kong',22.32,114.17],['ae','Asia/Dubai',25.2,55.27],
+  ['qa','Asia/Qatar',25.29,51.53],['jp','Asia/Tokyo',35.68,139.69],['cn','Asia/Shanghai',31.23,121.47],
+  ['th','Asia/Bangkok',13.76,100.5],['my','Asia/Kuala_Lumpur',3.14,101.69],['id','Asia/Jakarta',-6.2,106.85],
+  ['id','Asia/Makassar',-8.65,115.22],['in','Asia/Kolkata',19.08,72.88],['lk','Asia/Colombo',6.93,79.86],
+  ['kr','Asia/Seoul',37.57,126.98],['vn','Asia/Ho_Chi_Minh',10.82,106.63],['ph','Asia/Manila',14.6,120.98],
+  ['tw','Asia/Taipei',25.03,121.57],['fj','Pacific/Fiji',-18.14,178.44],['ck','Pacific/Rarotonga',-21.21,-159.78],
+  ['ws','Pacific/Apia',-13.83,-171.76],['to','Pacific/Tongatapu',-21.14,-175.2],['pf','Pacific/Tahiti',-17.53,-149.57],
+  ['nc','Pacific/Noumea',-22.26,166.46],['za','Africa/Johannesburg',-26.2,28.05],['eg','Africa/Cairo',30.04,31.24],
+  ['ke','Africa/Nairobi',-1.29,36.82],['ma','Africa/Casablanca',33.57,-7.59],['mx','America/Mexico_City',19.43,-99.13],
+  ['mx','America/Cancun',21.16,-86.85],['br','America/Sao_Paulo',-23.55,-46.63],['ar','America/Argentina/Buenos_Aires',-34.6,-58.38],
+  ['cl','America/Santiago',-33.45,-70.67],['pe','America/Lima',-12.05,-77.04]];
+function trvZoneAt(cc,lat,lng){
+  const c=String(cc||'').toLowerCase(), near=TRV_ZONES.filter(z=>z[0]===c&&trvZoneOk(z[1]));
+  if(!near.length) return null;
+  if(near.length===1||lat==null||lng==null) return near[0][1];
+  const d=z=>(z[2]-lat)**2+((z[3]-lng)*Math.cos(lat*Math.PI/180))**2;
+  return near.slice().sort((a,b)=>d(a)-d(b))[0][1];
+}
+function trvZoneList(){
+  let all=[];
+  try{ all=Intl.supportedValuesOf('timeZone'); }catch(e){}
+  if(!all.length) all=[...new Set(TRV_ZONES.map(z=>z[1]))];
+  return [...new Set([TRV_HERE,...all])].filter(trvZoneOk).sort();
+}
+
+/* ---------- Where a place is ---------- */
+// From OpenStreetMap's search, one look-up a second as it asks, and each
+// name looked up once.
+const TRV_GEO=new Map(); let TRV_GEO_Q=Promise.resolve(), TRV_GEO_AT=0;
+function trvFind(name){
+  const k=String(name||'').trim().toLowerCase();
+  if(!k) return Promise.resolve(null);
+  if(TRV_GEO.has(k)) return Promise.resolve(TRV_GEO.get(k));
+  const run=TRV_GEO_Q.then(async()=>{
+    if(TRV_GEO.has(k)) return TRV_GEO.get(k);
+    const wait=TRV_GEO_AT+1100-Date.now(); if(wait>0) await new Promise(r=>setTimeout(r,wait));
+    TRV_GEO_AT=Date.now();
+    try{
+      const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&accept-language=en&q='
+        +encodeURIComponent(String(name).trim()));
+      const j=await r.json(), x=j&&j[0];
+      const v=x?{lat:+x.lat, lng:+x.lon, cc:(x.address&&x.address.country_code)||'',
+        said:String(x.display_name||'').split(',').slice(0,3).map(s=>s.trim()).join(', ')}:false;
+      TRV_GEO.set(k,v); return v;
+    }catch(e){ return null; }      // no connection: not remembered, so it is tried again
+  });
+  TRV_GEO_Q=run.catch(()=>{});
+  return run;
+}
+
+/* ---------- Fetching ---------- */
+const trvT = l => l.starts_at?new Date(l.starts_at).getTime():(l.ends_at?new Date(l.ends_at).getTime():Infinity);
+const trvBy = (a,b) => (trvT(a)-trvT(b))||a.id-b.id;
+const trvLegsOf = id => TRV_LEGS.filter(l=>l.trip_id===id).sort(trvBy);
+async function trvLoad(){
+  const r=await Promise.all([
+    sb.from('trips').select('*').order('created_at'),
+    sb.from('trip_legs').select('*').order('starts_at'),
+    sb.from('trip_shares').select('*')]);
+  const bad=r.find(x=>x.error);
+  // A load that failed says so, rather than showing no trips.
+  if(bad){ console.error(bad.error); TRV_WHY=trvMissing(bad.error)?'notset':'error'; return false; }
+  TRV_WHY=''; TRV_LOADED=true;
+  TRV_TRIPS=r[0].data||[]; TRV_LEGS=(r[1].data||[]).sort(trvBy); TRV_SHARES=r[2].data||[];
+  return true;
+}
+function trvWhyHtml(){
+  return `<div class="card"><div class="field"><dd style="color:${
+    TRV_WHY==='notset'?'var(--muted)':'var(--red)'}">${TRV_WHY==='notset'
+    ? 'Travel needs its place in the database first. Run the step 78 file in '
+      +'Supabase, then press refresh at the top.'
+    : 'Could not load your trips just now. Nothing has been lost &mdash; '
+      +'check your signal and press refresh at the top.'}</dd></div></div>`;
+}
+// The first and last moments of a trip, or null with nothing dated on it.
+function trvSpan(id){
+  const ts=trvLegsOf(id).flatMap(l=>[l.starts_at,l.ends_at]).filter(Boolean).map(x=>new Date(x).getTime()).filter(isFinite);
+  return ts.length?{from:Math.min(...ts), to:Math.max(...ts)}:null;
+}
+const trvPast = id => { const s=trvSpan(id); return !!s&&s.to<Date.now(); };
+const trvLegOver = l => { const t=l.ends_at||l.starts_at; return !!t&&new Date(t).getTime()<Date.now(); };
+// "17 Dec – 10 Jan 2027", the local dates there.
+function trvDates(id){
+  const ls=trvLegsOf(id).filter(l=>l.dep_local||l.arr_local); if(!ls.length) return '';
+  const a=ls.map(l=>String(l.dep_local||l.arr_local).slice(0,10)).sort()[0],
+    z=ls.map(l=>String(l.arr_local||l.dep_local).slice(0,10)).sort().pop();
+  const f=(k,y)=>new Date(k+'T12:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC', day:'numeric', month:'short',
+    ...(y?{year:'numeric'}:{})});
+  return a===z?f(a,true):f(a,a.slice(0,4)!==z.slice(0,4))+' – '+f(z,true);
+}
+function trvMoney(n,c){
+  try{ return new Intl.NumberFormat('en-GB',{style:'currency', currency:c||'GBP'}).format(Number(n)); }
+  catch(e){ return (c||'')+' '+Number(n).toFixed(2); }
+}
+// Added up for each currency: "£1,234.50 + NZ$99.00".
+function trvCost(ls){
+  const by={};
+  ls.forEach(l=>{ if(l.cost!=null&&l.cost!==''&&isFinite(Number(l.cost))){ const c=l.currency||'GBP'; by[c]=(by[c]||0)+Number(l.cost); } });
+  return Object.keys(by).map(c=>trvMoney(by[c],c)).join(' + ');
+}
+const trvRoute = l => [l.from_place,l.to_place].map(x=>String(x||'').trim()).filter(Boolean).join(' → ');
+
+/* ---------- The trips ---------- */
+async function openTravel(){
+  TRV_CUR=null; trvKillMaps(); ['trvTrip','trvLeg'].forEach(id=>$(id).classList.add('hidden'));
+  showSheet('travel'); lockBackground();
+  if(!TRV_LOADED) $('trvBody').innerHTML='<p class="empty">Fetching your trips…</p>';
+  await trvLoad();
+  renderTravel(); $('trvBody').scrollTop=0;
+}
+function trvRow(t){
+  const ls=trvLegsOf(t.id), mine=t.owner_id===ME.id, shared=mine&&TRV_SHARES.some(x=>x.trip_id===t.id);
+  const icons=[...new Set(ls.map(l=>trvHow(l.how)[1]))].join(' ');
+  const bits=[esc(trvDates(t.id)), ls.length?ls.length+' '+(ls.length===1?'journey':'journeys'):'No journeys yet',
+    mine?(shared?'shared':''):esc(whoWrote(t.owner_id))+'’s'].filter(Boolean);
+  return `<div class="item chkrow" data-trvopen="${t.id}" role="button" tabindex="0">
+    <div class="mid"><span class="t">${esc(t.name)}${icons?` <span class="trvicons">${icons}</span>`:''}</span>
+      <span class="w">${bits.join(' &middot; ')}</span></div>
+    <span class="chkchev" aria-hidden="true">&rsaquo;</span></div>`;
+}
+function renderTravel(){
+  const body=$('trvBody'); if(!body) return;
+  if(TRV_WHY){ body.innerHTML=trvWhyHtml(); return; }
+  if(!TRV_TRIPS.length){
+    body.innerHTML=`<div class="card"><div class="field"><dd>No trips yet. Tap the round
+      <strong>+</strong> to plan one, or to write down one you have been on.</dd></div></div>`;
+    return;
+  }
+  const first=id=>{ const s=trvSpan(id); return s?s.from:Infinity; };
+  const soon=TRV_TRIPS.filter(t=>!trvPast(t.id)).sort((a,b)=>(first(a.id)-first(b.id))||b.id-a.id);
+  const past=TRV_TRIPS.filter(t=>trvPast(t.id)).sort((a,b)=>trvSpan(b.id).to-trvSpan(a.id).to);
+  body.innerHTML=`<p class="dsec">Coming up <span class="lcount">${soon.length}</span></p>
+    <div class="card rtlist" id="trvSoon">${soon.length?soon.map(trvRow).join('')
+      :'<div class="field"><dd>Nothing coming up. Tap the round <strong>+</strong> to plan a trip.</dd></div>'}</div>
+    ${past.length?`<p class="dsec">Past <span class="lcount">${past.length}</span></p>
+      <div class="card rtlist" id="trvPast">${past.map(trvRow).join('')}</div>`:''}
+    ${TRV_LEGS.some(trvHasMap)?`<details class="card logsec" id="trvAllMap"><summary>All your journeys on a map</summary>
+      <div class="trvmap" id="trvMapAll"></div><p class="coords">${TRV_MAP_SAYS}</p></details>`:''}`;
+  body.querySelectorAll('[data-trvopen]').forEach(b=>{
+    b.onclick=()=>trvOpen(Number(b.dataset.trvopen));
+    b.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); b.click(); } };
+  });
+  const all=$('trvAllMap');
+  if(all) all.ontoggle=()=>{ trvKillMaps(); if(all.open) trvMapSafe('trvMapAll',TRV_LEGS); };
+}
+
+function trvOpen(id){
+  TRV_CUR=id; showSheet('trvTrip'); lockBackground();
+  renderTrvTrip(); $('trvTripBody').scrollTop=0;
+}
+// Back to the list of trips, or to the Daily Log if that is where it came from.
+function trvBack(){
+  trvKillMaps(); $('trvTrip').classList.add('hidden'); TRV_CUR=null; lockBackground();
+  if(!$('travel').classList.contains('hidden')) renderTravel();
+}
+function trvLegRow(l){
+  const h=trvHow(l.how), stops=arr(l.stops).map(s=>s&&s.name).filter(Boolean);
+  const when=[l.dep_local?'Leaves '+trvWhen(l.dep_local):'', l.arr_local?(l.dep_local?'arrives ':'Arrives ')+trvWhen(l.arr_local):'']
+    .filter(Boolean).join(', ');
+  const more=[stops.length?'via '+stops.join(', '):'', l.service||'', l.booking_ref?'Ref '+l.booking_ref:'',
+    l.cost!=null&&l.cost!==''?trvMoney(l.cost,l.currency):''].filter(Boolean);
+  return `<div class="item chkrow trvleg${trvLegOver(l)?' trvdone':''}" data-trvleg="${l.id}" role="button" tabindex="0">
+    <span class="trvhow" aria-hidden="true" style="background:${TRV_COLOUR[l.how]||'#5F5F5F'}">${h[1]}</span>
+    <div class="mid"><span class="t">${esc(trvRoute(l)||h[2])}</span>
+      ${when?`<span class="w">${esc(when)}</span>`:''}
+      ${more.length?`<span class="w">${esc(more.join(' · '))}</span>`:''}
+      ${l.notes?`<span class="w trvnote">${esc(l.notes)}</span>`:''}</div>
+    <span class="chkchev" aria-hidden="true">&rsaquo;</span></div>`;
+}
+function renderTrvTrip(){
+  const body=$('trvTripBody'); if(!body) return;
+  if(TRV_WHY){ body.innerHTML=trvWhyHtml(); return; }
+  const t=TRV_TRIPS.find(x=>x.id===TRV_CUR);
+  if(!t){ if(!$('trvTrip').classList.contains('hidden')){ trvBack(); toast('That trip has gone'); } return; }
+  const mine=t.owner_id===ME.id, ls=trvLegsOf(t.id), cost=trvCost(ls), dates=trvDates(t.id);
+  $('trvTripTitle').textContent=t.name;
+  $('trvTripName').hidden=!mine;
+  let html='';
+  if(ls.some(trvHasMap)) html+=`<div class="card trvmapcard"><div class="trvmap" id="trvMap"></div>
+    <p class="coords">${TRV_MAP_SAYS}</p></div>`;
+  html+=`<p class="dsec">Journeys <span class="lcount">${ls.length}</span></p>
+    <div class="card rtlist" id="trvLegs">${ls.length?ls.map(trvLegRow).join('')
+      :'<div class="field"><dd>No journeys on this trip yet.</dd></div>'}
+      <div class="setadd"><button class="btn primary" id="trvAddLeg">+ Add a journey</button></div></div>`;
+  if(dates||cost) html+=`<div class="card">${dates?`<div class="field"><dt>When</dt><dd>${esc(dates)}</dd></div>`:''}${
+    cost?`<div class="field"><dt>Cost</dt><dd>${esc(cost)}</dd></div>`:''}</div>`;
+  if(mine){
+    const shared=TRV_SHARES.filter(x=>x.trip_id===t.id).map(x=>x.user_id);
+    html+=`<details class="card logsec"><summary>Who can see this trip</summary>
+      <div class="field"><dd style="color:var(--muted);font-size:15px">
+        Only you and the people you tick. They can add journeys and change them, and each
+        journey coming up is in their Calendar too.</dd></div>
+      ${USERS.length?`<div class="setadd"><div class="checks ppl">
+        ${USERS.map(u=>`<label><input type="checkbox" data-trvshare="${u.id}"
+          ${shared.includes(u.id)?'checked':''}> ${pplWho(u)}</label>`).join('')}
+        </div></div>`
+        :'<div class="field"><dd>Nobody else has an account yet.</dd></div>'}
+      <div class="setadd"><button class="btn danger" id="trvDelTrip">Delete this trip</button></div></details>`;
+  }else{
+    html+=`<div class="card"><div class="field"><dd style="color:var(--muted);font-size:15px">
+      ${esc(whoWrote(t.owner_id))} shared this trip with you. You can add journeys and change them.</dd></div></div>`;
+  }
+  body.innerHTML=html;
+  $('trvAddLeg').onclick=()=>trvLegForm(null);
+  body.querySelectorAll('[data-trvleg]').forEach(b=>{
+    b.onclick=()=>{ const l=TRV_LEGS.find(x=>x.id===Number(b.dataset.trvleg)); if(l) trvLegForm(l); };
+    b.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); b.click(); } };
+  });
+  body.querySelectorAll('[data-trvshare]').forEach(b=>b.onchange=async()=>{
+    const uid=b.dataset.trvshare;
+    const {error}=b.checked
+      ? await sb.from('trip_shares').insert({trip_id:t.id, user_id:uid})
+      : await sb.from('trip_shares').delete().eq('trip_id',t.id).eq('user_id',uid);
+    if(error){ toast('Could not change who can see it'); b.checked=!b.checked; console.error(error); return; }
+    await trvLoad(); renderTrvTrip();
+    toast(b.checked?'Shared':'No longer shared');
+    trvCalendarAgain();
+  });
+  const dt=$('trvDelTrip');
+  if(dt) dt.onclick=async()=>{
+    if(!confirm('Delete the trip "'+t.name+'"'
+      +(ls.length?' and the '+ls.length+' journey'+(ls.length===1?'':'s')+' on it, with their Calendar entries':'')
+      +'?\n\nThis cannot be undone.')) return;
+    const {error}=await sb.from('trips').delete().eq('id',t.id);
+    if(error){ toast('Could not delete it'); console.error(error); return; }
+    await trvLoad(); trvBack(); toast('Trip deleted');
+    trvCalendarAgain();
+  };
+  trvKillMaps();
+  if($('trvMap')) trvMapSafe('trvMap',ls);
+}
+// The Calendar's own copy, fetched again once the database has changed it.
+function trvCalendarAgain(){
+  loadAll().then(()=>{ if(!$('diary').classList.contains('hidden')) renderDiary(); }).catch(()=>{});
+}
+async function trvRename(){
+  const t=TRV_TRIPS.find(x=>x.id===TRV_CUR);
+  if(!t||t.owner_id!==ME.id) return;
+  const n=prompt('Call this trip:', t.name);
+  if(n===null||!n.trim()||n.trim()===t.name) return;
+  const {error}=await sb.from('trips').update({name:n.trim()}).eq('id',t.id);
+  if(error){ toast('Could not rename it'); console.error(error); return; }
+  t.name=n.trim(); renderTrvTrip();
+}
+async function trvNewTrip(){
+  const n=prompt('What shall we call this trip?\n\nFor example New Zealand at Christmas, or Scotland by train.','');
+  if(n===null||!n.trim()) return;
+  const {data,error}=await sb.from('trips').insert({owner_id:ME.id, name:n.trim()}).select().single();
+  if(error||!data){ console.error(error);
+    toast(trvMissing(error)?'Travel needs the step 78 file run in Supabase first':'Could not make the trip'); return; }
+  if($('travel').classList.contains('hidden')){ showSheet('travel'); lockBackground(); }
+  await trvLoad(); renderTravel(); trvOpen(data.id);
+  trvLegForm(null);                    // straight on to its first journey
+}
+
+/* ---------- The map ---------- */
+const trvHasMap = l => (l.from_lat!=null&&l.from_lng!=null)||(l.to_lat!=null&&l.to_lng!=null)
+  ||arr(l.stops).some(s=>s&&s.lat!=null&&s.lng!=null);
+function trvKillMaps(){ TRV_MAPS.forEach(m=>{ try{ m.remove(); }catch(e){} }); TRV_MAPS=[]; }
+// A journey's places in order, from, stops and to, the short way round the
+// world rather than across the whole map.
+function trvPts(l){
+  const p=[];
+  if(l.from_lat!=null&&l.from_lng!=null) p.push({lat:+l.from_lat, lng:+l.from_lng, name:l.from_place});
+  arr(l.stops).forEach(s=>{ if(s&&s.lat!=null&&s.lng!=null) p.push({lat:+s.lat, lng:+s.lng, name:s.name}); });
+  if(l.to_lat!=null&&l.to_lng!=null) p.push({lat:+l.to_lat, lng:+l.to_lng, name:l.to_place});
+  for(let i=1;i<p.length;i++){
+    while(p[i].lng-p[i-1].lng>180) p[i].lng-=360;
+    while(p[i].lng-p[i-1].lng<-180) p[i].lng+=360;
+  }
+  return p;
+}
+// A flight's gentle curve, bowing away from the equator as a flight path does.
+function trvArc(a,b){
+  const mx=(a.lng+b.lng)/2, my=(a.lat+b.lat)/2, dx=b.lng-a.lng, dy=b.lat-a.lat;
+  let ox=-dy*0.2, oy=dx*0.2;
+  if((my>=0&&oy<0)||(my<0&&oy>0)){ ox=-ox; oy=-oy; }
+  const cx=mx+ox, cy=my+oy, out=[];
+  for(let i=0;i<=32;i++){ const t=i/32, u=1-t;
+    out.push([u*u*a.lat+2*u*t*cy+t*t*b.lat, u*u*a.lng+2*u*t*cx+t*t*b.lng]); }
+  return out;
+}
+// A map that cannot be drawn leaves the rest of the screen as it is.
+function trvMapSafe(elId,legs){ try{ return trvDrawMap(elId,legs); }catch(e){ console.error('travel map',e); return null; } }
+function trvDrawMap(elId,legs){
+  const el=$(elId); if(!el||typeof L==='undefined') return null;
+  // Still, so the page scrolls past it, until + or - is tapped.
+  const m=L.map(elId,{scrollWheelZoom:false, dragging:false, touchZoom:false, doubleClickZoom:false,
+    boxZoom:false, keyboard:false, zoomControl:true});
+  TRV_MAPS.push(m);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {maxZoom:19, attribution:'&copy; OpenStreetMap contributors'}).addTo(m);
+  const all=[];
+  legs.forEach(l=>{
+    const p=trvPts(l); if(!p.length) return;
+    const c=TRV_COLOUR[l.how]||'#5F5F5F';
+    for(let i=1;i<p.length;i++){
+      const line=l.how==='plane'?trvArc(p[i-1],p[i]):[[p[i-1].lat,p[i-1].lng],[p[i].lat,p[i].lng]];
+      L.polyline(line,{color:c, weight:3, opacity:.9, dashArray:l.how==='plane'?'8 6':null}).addTo(m);
+      line.forEach(x=>all.push(x));
+    }
+    p.forEach(x=>{ all.push([x.lat,x.lng]);
+      L.circleMarker([x.lat,x.lng],{radius:5, color:'#FFFFFF', weight:2, fillColor:c, fillOpacity:1})
+        .bindTooltip(esc(x.name||'')).addTo(m); });
+  });
+  const fit=()=>{ m._trvFit=true;
+    try{
+      const one=all.length&&all.every(x=>x[0]===all[0][0]&&x[1]===all[0][1]);
+      if(one) m.setView(all[0],9,{animate:false});
+      else if(all.length) m.fitBounds(L.latLngBounds(all),{padding:[24,24], maxZoom:12, animate:false});
+      else m.setView([52.5,-2],5,{animate:false});
+    }catch(e){}
+    setTimeout(()=>{ m._trvFit=false; },300); };
+  fit();
+  let free=false;
+  m.on('zoomend',()=>{ if(free||m._trvFit) return; free=true;
+    m.dragging.enable(); m.touchZoom.enable(); m.doubleClickZoom.enable(); });
+  setTimeout(()=>{ try{ m.invalidateSize(); }catch(e){} if(!free) fit(); },250);
+  return m;
+}
+
+/* ---------- A journey ---------- */
+function trvLegForm(l,preset){
+  if(TRV_CUR==null) return;
+  TRV_EDIT=l||null;
+  const prev=!l&&!preset?trvLegsOf(TRV_CUR).slice(-1)[0]:null;   // a new one starts where the last finished
+  const p=l||preset||(prev?{how:prev.how, from_place:prev.to_place, from_lat:prev.to_lat, from_lng:prev.to_lng,
+    dep_tz:prev.arr_tz, currency:prev.currency}:{});
+  const how=p.how||'plane';
+  const lastCur=(()=>{ try{ return localStorage.getItem('trvCur')||''; }catch(e){ return ''; } })();
+  const place=(n,la,ln)=>({name:String(n||''), lat:la??null, lng:ln??null});
+  TRV_FORM={how, from:place(p.from_place,p.from_lat,p.from_lng), to:place(p.to_place,p.to_lat,p.to_lng),
+    stops:arr(p.stops).filter(s=>s&&s.name).map(s=>({name:s.name, lat:s.lat??null, lng:s.lng??null})),
+    depTz:p.dep_tz||TRV_HERE, arrTz:p.arr_tz||p.dep_tz||TRV_HERE, tzSet:{dep:!!l, arr:!!l}, remindSet:!!l||!!preset};
+  const remind=l||preset?(p.remind_mins==null?'':String(p.remind_mins)):(how==='plane'?'180':'60');
+  const cur=p.currency||lastCur||'GBP';
+  const v=k=>esc(p[k]??'');
+  $('trvLegTitle').textContent=l?'Change journey':'New journey';
+  $('trvLegBody').innerHTML=`<form id="trvForm" onsubmit="return false">
+    <fieldset><legend>How</legend><div class="pickrow trvhowpick">${TRV_HOW.map(([k,i,t])=>
+      `<button type="button" data-trvhow="${k}" aria-pressed="${k===how}">${i} ${t}</button>`).join('')}</div></fieldset>
+    <fieldset><legend>Where</legend>
+      <label>From<input name="from_place" value="${v('from_place')}" placeholder="e.g. London Heathrow" autocomplete="off"></label>
+      <p class="coords trvfound" id="trvFromSaid"></p>
+      <label>To<input name="to_place" value="${v('to_place')}" placeholder="e.g. Auckland" autocomplete="off"></label>
+      <p class="coords trvfound" id="trvToSaid"></p>
+      <label>Stops on the way<input name="stops" value="${esc(TRV_FORM.stops.map(s=>s.name).join(', '))}"
+        placeholder="e.g. Singapore" autocomplete="off"></label>
+      <p class="coords trvfound" id="trvStopsSaid">With a comma between each, if there are several.</p>
+    </fieldset>
+    <fieldset><legend>When</legend>
+      <label>Leaves<input name="dep_local" value="${v('dep_local')}"></label>
+      <p class="coords trvtz">The local time there: <button type="button" class="lnkback" data-trvtz="dep"></button></p>
+      <label>Arrives<input name="arr_local" value="${v('arr_local')}"></label>
+      <p class="coords trvtz">The local time there: <button type="button" class="lnkback" data-trvtz="arr"></button></p>
+    </fieldset>
+    <fieldset><legend>Booking</legend>
+      <label>Flight, train or service<input name="service" value="${v('service')}" placeholder="e.g. NZ1, Air New Zealand"></label>
+      <label>Booking reference<input name="booking_ref" value="${v('booking_ref')}"${NOFIX}></label>
+      <div class="rcpnums"><label>Cost<input name="cost" value="${p.cost!=null&&p.cost!==''?esc(Number(p.cost).toFixed(2)):''}"
+          inputmode="decimal" placeholder="0.00"></label>
+        <label class="trvcur">Currency<select name="currency">${[...new Set([cur,...TRV_CURS])].map(c=>
+          `<option value="${esc(c)}" ${c===cur?'selected':''}>${esc(c)}</option>`).join('')}</select></label></div>
+      <label>Notes<textarea name="notes" rows="3">${v('notes')}</textarea></label>
+    </fieldset>
+    <fieldset><legend>Calendar</legend>
+      <div class="checks"><label><input type="checkbox" name="in_calendar" ${p.in_calendar===false?'':'checked'}>
+        Put it in the Calendar</label></div>
+      <label>Reminder<select name="remind_mins">${TRV_REMIND.map(([k,t])=>
+        `<option value="${k}" ${k===remind?'selected':''}>${t}</option>`).join('')}</select></label>
+      <p class="coords">A journey coming up goes in the Calendar by itself, with this reminder,
+        for everyone who can see the trip. Change it here rather than in the Calendar.</p>
+    </fieldset>
+    ${l?`<div class="setadd"><button type="button" class="btn" id="trvWayBack"
+        style="border:1.5px solid var(--rule)">Add the way back</button></div>
+      <button type="button" class="btn danger" id="trvDelLeg">Delete this journey</button>`:''}
+  </form>`;
+  const f=$('trvForm');
+  useWhenPicker(f,['dep_local','arr_local']);
+  f.querySelectorAll('[data-trvhow]').forEach(b=>b.onclick=()=>{
+    TRV_FORM.how=b.dataset.trvhow;
+    f.querySelectorAll('[data-trvhow]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    // A flight's reminder is three hours before, anything else an hour, until one is chosen.
+    if(!TRV_FORM.remindSet) f.elements.remind_mins.value=TRV_FORM.how==='plane'?'180':'60';
+  });
+  f.elements.remind_mins.onchange=()=>{ TRV_FORM.remindSet=true; };
+  f.elements.from_place.onchange=()=>trvLook('from');
+  f.elements.to_place.onchange=()=>trvLook('to');
+  f.elements.stops.onchange=()=>trvLookStops();
+  f.querySelectorAll('[data-trvtz]').forEach(b=>b.onclick=()=>trvPickZone(b.dataset.trvtz));
+  trvPaintTz();
+  if(l){ $('trvWayBack').onclick=trvWayBack; $('trvDelLeg').onclick=trvDelLeg; }
+  showSheet('trvLeg'); $('trvLegBody').scrollTop=0; lockBackground();
+  // Somewhere already chosen but not yet found on the map is looked for now.
+  if(TRV_FORM.from.name&&TRV_FORM.from.lat==null) trvLook('from');
+  if(TRV_FORM.to.name&&TRV_FORM.to.lat==null) trvLook('to');
+}
+function trvPaintTz(){
+  const f=$('trvForm'); if(!f||!TRV_FORM) return;
+  f.querySelectorAll('[data-trvtz]').forEach(b=>{ b.textContent=trvZoneName(TRV_FORM[b.dataset.trvtz+'Tz']); });
+}
+// Changing a time zone: every one the phone knows, in a list.
+function trvPickZone(which){
+  const f=$('trvForm'); if(!f||!TRV_FORM) return;
+  const b=f.querySelector(`[data-trvtz="${which}"]`); if(!b) return;
+  const s=document.createElement('select');
+  s.className='trvtzpick'; s.setAttribute('aria-label','The time zone it '+(which==='dep'?'leaves':'arrives')+' in');
+  s.innerHTML=trvZoneList().map(z=>`<option value="${esc(z)}" ${z===TRV_FORM[which+'Tz']?'selected':''}>${
+    esc(z.replace(/_/g,' '))}</option>`).join('');
+  b.replaceWith(s);
+  s.onchange=()=>{ TRV_FORM[which+'Tz']=s.value; TRV_FORM.tzSet[which]=true; };
+  s.onblur=()=>{ const nb=document.createElement('button'); nb.type='button'; nb.className='lnkback'; nb.dataset.trvtz=which;
+    nb.onclick=()=>trvPickZone(which); s.replaceWith(nb); trvPaintTz(); };
+  try{ s.focus(); }catch(e){}
+}
+// Looks a place up as it is typed in, so the map has it and the times
+// there are in its own time zone.
+async function trvLook(which){
+  const f=$('trvForm'); if(!f||!TRV_FORM) return;
+  const inp=f.elements[which==='from'?'from_place':'to_place'], said=$(which==='from'?'trvFromSaid':'trvToSaid');
+  const name=inp.value.trim(), P=TRV_FORM[which], form=TRV_FORM;
+  if(!name){ Object.assign(P,{name:'', lat:null, lng:null}); said.textContent=''; return; }
+  if(name===P.name&&P.lat!=null) return;
+  said.textContent='Finding it on the map…';
+  const g=await trvFind(name);
+  if(form!==TRV_FORM||inp.value.trim()!==name) return;       // changed meanwhile
+  if(!g){
+    Object.assign(P,{name, lat:null, lng:null});
+    said.textContent=g===false?'Not found on the map. A fuller name may find it, such as Heathrow Airport, London.'
+      :'Could not look it up just now. It is tried again when you save.';
+    return;
+  }
+  Object.assign(P,{name, lat:g.lat, lng:g.lng});
+  const key=which==='from'?'dep':'arr', z=trvZoneAt(g.cc,g.lat,g.lng);
+  if(z&&!TRV_FORM.tzSet[key]){
+    TRV_FORM[key+'Tz']=z;
+    if(key==='dep'&&!TRV_FORM.tzSet.arr&&!TRV_FORM.to.lat) TRV_FORM.arrTz=z;
+    trvPaintTz();
+  }
+  said.textContent='Found: '+g.said;
+}
+async function trvLookStops(){
+  const f=$('trvForm'); if(!f||!TRV_FORM) return;
+  const form=TRV_FORM, raw=f.elements.stops.value;
+  const names=raw.split(',').map(s=>s.trim()).filter(Boolean), said=$('trvStopsSaid');
+  const out=[], missing=[];
+  if(names.length) said.textContent='Finding them on the map…';
+  for(const n of names){
+    const had=TRV_FORM.stops.find(s=>s.name===n&&s.lat!=null);
+    if(had){ out.push(had); continue; }
+    const g=await trvFind(n);
+    if(form!==TRV_FORM||f.elements.stops.value!==raw) return;
+    if(g) out.push({name:n, lat:g.lat, lng:g.lng}); else { out.push({name:n, lat:null, lng:null}); missing.push(n); }
+  }
+  TRV_FORM.stops=out;
+  said.textContent=!names.length?'With a comma between each, if there are several.'
+    :missing.length?'Not found on the map: '+missing.join(', ')+'. A fuller name may find it.'
+    :'Found '+(names.length===1?'it':'all '+names.length)+' on the map.';
+}
+function trvShutLeg(){
+  $('trvLeg').classList.add('hidden'); TRV_EDIT=null; TRV_FORM=null; lockBackground();
+}
+async function trvSaveLeg(){
+  const f=$('trvForm'); if(!f||!TRV_FORM||TRV_SAVING) return;
+  const g=n=>String(f.elements[n].value||'').trim();
+  if(!g('from_place')&&!g('to_place')){ toast('Say where it goes from or to'); f.elements.to_place.focus(); return; }
+  const costS=g('cost').replace(/[£$€,\s]/g,''), cost=costS===''?null:Number(costS);
+  if(costS!==''&&!isFinite(cost)){ toast('The cost needs to be a number'); f.elements.cost.focus(); return; }
+  TRV_SAVING=true; $('trvLegSave').disabled=true;
+  try{
+    // Anything not found on the map yet is looked for once more.
+    if(g('from_place')&&TRV_FORM.from.lat==null) TRV_FORM.from.name='';
+    if(g('to_place')&&TRV_FORM.to.lat==null) TRV_FORM.to.name='';
+    await trvLook('from'); await trvLook('to'); await trvLookStops();
+    if(!TRV_FORM||$('trvForm')!==f) return;
+    const dep=g('dep_local'), arv=g('arr_local');
+    const startsAt=dep?trvUtc(dep,TRV_FORM.depTz):(arv?trvUtc(arv,TRV_FORM.arrTz):null),
+      endsAt=arv?trvUtc(arv,TRV_FORM.arrTz):null;
+    if(dep&&endsAt&&endsAt<startsAt&&!confirm('Going by the local times, it arrives before it leaves.\n\nSave it anyway?')) return;
+    const row={how:TRV_FORM.how,
+      from_place:g('from_place'), from_lat:TRV_FORM.from.lat, from_lng:TRV_FORM.from.lng,
+      to_place:g('to_place'), to_lat:TRV_FORM.to.lat, to_lng:TRV_FORM.to.lng,
+      stops:TRV_FORM.stops,
+      dep_local:dep||null, dep_tz:dep?TRV_FORM.depTz:null, arr_local:arv||null, arr_tz:arv?TRV_FORM.arrTz:null,
+      starts_at:startsAt, ends_at:endsAt,
+      service:g('service')||null, booking_ref:g('booking_ref')||null,
+      cost, currency:cost==null?null:(f.elements.currency.value||'GBP'), notes:g('notes')||null,
+      in_calendar:f.elements.in_calendar.checked,
+      remind_mins:f.elements.remind_mins.value===''?null:Number(f.elements.remind_mins.value)};
+    const was=TRV_EDIT;
+    const {error}=was
+      ? await sb.from('trip_legs').update(row).eq('id',was.id)
+      : await sb.from('trip_legs').insert({...row, trip_id:TRV_CUR, created_by:ME.id});
+    if(error){ console.error(error);
+      toast(trvMissing(error)?'Travel needs the step 78 file run in Supabase first':'Could not save it'); return; }
+    if(row.currency) try{ localStorage.setItem('trvCur',row.currency); }catch(e){}
+    trvShutLeg(); await trvLoad(); renderTrvTrip();
+    const cal=row.in_calendar&&row.starts_at&&(was?!!was.item_id||!trvLegOver(row):!trvLegOver(row));
+    toast(cal?'Saved, and in the Calendar':'Saved');
+    trvCalendarAgain();
+  }finally{
+    TRV_SAVING=false; const b=$('trvLegSave'); if(b) b.disabled=false;
+  }
+}
+async function trvDelLeg(){
+  const l=TRV_EDIT; if(!l) return;
+  if(!confirm('Delete this journey'+(l.to_place?' to '+l.to_place:'')+'?'
+    +(l.item_id?'\n\nIts Calendar entry goes too.':'')+'\n\nThis cannot be undone.')) return;
+  const {error}=await sb.from('trip_legs').delete().eq('id',l.id);
+  if(error){ toast('Could not delete it'); console.error(error); return; }
+  trvShutLeg(); await trvLoad(); renderTrvTrip(); toast('Journey deleted');
+  trvCalendarAgain();
+}
+// The way back: the same journey the other way round, with its date to fill in.
+function trvWayBack(){
+  const l=TRV_EDIT; if(!l) return;
+  trvLegForm(null,{how:l.how, from_place:l.to_place, from_lat:l.to_lat, from_lng:l.to_lng,
+    to_place:l.from_place, to_lat:l.from_lat, to_lng:l.from_lng, stops:arr(l.stops).slice().reverse(),
+    dep_tz:l.arr_tz||l.dep_tz, arr_tz:l.dep_tz||l.arr_tz, currency:l.currency, remind_mins:l.remind_mins,
+    in_calendar:l.in_calendar});
+}
+$('trvAdd').onclick=trvNewTrip;
+$('trvTripBack').onclick=trvBack;
+$('trvTripName').onclick=trvRename;
+$('trvLegCancel').onclick=trvShutLeg;
+$('trvLegSave').onclick=trvSaveLeg;
+
+/* ---------- In the Daily Log ---------- */
+// The journeys on a day, leaving or arriving, by the local date there. Only
+// on your own log; tapping one opens its trip.
+function trvLogHtml(day){
+  if(!TRV_LOADED||!logIsMine()) return '';
+  const on=k=>String(k||'').slice(0,10)===day;
+  const ls=TRV_LEGS.filter(l=>on(l.dep_local)||on(l.arr_local)).sort(trvBy);
+  if(!ls.length) return '';
+  return `<div class="card trvlog"><h3>Travelling</h3>${ls.map(l=>{
+    const t=TRV_TRIPS.find(x=>x.id===l.trip_id), h=trvHow(l.how);
+    const times=[on(l.dep_local)&&String(l.dep_local).length>10?'leaves '+String(l.dep_local).slice(11,16):'',
+      on(l.arr_local)&&String(l.arr_local).length>10?'arrives '+String(l.arr_local).slice(11,16):''].filter(Boolean).join(', ');
+    const said=[times.charAt(0).toUpperCase()+times.slice(1), t?t.name:''].filter(Boolean).join(' · ');
+    return `<div class="item chkrow trvleg" role="button" tabindex="0" data-trvgo="${l.trip_id}">
+      <span class="trvhow" aria-hidden="true" style="background:${TRV_COLOUR[l.how]||'#5F5F5F'}">${h[1]}</span>
+      <div class="mid"><span class="t">${esc(trvRoute(l)||h[2])}</span>${said?`<span class="w">${esc(said)}</span>`:''}</div>
+      <span class="chkchev" aria-hidden="true">&rsaquo;</span></div>`; }).join('')}</div>`;
+}
+function trvLogWire(){
+  $('logBody').querySelectorAll('[data-trvgo]').forEach(b=>{
+    b.onclick=()=>trvOpen(Number(b.dataset.trvgo));
+    b.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); b.click(); } };
+  });
+}
+// Fetched once for the Daily Log, and the day drawn again if it has a journey.
+function trvForLog(){
+  if(TRV_LOADED||TRV_LOG_TRIED) return;
+  TRV_LOG_TRIED=true;
+  trvLoad().then(ok=>{
+    if(ok&&$('log')&&!$('log').classList.contains('hidden')&&trvLogHtml(LOG_DATE)) renderLog();
+  }).catch(()=>{});
+}
+
 
 /* ============================================================
    Jigsaws — Barry's photographs as puzzles, the same ones as the
@@ -17518,6 +18226,9 @@ async function lkReload(id){
   } else { GAMES=g.data||[]; GAME_PLAYERS=p.data||[]; }
   if(keep){ const m=lkMe(id); if(m) m.sheet=keep.sheet; }
   const now=one?lkGame(id):null;
+  // Your turn in the game on screen: no notification for it (ML497).
+  if(now&&ME&&now.status==='playing'&&lkRoller(now)===ME.id&&lkPlayers(id).length>1
+     &&Number(gmCurOf(gmKind(now)))===Number(id)) gmTold(now);
   // Dice of yours still on their way (ML203): keep them on screen.
   if(LK_ROLLING&&was&&now&&was.dice&&now.turn_no===was.turn_no&&!lkDice(now)) now.dice=was.dice;
   if(was&&now&&now.turn_no!==was.turn_no&&lkMyRoll(now)&&Number(LK_CUR)===Number(id)){
@@ -17994,7 +18705,7 @@ document.addEventListener('click',ev=>{
    turns and says so itself, with the same chime (gmBell), and any other game's
    turn is told when you come out of it. A turn already waiting when the app
    opens doesn't chime: the Games tile's number shows it. */
-let GM_AC=null, GM_BELLED=new Set(), GM_TURN_SEEN=null;
+let GM_AC=null, GM_BELLED=new Set(), GM_TURN_SEEN=null, GM_TOLD=new Set();
 function gmAudio(){
   const C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
   if(!GM_AC){ try{ GM_AC=new C(); }catch(e){ return null; } }
@@ -18031,6 +18742,37 @@ function gmBell(g){
   const k=g.id+'@'+g.turn_no; if(GM_BELLED.has(k)) return false;
   GM_BELLED.add(k); gmChime(); return true;
 }
+// Told on the phone (ML497): the reminders sender sends a notification for a
+// turn 40 seconds after it comes round, unless the app has said so already.
+// Only while the app is on screen: a phone in a pocket still gets the
+// notification. Before step 77 the database says no, which changes nothing.
+function gmTold(g){
+  if(!g||document.hidden||!g.turn_no) return;
+  const k=g.id+'@'+g.turn_no; if(GM_TOLD.has(k)) return; GM_TOLD.add(k);
+  try{ Promise.resolve(sb.rpc('game_turn_seen',{g:Number(g.id), t:Number(g.turn_no)})).catch(()=>{}); }catch(e){}
+}
+// Back to the app with a game open on your turn: it is in front of you.
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden||typeof ME==='undefined'||!ME) return;
+  const id=[LK_CUR,PD_CUR,CG_CUR,BG_CUR].find(x=>x!=null), g=id!=null?lkGame(id):null;
+  if(g&&g.status==='playing'&&lkRoller(g)===ME.id&&lkPlayers(g.id).length>1) gmTold(g);
+});
+// A game's notification tapped (ML497). With the app shut, it starts at
+// #game=N and start() opens the game once you are signed in; with it open,
+// the notification asks the app (the message listener at the end).
+let GM_NOTE=(()=>{
+  const m=/^#game=(\d+)$/.exec(location.hash||''); if(!m) return null;
+  history.replaceState(null,'',location.pathname+location.search);
+  return Number(m[1]);
+})();
+async function gmFromNote(id){
+  id=Number(id); if(!id||typeof ME==='undefined'||!ME) return;
+  if(!lkGame(id)){
+    const ok=await lkReload();
+    if(!lkGame(id)){ toast(ok?'That game has been deleted':'Could not open the game: try again in a moment'); return; }
+  }
+  gmOpenGame(id);
+}
 async function gmTurnLook(){
   if(typeof ME==='undefined'||!ME||document.hidden||!GAMES_READY) return;
   if(LK_CUR!=null||PD_CUR!=null||CG_CUR!=null||BG_CUR!=null) return;
@@ -18045,6 +18787,7 @@ async function gmTurnLook(){
   }
   const mine=g.data.filter(x=>{ const here=ps.filter(y=>Number(y.game_id)===Number(x.id));
     return here.length>1&&here.some(y=>y.user_id===ME.id&&Number(y.seat)===Number(x.turn)); });
+  mine.forEach(gmTold);        // on screen in front of you: no notification for these
   const first=!GM_TURN_SEEN; if(first) GM_TURN_SEEN=new Set();
   const fresh=mine.filter(x=>!GM_TURN_SEEN.has(x.id+'@'+x.turn_no));
   fresh.forEach(x=>GM_TURN_SEEN.add(x.id+'@'+x.turn_no));
@@ -26357,6 +27100,7 @@ const TILE_DEST={
   diary:   {label:'Calendar',   go:openDiary},
   shop:    {label:'Shopping',   go:openShop},
   lists:   {label:'Lists',      go:openLists},
+  travel:  {label:'Travel',     go:openTravel},
   where:   {label:'Where I am', go:openWhere},
   wish:    {label:'Wishlist',   go:openWish},
   links:   {label:'URL Links',  go:openLinks},
@@ -26385,12 +27129,12 @@ const TILE_DEST={
 const TILE_COLOURS=['#2F4858','#1D4A3A','#6B3F2A','#4A5340','#3C4E6B','#5B3A52',
   '#4A4A48','#2E5E63','#5A4B2F','#6B3030','#3A4A3C','#55406B'];
 const TILE_DEFAULT_COLOUR={contacts:'#2F4858', log:'#1D4A3A', diary:'#6B3F2A',
-  shop:'#4A5340', lists:'#2E5E63', where:'#3C4E6B', settings:'#4A4A48',
+  shop:'#4A5340', lists:'#2E5E63', travel:'#5A4B2F', where:'#3C4E6B', settings:'#4A4A48',
   io:'#5A4B2F', pick:'#6B3030', menu:'#3A4A3C', money:'#55406B', alarm:'#6B3030',
   offers:'#2E5E63', chats:'#3F5A46', recipes:'#5B3A52', jig:'#5A4B2F', links:'#3C4E6B',
   stuff:'#3A4A3C', games:'#6B3030', books:'#2E5E63', tv:'#3C4E6B', tml:'#5B3A52', sld:'#6B3F2A', fam:'#5A4B2F',
   music:'#6B3030', pods:'#4A5340'};
-const TILE_DEFAULTS=['contacts','log','diary','shop','lists','where','chats','offers',
+const TILE_DEFAULTS=['contacts','log','diary','shop','lists','travel','where','chats','offers',
   'money','recipes','alarm','jig','games','links','stuff','books','tv','tml','sld','music','pods','fam','settings'];
 
 let TILES=[], ARRANGING=false;
@@ -26408,7 +27152,7 @@ function shade(hex,amt){
 // Which screens wear a tile's colour. Clearing them first means a tile you
 // took off the home screen hands its screen back to the colour scheme.
 const TILE_SKIN={contacts:['app'], log:['log','logEd'], diary:['diary','itemEd','rtEd'],
-  shop:['shop'], lists:['lists','chkList'], where:['where'], io:['io'], offers:['offers'],
+  shop:['shop'], lists:['lists','chkList'], travel:['travel','trvTrip','trvLeg'], where:['where'], io:['io'], offers:['offers'],
   chats:['chats','chat'], money:['money','moneyEd','recon','moneyImp','pairs','reports'],
   settings:['settings'], pick:['app'], jig:['jig','jigPlay'], games:['games','gmRes','lkPlay','pdPlay','cgPlay','bgPlay'],
   recipes:['recipes','recipe','recipeEd','ideas','cook','weekMenu'], stuff:['stuff','stuffView','stuffEd'],
@@ -26566,6 +27310,7 @@ const SCR_INTRO_AT=[
   ['diary','diary','Your appointments and to-dos, with reminders, regular jobs and the ASAP list, so nothing gets forgotten.'],
   ['shop','shop','Shopping lists, one for each shop. Share a list so others can add to it and tick things off.'],
   ['lists','lists','Make your own tick lists, such as things to pack when travelling or people to visit in NZ, so nothing gets forgotten. Share a list so others can use it too.'],
+  ['travel','travel','Your trips, coming up and past: flights, trains, boats and drives, on a map. Each journey goes in the Calendar with a reminder, and in the Daily Log.'],
   ['where','where','Where the people sharing their position with you are, on a map. Share where you are for a few hours at a time.'],
   ['wish','wish','Ideas and wishes for this app. Add your own, and follow each one from Idea to Done.'],
   ['links','links','An area to store links to your favourite websites, so you can find them again on any phone and share them.'],
@@ -26765,7 +27510,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.07.1';
+const APP_VERSION='2026.12.07.3';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){
@@ -27961,6 +28706,10 @@ union all select 'shopping_aisle_memory', count(*), coalesce(jsonb_agg(t), '[]')
 union all select 'checklists',           count(*), coalesce(jsonb_agg(t), '[]') from checklists t
 union all select 'checklist_items',      count(*), coalesce(jsonb_agg(t), '[]') from checklist_items t
 union all select 'checklist_shares',     count(*), coalesce(jsonb_agg(t), '[]') from checklist_shares t
+-- Travel
+union all select 'trips',                count(*), coalesce(jsonb_agg(t), '[]') from trips t
+union all select 'trip_legs',            count(*), coalesce(jsonb_agg(t), '[]') from trip_legs t
+union all select 'trip_shares',          count(*), coalesce(jsonb_agg(t), '[]') from trip_shares t
 union all select 'wishes',               count(*), coalesce(jsonb_agg(t), '[]') from wishes t
 -- URL Links
 union all select 'url_links',            count(*), coalesce(jsonb_agg(t), '[]') from url_links t
@@ -33974,6 +34723,7 @@ const AREAS={
   diary:   {title:'Calendar',     set:null,        help:'diary'},
   shop:    {title:'Shopping',     set:null,        help:'shop'},
   lists:   {title:'Lists',        set:null,        help:'lists'},
+  travel:  {title:'Travel',       set:null,        help:'travel'},
   wish:    {title:'Wishlist',     set:null,        help:'wish'},
   links:   {title:'URL Links',    set:'URL Links', help:'links'},
   recipes: {title:'Recipes',      set:'Recipes',   help:'recipes'},
@@ -34004,6 +34754,7 @@ const AREA_SHUT={
   diary:()=>$('diary').classList.add('hidden'),
   shop: ()=>$('shop').classList.add('hidden'),
   lists:()=>{ CHK_CUR=null; ['lists','chkList'].forEach(id=>$(id).classList.add('hidden')); },
+  travel:()=>{ TRV_CUR=null; trvKillMaps(); ['travel','trvTrip','trvLeg'].forEach(id=>$(id).classList.add('hidden')); },
   wish: ()=>{ if(DPH&&DPH.box==='wPics') dphCancel(); $('wish').classList.add('hidden'); },
   links:()=>$('links').classList.add('hidden'),
   music:()=>$('music').classList.add('hidden'),
@@ -34032,7 +34783,7 @@ const AREA_SHUT={
 };
 const AREA_OPEN={
   contacts:()=>hideHome(), money:openMoney, log:openLog, diary:openDiary,
-  shop:openShop, lists:openLists, wish:openWish, links:openLinks, recipes:openRecipes, jig:openJig, games:openGames, stuff:openStuff, books:openBooks, tv:openShows, music:()=>openTunes('music'), pods:()=>openTunes('pods'), tml:openTimeline, sld:openSlides, fam:openFam, where:openWhere, chats:openChats, home:showHome
+  shop:openShop, lists:openLists, travel:openTravel, wish:openWish, links:openLinks, recipes:openRecipes, jig:openJig, games:openGames, stuff:openStuff, books:openBooks, tv:openShows, music:()=>openTunes('music'), pods:()=>openTunes('pods'), tml:openTimeline, sld:openSlides, fam:openFam, where:openWhere, chats:openChats, home:showHome
 };
 
 // What you can do in each one. Everything else — settings, help, fetching
@@ -34057,6 +34808,8 @@ function areaItems(area){
     it('Paste a link',            ()=>{ shutMenu(); pasteLink(); })];
   if(area==='lists') return [
     it('Make a new list',         ()=>{ shutMenu(); chkNewList(); })];
+  if(area==='travel') return [
+    it('Plan a new trip',         ()=>{ shutMenu(); trvNewTrip(); })];
   if(area==='music'||area==='pods') return [
     it('Paste a link',            ()=>{ shutMenu(); pasteLink({subjects:[TUNES[area].subject]},area); })];
   if(area==='stuff') return [
@@ -34425,7 +35178,10 @@ async function start(){
   await loadAll();
   $('app').classList.remove('hidden');
   showHome();            // the front door, with the contacts list waiting behind it
-  if(SHARED_PICS){        // a picture shared in goes on a new Wishlist idea
+  if(GM_NOTE!=null){      // a game's notification tapped: that game (ML497)
+    const id=GM_NOTE; GM_NOTE=null;
+    gmFromNote(id);
+  } else if(SHARED_PICS){        // a picture shared in goes on a new Wishlist idea
     const s=SHARED_PICS; SHARED_PICS=null;
     sharedPicsIn(s);
   } else if(SHARED_IN){   // something shared from Chrome comes first
@@ -34474,6 +35230,8 @@ async function snoozeItem(itemId, hours){
 navigator.serviceWorker && navigator.serviceWorker.addEventListener('message',ev=>{
   const sn=ev.data&&ev.data.snooze;
   if(sn&&sn.itemId) snoozeItem(sn.itemId, sn.hours);
+  const og=ev.data&&ev.data.openGame;
+  if(og) gmFromNote(og);
 });
 // Tapped while the app was shut: the request arrives in the address instead.
 (function(){

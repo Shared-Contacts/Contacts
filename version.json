@@ -1,6 +1,14 @@
 {
-  "version": "2026.12.10.1",
+  "version": "2026.12.10.2",
   "history": [
+    {
+      "version": "2026.12.10.2",
+      "changes": [
+        "Travel: each journey shows how long it takes, going by the time zones, and roughly how far it is. The trip adds them up.",
+        "Travel: pick places on a map, add travellers from Contacts, and keep tickets, documents and photos with a trip.",
+        "Time zones: a new tile with the time in the places you choose, and a map of the world showing where it is day and night."
+      ]
+    },
     {
       "version": "2026.12.10.1",
       "changes": [

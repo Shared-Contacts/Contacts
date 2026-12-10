@@ -2149,6 +2149,40 @@ label.rcping input{display:inline-block;width:22px;height:22px;margin:1px 0 0;fl
 .trvtzpick{width:auto;max-width:100%;display:inline-block;padding:6px 8px;font-size:15px}
 .rcpnums label.trvcur{flex:0 0 36%}
 .rcpnums label.trvppl{flex:0 0 26%}
+/* Travel: the travel time, the map picker and the files (ML506-ML509) */
+.trvtook{margin:-4px 0 12px}
+.trvtook:empty{display:none}
+.trvwarn{color:var(--red)}
+.trvwhofrom{margin:6px 0 0}
+.trvplace{display:flex;gap:8px;align-items:flex-end}
+.trvplace label{flex:1 1 auto;min-width:0}
+.trvplace .trvpin{flex:0 0 auto;width:auto;min-height:44px;padding:0 12px;font-size:15px;
+  border:1.5px solid var(--rule);color:var(--hull);background:var(--paper)}
+.trvpinfind{display:flex;gap:8px;align-items:center}
+.trvpinfind input{width:100%;padding:12px;border:1.5px solid var(--rule);border-radius:8px}
+.trvpinfind .btn{flex:0 0 auto;width:auto;padding:12px 16px;border:1.5px solid var(--rule);color:var(--hull)}
+.trvpinmap{height:min(46vh,400px);border-radius:10px;overflow:hidden;margin:10px 0 6px;position:relative}
+.trvpinbtns{display:flex;gap:8px;padding:14px 0 0}
+.trvpinbtns .btn{flex:1;padding:13px 8px}
+.trvpinbtns #trvPinCancel{border:1.5px solid var(--rule);color:var(--hull)}
+.trvfiles{padding:4px 14px 12px}
+.trvdoc{align-items:center;padding:6px 0}
+.trvdoc .mid{text-align:left}
+.trvdoc .del,.clkrow .del{flex:0 0 40px;width:40px;height:40px;font-size:24px;color:var(--red)}
+.trvfilebtns{margin-top:6px}
+/* Time zones (ML505) */
+.clkmapcard{padding:10px 10px 2px}
+.clkmap{border-radius:10px;overflow:hidden;background:#AAD3DF;margin:0 0 6px;height:190px}
+.clkmapcard .coords{margin:2px 2px 8px}
+.clkrow{align-items:center;gap:10px}
+.clkrow .mid .w{display:block}
+.clknow{flex:0 0 auto;text-align:right}
+.clknow .clkt{display:block;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15;color:var(--ink)}
+.clknow .w{display:block;font-size:14px;color:var(--muted)}
+.clktz{font-size:14px;padding:2px 0}
+.rtlist .item.clkhere{padding-right:64px}
+.clkhere .t{font-weight:700}
+.leaflet-tooltip.clktip{font-size:11px;padding:1px 5px;font-weight:600}
 .sthumb{flex:0 0 44px;width:44px;height:44px;object-fit:cover;border-radius:6px;background:#F0EEE7;
   margin-right:6px;align-self:center}
 .sthumb.right{flex-basis:52px;width:52px;height:52px;margin:0 0 0 6px}
@@ -2723,6 +2757,13 @@ input.tmlkname{width:0;flex:1 1 auto;padding:9px 10px;border:1.5px solid var(--r
   <div class="sheetbody" id="trvLegBody"></div>
 </div>
 
+<div id="clocks" class="sheet hidden">
+  <div class="sheetbar"><button class="bt" data-home="clocks" aria-label="Home screen" title="Home screen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.4 4.2 2.6 12l7.8 7.8 1.9-1.9-4.6-4.6H21v-2.6H7.7l4.6-4.6z"/></svg></button><button class="bt" id="clkMenu" data-menu="clocks" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <span class="title">Time zones</span><span class="bartools"><button class="bt" data-barref="1" aria-label="Refresh Data and Images" title="Refresh Data and Images"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5V9H15"/></svg></button></span></div>
+  <div class="sheetbody" id="clkBody"></div>
+  <button class="fab sheetfab" id="clkAdd" aria-label="Add a place">+</button>
+</div>
+
 <div id="where" class="sheet hidden">
   <div class="sheetbar"><button class="bt" data-home="where" aria-label="Home screen" title="Home screen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.4 4.2 2.6 12l7.8 7.8 1.9-1.9-4.6-4.6H21v-2.6H7.7l4.6-4.6z"/></svg></button><button class="bt" id="whereMenu" data-menu="where" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <span class="title">Where we are</span><span class="bartools"><button class="bt" data-barref="1" aria-label="Refresh Data and Images" title="Refresh Data and Images"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5V9H15"/></svg></button></span></div>
@@ -2965,7 +3006,7 @@ const arr = v => Array.isArray(v) ? v : [];
 
 const SHEET_IDS=['detail','editor','settings','menu','help','verSheet','brief','invite','diary','itemEd','rtEd','log',
   'logEd','where','wish','links','music','pods','podEps','recipes','recipe','recipeEd','ideas','cook','weekMenu',
-  'shop','lists','chkList','travel','trvTrip','trvLeg','io','offers','chats','chat',
+  'shop','lists','chkList','travel','trvTrip','trvLeg','clocks','io','offers','chats','chat',
   'money','moneyEd','recon','moneyImp','pairs','reports','jig','jigPlay','games','gmRes','lkPlay','pdPlay','cgPlay','bgPlay','stuff','stuffView','stuffEd',
   'books','bookView','bookEd','tv','tvShow','tvEd','tml','tmlEd','tmlKeys','sld','sldTheme','fam','famPerson','famImp'];
 function sheetsOpen(){
@@ -3685,7 +3726,7 @@ let SIGNED={};   // storage path -> viewing URL
    private, and My Stuff has its own lock. */
 let SIGNED_TILL={};                    // storage path -> when its link stops (ms)
 const LINK_SECS=7*24*3600, LINK_SHORT=3600;
-const linkShort=p=>/^(fin|stf)\//.test(p||'');
+const linkShort=p=>/^(fin|stf|trv)\//.test(p||'');
 // Renewed with two days to go (a phone's clock can be out), or five minutes for a short one.
 const linkDue=p=>!SIGNED[p]||(SIGNED_TILL[p]||0)-(linkShort(p)?5*60e3:2*86400e3)<Date.now();
 // New photos are marked as never changing, so the browser keeps them as long as the link lasts.
@@ -3797,6 +3838,7 @@ async function refreshAll(){
   if(!$('travel').classList.contains('hidden')||!$('trvTrip').classList.contains('hidden')){ await trvLoad();
     if(!$('travel').classList.contains('hidden')) renderTravel();
     if(!$('trvTrip').classList.contains('hidden')) renderTrvTrip(); }
+  if(!$('clocks').classList.contains('hidden')){ CLK=clkSaved(); renderClocks(); }
   if(tunesOpen().length){ await loadLinks(); renderTunes(); }
   if(!$('podEps').classList.contains('hidden')&&EP_CUR) await openEps(EP_CUR,true);
   if(!$('recipes').classList.contains('hidden')){ await loadRecipes(); renderRecipes();
@@ -6180,7 +6222,7 @@ async function openSettings(goTo){
 const SCREEN_ORDER=[['invite','settings'],['brief','home'],['chat','chats'],['chats','chats'],
   ['moneyImp','money'],['pairs','money'],['reports','reports'],['recon','money'],['moneyEd','money'],['money','money'],
   ['logEd','log'],['log','log'],['itemEd','diary'],['rtEd','diary'],['diary','diary'],
-  ['editor','contacts'],['detail','contacts'],['shop','shop'],['chkList','lists'],['lists','lists'],['trvLeg','travel'],['trvTrip','travel'],['travel','travel'],['where','where'],
+  ['editor','contacts'],['detail','contacts'],['shop','shop'],['chkList','lists'],['lists','lists'],['trvLeg','travel'],['trvTrip','travel'],['travel','travel'],['clocks','clocks'],['where','where'],
   ['wish','wish'],['cook','recipes'],['recipeEd','recipes'],['ideas','recipes'],['weekMenu','recipes'],['recipe','recipes'],
   ['recipes','recipes'],['links','links'],['music','music'],['podEps','pods'],['pods','pods'],['jigPlay','jig'],['jig','jig'],['bgPlay','games'],['cgPlay','games'],['pdPlay','games'],['lkPlay','games'],['gmRes','games'],['games','games'],
   ['stuffEd','stuff'],['stuffView','stuff'],['stuff','stuff'],
@@ -6195,7 +6237,7 @@ function currentScreen(){
   }
   return 'contacts';
 }
-const HELP_AT={contacts:'h-contacts', log:'h-log', diary:'h-diary', shop:'h-shop', lists:'h-lists', travel:'h-travel',
+const HELP_AT={contacts:'h-contacts', log:'h-log', diary:'h-diary', shop:'h-shop', lists:'h-lists', travel:'h-travel', clocks:'h-clocks',
   where:'h-where', wish:'h-wish', links:'h-urllinks', music:'h-music', pods:'h-music', io:'h-io', settings:'h-settings',
   menu:'h-settings', home:'h-home', sharing:'h-sharing', chats:'h-messages',
   money:'h-money', recon:'h-recon', import:'h-import', pairs:'h-pairs', reports:'h-reports',
@@ -6654,10 +6696,14 @@ function openHelp(where){
   Trips coming up are at the top, the soonest first, and past ones below.</p>
   <p>For each journey, tap how you are going, then where from and to, and any stops on
   the way (with a comma between each). Each place is found on the map as you type it
-  in. <strong>Leaves</strong> and <strong>Arrives</strong> are the local time at each
-  place, as on your ticket; tap the time zone under one to change it. Add the flight
-  or train number, the seats, how many people are travelling and who, the booking
-  reference, the cost and any notes. A new journey starts where the last one finished,
+  in, or tap <strong>Map</strong> beside it to pick it on a map: tap where it is, drag
+  the pin or look for a place, and change its name if you like.
+  <strong>Leaves</strong> and <strong>Arrives</strong> are the local time at each
+  place, as on your ticket; tap the time zone under one to change it. The travel time
+  shows underneath, going by the time zone at each end. Add the flight or train
+  number, the seats, how many people are travelling and who (<strong>Add someone from
+  Contacts</strong> adds a name for you), the booking reference, the cost and any
+  notes. A new journey starts where the last one finished,
   with the same people, and <strong>Add the way back</strong> fills in the return.
   The seats and who is travelling show in the Calendar entry too.</p>
   <p>The map at the top of a trip draws each journey from place to place, through its
@@ -6665,6 +6711,13 @@ function openHelp(where){
   railways or canals. Tap + or &minus; on the map to move about in it.
   <strong>All your journeys on a map</strong>, at the bottom of the list of trips,
   shows every trip at once.</p>
+  <p>Each journey shows how long it takes and roughly how far it is, in straight lines
+  through its stops, so a drive or a train is further in fact. The box under the
+  journeys adds them up for the whole trip, with the cost.</p>
+  <p><strong>Tickets, documents and photos</strong>, under the journeys, keeps
+  boarding passes, bookings and photos with the trip: take a photo, or choose photos
+  or PDFs. Tap one to see it. Everyone who can see the trip can see them; whoever
+  added one, or whoever made the trip, can take it off with &times;.</p>
   <p>Each journey coming up goes in the Calendar by itself, with a reminder: three
   hours before a flight and an hour before anything else, unless you choose another.
   Change the journey and its Calendar entry changes too; delete it and the entry goes.
@@ -6673,6 +6726,18 @@ function openHelp(where){
   <p>Open <strong>Who can see this trip</strong> at the bottom and tick someone to let
   them see it, add journeys and change them. They get the Calendar entries and
   reminders too. Only whoever made a trip can rename it, share it or delete it.</p>
+
+  <h4 id="h-clocks">Time zones</h4>
+  <p>The time now in the places you choose around the world. Tap the round
+  <strong>+</strong> and type a place, such as Auckland, to add it. Each place shows its
+  time and day, how far ahead of you or behind it is, and whether it is day, night, dawn
+  or dusk there. <strong>Here</strong>, at the top, is the time on the phone or
+  computer you are using. A place&rsquo;s time zone is worked out from where it is;
+  tap it under the name to choose another. Tap &times; to take a place off. Your places
+  are kept with you, so they are the same on every phone and computer you use.</p>
+  <p>The map shows the whole world with the night shaded as it is now, fading through
+  dusk and dawn, and it moves on as the minutes pass. The yellow dot is where the sun
+  is overhead, and each of your places is marked with its time.</p>
 
   <h4 id="h-messages">Messages</h4>
   <p>Conversations inside the app, between the people who have an account here.
@@ -17302,12 +17367,18 @@ async function trvLoad(){
   const r=await Promise.all([
     sb.from('trips').select('*').order('created_at'),
     sb.from('trip_legs').select('*').order('starts_at'),
-    sb.from('trip_shares').select('*')]);
-  const bad=r.find(x=>x.error);
+    sb.from('trip_shares').select('*'),
+    sb.from('trip_files').select('*').order('created_at')]);
+  const bad=r.slice(0,3).find(x=>x.error);
   // A load that failed says so, rather than showing no trips.
   if(bad){ console.error(bad.error); TRV_WHY=trvMissing(bad.error)?'notset':'error'; return false; }
   TRV_WHY=''; TRV_LOADED=true;
   TRV_TRIPS=r[0].data||[]; TRV_LEGS=(r[1].data||[]).sort(trvBy); TRV_SHARES=r[2].data||[];
+  // The tickets, documents and photos (step 80) on their own: without them
+  // the trips still show, and the place for them says what is wrong.
+  const fe=r[3].error;
+  if(fe){ if(!trvMissing(fe)) console.error(fe); TRV_FILES_WHY=trvMissing(fe)?'notset':'error'; }
+  else { TRV_FILES_WHY=''; TRV_FILES=r[3].data||[]; }
   return true;
 }
 function trvWhyHtml(){
@@ -17345,6 +17416,60 @@ function trvCost(ls){
   return Object.keys(by).map(c=>trvMoney(by[c],c)).join(' + ');
 }
 const trvRoute = l => [l.from_place,l.to_place].map(x=>String(x||'').trim()).filter(Boolean).join(' → ');
+
+/* ---------- How long, and how far (ML506, ML510) ---------- */
+// How long a journey takes, from leaving to arriving, going by the time zone
+// at each end. Null without both times; it may be 0 or less when a date or
+// time zone is wrong, which the form says.
+function trvRawMins(l){
+  const t=/T\d\d:\d\d/;
+  if(!t.test(String(l.dep_local||''))||!t.test(String(l.arr_local||''))||!l.starts_at||!l.ends_at) return null;
+  const m=Math.round((new Date(l.ends_at)-new Date(l.starts_at))/60000);
+  return isFinite(m)?m:null;
+}
+const trvMins = l => { const m=trvRawMins(l); return m!=null&&m>0?m:null; };
+// "20h 40m", or "3 days 4h" for days at sea.
+function trvLong(m){
+  if(m==null) return '';
+  if(m<60) return m+'m';
+  if(m<48*60){ const h=Math.floor(m/60), r=m%60; return h+'h'+(r?' '+r+'m':''); }
+  const d=Math.floor(m/1440), h=Math.floor((m%1440)/60);
+  return d+' days'+(h?' '+h+'h':'');
+}
+// The distance between two places the shortest way over the globe, in km.
+function trvGreat(a,b){
+  const r=Math.PI/180, dLat=(b.lat-a.lat)*r, dLng=(b.lng-a.lng)*r;
+  const h=Math.sin(dLat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLng/2)**2;
+  return 2*6371*Math.asin(Math.min(1,Math.sqrt(h)));
+}
+// A journey's rough distance: from place to place through its stops, in
+// straight lines like the map. Null unless both ends are on the map.
+function trvKm(l){
+  if(l.from_lat==null||l.from_lng==null||l.to_lat==null||l.to_lng==null) return null;
+  const p=trvPts(l); let km=0;
+  for(let i=1;i<p.length;i++) km+=trvGreat(p[i-1],p[i]);
+  return km;
+}
+// "about 11,400 miles (18,350 km)"
+function trvDist(km){
+  if(km==null||km<0.5) return '';
+  const r=x=>x<100?Math.max(1,Math.round(x)):Math.round(x/10)*10, mi=r(km/1.609344);
+  return 'about '+mi.toLocaleString('en-GB')+(mi===1?' mile':' miles')+' ('+r(km).toLocaleString('en-GB')+' km)';
+}
+const trvCap = s => s?s.charAt(0).toUpperCase()+s.slice(1):'';
+// "Takes 20h 40m · about 11,400 miles (18,350 km)"
+function trvSpanSaid(l){
+  const m=trvMins(l);
+  return trvCap([m!=null?'takes '+trvLong(m):'', trvDist(trvKm(l))].filter(Boolean).join(' · '));
+}
+// A whole trip's travel time and distance, saying so when some of its
+// journeys have no times or are not on the map.
+function trvTotal(ls){
+  const ms=ls.map(trvMins).filter(x=>x!=null), ks=ls.map(trvKm).filter(x=>x!=null&&x>=0.5);
+  const of=n=>n<ls.length?' ('+n+' of the '+ls.length+' journeys)':'';
+  return {time:ms.length?trvLong(ms.reduce((a,b)=>a+b,0))+of(ms.length):'',
+    far:ks.length?trvCap(trvDist(ks.reduce((a,b)=>a+b,0)))+', in straight lines'+of(ks.length):''};
+}
 
 /* ---------- The trips ---------- */
 async function openTravel(){
@@ -17406,7 +17531,7 @@ function trvWho(l){
   return who;
 }
 function trvLegRow(l){
-  const h=trvHow(l.how), stops=arr(l.stops).map(s=>s&&s.name).filter(Boolean);
+  const h=trvHow(l.how), stops=arr(l.stops).map(s=>s&&s.name).filter(Boolean), span=trvSpanSaid(l);
   const when=[l.dep_local?'Leaves '+trvWhen(l.dep_local):'', l.arr_local?(l.dep_local?'arrives ':'Arrives ')+trvWhen(l.arr_local):'']
     .filter(Boolean).join(', ');
   const more=[stops.length?'via '+stops.join(', '):'', l.service||'', l.seats?'Seats '+l.seats:'', trvWho(l),
@@ -17415,6 +17540,7 @@ function trvLegRow(l){
     <span class="trvhow" aria-hidden="true" style="background:${TRV_COLOUR[l.how]||'#5F5F5F'}">${h[1]}</span>
     <div class="mid"><span class="t">${esc(trvRoute(l)||h[2])}</span>
       ${when?`<span class="w">${esc(when)}</span>`:''}
+      ${span?`<span class="w trvspan">${esc(span)}</span>`:''}
       ${more.length?`<span class="w">${esc(more.join(' · '))}</span>`:''}
       ${l.notes?`<span class="w trvnote">${esc(l.notes)}</span>`:''}</div>
     <span class="chkchev" aria-hidden="true">&rsaquo;</span></div>`;
@@ -17434,8 +17560,12 @@ function renderTrvTrip(){
     <div class="card rtlist" id="trvLegs">${ls.length?ls.map(trvLegRow).join('')
       :'<div class="field"><dd>No journeys on this trip yet.</dd></div>'}
       <div class="setadd"><button class="btn primary" id="trvAddLeg">+ Add a journey</button></div></div>`;
-  if(dates||cost) html+=`<div class="card">${dates?`<div class="field"><dt>When</dt><dd>${esc(dates)}</dd></div>`:''}${
+  const took=trvTotal(ls);
+  if(dates||cost||took.time||took.far) html+=`<div class="card">${dates?`<div class="field"><dt>When</dt><dd>${esc(dates)}</dd></div>`:''}${
+    took.time?`<div class="field"><dt>Travel time</dt><dd>${esc(took.time)}</dd></div>`:''}${
+    took.far?`<div class="field"><dt>Distance</dt><dd>${esc(took.far)}</dd></div>`:''}${
     cost?`<div class="field"><dt>Cost</dt><dd>${esc(cost)}</dd></div>`:''}</div>`;
+  html+=`<div id="trvFilesBox">${trvFilesHtml(t)}</div>`;
   if(mine){
     const shared=TRV_SHARES.filter(x=>x.trip_id===t.id).map(x=>x.user_id);
     html+=`<details class="card logsec"><summary>Who can see this trip</summary>
@@ -17454,6 +17584,7 @@ function renderTrvTrip(){
   }
   body.innerHTML=html;
   $('trvAddLeg').onclick=()=>trvLegForm(null);
+  trvFilesWire(t);
   body.querySelectorAll('[data-trvleg]').forEach(b=>{
     b.onclick=()=>{ const l=TRV_LEGS.find(x=>x.id===Number(b.dataset.trvleg)); if(l) trvLegForm(l); };
     b.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); b.click(); } };
@@ -17470,9 +17601,13 @@ function renderTrvTrip(){
   });
   const dt=$('trvDelTrip');
   if(dt) dt.onclick=async()=>{
+    const fs=trvFilesOf(t.id);
     if(!confirm('Delete the trip "'+t.name+'"'
       +(ls.length?' and the '+ls.length+' journey'+(ls.length===1?'':'s')+' on it, with their Calendar entries':'')
-      +'?\n\nThis cannot be undone.')) return;
+      +'?'+(fs.length?'\n\nIts '+(fs.length===1?'ticket, document or photo goes':fs.length+' tickets, documents and photos go')+' too.':'')
+      +'\n\nThis cannot be undone.')) return;
+    // The files first: the rule that lets you remove them looks at the trip.
+    if(fs.length) await sb.storage.from('photos').remove(fs.map(x=>x.path));
     const {error}=await sb.from('trips').delete().eq('id',t.id);
     if(error){ toast('Could not delete it'); console.error(error); return; }
     await trvLoad(); trvBack(); toast('Trip deleted');
@@ -17592,12 +17727,15 @@ function trvLegForm(l,preset){
     <fieldset><legend>How</legend><div class="pickrow trvhowpick">${TRV_HOW.map(([k,i,t])=>
       `<button type="button" data-trvhow="${k}" aria-pressed="${k===how}">${i} ${t}</button>`).join('')}</div></fieldset>
     <fieldset><legend>Where</legend>
-      <label>From<input name="from_place" value="${v('from_place')}" placeholder="e.g. London Heathrow" autocomplete="off"></label>
+      <div class="trvplace"><label>From<input name="from_place" value="${v('from_place')}" placeholder="e.g. London Heathrow" autocomplete="off"></label>
+        <button type="button" class="btn trvpin" data-trvpin="from" aria-label="Pick where it leaves from on a map">&#128205; Map</button></div>
       <p class="coords trvfound" id="trvFromSaid"></p>
-      <label>To<input name="to_place" value="${v('to_place')}" placeholder="e.g. Auckland" autocomplete="off"></label>
+      <div class="trvplace"><label>To<input name="to_place" value="${v('to_place')}" placeholder="e.g. Auckland" autocomplete="off"></label>
+        <button type="button" class="btn trvpin" data-trvpin="to" aria-label="Pick where it goes to on a map">&#128205; Map</button></div>
       <p class="coords trvfound" id="trvToSaid"></p>
-      <label>Stops on the way<input name="stops" value="${esc(TRV_FORM.stops.map(s=>s.name).join(', '))}"
+      <div class="trvplace"><label>Stops on the way<input name="stops" value="${esc(TRV_FORM.stops.map(s=>s.name).join(', '))}"
         placeholder="e.g. Singapore" autocomplete="off"></label>
+        <button type="button" class="btn trvpin" data-trvpin="stop" aria-label="Add a stop on a map">&#128205; Map</button></div>
       <p class="coords trvfound" id="trvStopsSaid">With a comma between each, if there are several.</p>
     </fieldset>
     <fieldset><legend>When</legend>
@@ -17605,6 +17743,7 @@ function trvLegForm(l,preset){
       <p class="coords trvtz">The local time there: <button type="button" class="lnkback" data-trvtz="dep"></button></p>
       <label>Arrives<input name="arr_local" value="${v('arr_local')}"></label>
       <p class="coords trvtz">The local time there: <button type="button" class="lnkback" data-trvtz="arr"></button></p>
+      <p class="coords trvtook" id="trvTook" aria-live="polite"></p>
     </fieldset>
     <fieldset><legend>Booking</legend>
       <label>Flight, train or service<input name="service" value="${v('service')}" placeholder="e.g. NZ1, Air New Zealand"></label>
@@ -17613,6 +17752,7 @@ function trvLegForm(l,preset){
           inputmode="numeric" placeholder="1" autocomplete="off"></label>
         <label>Who is travelling<input name="who" value="${v('who')}" placeholder="Names, with a comma between"
           autocomplete="off" autocapitalize="words"></label></div>
+      <p class="coords trvwhofrom"><button type="button" class="lnkback" id="trvWhoPick">+ Add someone from Contacts</button></p>
       <label>Booking reference<input name="booking_ref" value="${v('booking_ref')}"${NOFIX}></label>
       <div class="rcpnums"><label>Cost<input name="cost" value="${p.cost!=null&&p.cost!==''?esc(Number(p.cost).toFixed(2)):''}"
           inputmode="decimal" placeholder="0.00"></label>
@@ -17647,6 +17787,9 @@ function trvLegForm(l,preset){
   f.elements.who.onchange=()=>{ const n=f.elements.who.value.split(',').map(x=>x.trim()).filter(Boolean).length;
     if(n&&!f.elements.people.value.trim()) f.elements.people.value=String(n); };
   f.querySelectorAll('[data-trvtz]').forEach(b=>b.onclick=()=>trvPickZone(b.dataset.trvtz));
+  f.querySelectorAll('[data-trvpin]').forEach(b=>b.onclick=()=>trvPinOpen(b.dataset.trvpin));
+  $('trvWhoPick').onclick=trvWhoPick;
+  ['dep_local','arr_local'].forEach(n=>['input','change'].forEach(t=>f.elements[n].addEventListener(t,trvPaintTook)));
   trvPaintTz();
   if(l){ $('trvWayBack').onclick=trvWayBack; $('trvDelLeg').onclick=trvDelLeg; }
   showSheet('trvLeg'); $('trvLegBody').scrollTop=0; lockBackground();
@@ -17657,6 +17800,7 @@ function trvLegForm(l,preset){
 function trvPaintTz(){
   const f=$('trvForm'); if(!f||!TRV_FORM) return;
   f.querySelectorAll('[data-trvtz]').forEach(b=>{ b.textContent=trvZoneName(TRV_FORM[b.dataset.trvtz+'Tz']); });
+  trvPaintTook();
 }
 // Changing a time zone: every one the phone knows, in a list.
 function trvPickZone(which){
@@ -17667,7 +17811,7 @@ function trvPickZone(which){
   s.innerHTML=trvZoneList().map(z=>`<option value="${esc(z)}" ${z===TRV_FORM[which+'Tz']?'selected':''}>${
     esc(z.replace(/_/g,' '))}</option>`).join('');
   b.replaceWith(s);
-  s.onchange=()=>{ TRV_FORM[which+'Tz']=s.value; TRV_FORM.tzSet[which]=true; };
+  s.onchange=()=>{ TRV_FORM[which+'Tz']=s.value; TRV_FORM.tzSet[which]=true; trvPaintTook(); };
   s.onblur=()=>{ const nb=document.createElement('button'); nb.type='button'; nb.className='lnkback'; nb.dataset.trvtz=which;
     nb.onclick=()=>trvPickZone(which); s.replaceWith(nb); trvPaintTz(); };
   try{ s.focus(); }catch(e){}
@@ -17678,7 +17822,9 @@ async function trvLook(which){
   const f=$('trvForm'); if(!f||!TRV_FORM) return;
   const inp=f.elements[which==='from'?'from_place':'to_place'], said=$(which==='from'?'trvFromSaid':'trvToSaid');
   const name=inp.value.trim(), P=TRV_FORM[which], form=TRV_FORM;
-  if(!name){ Object.assign(P,{name:'', lat:null, lng:null}); said.textContent=''; return; }
+  if(!name){ Object.assign(P,{name:'', lat:null, lng:null, pinned:false}); said.textContent=''; return; }
+  // Put on the map with a pin (ML508): that spot stays, whatever it is called.
+  if(P.pinned&&P.lat!=null){ if(name!==P.name){ P.name=name; said.textContent='On the map where you put the pin.'; } return; }
   if(name===P.name&&P.lat!=null) return;
   said.textContent='Finding it on the map…';
   const g=await trvFind(name);
@@ -17717,6 +17863,7 @@ async function trvLookStops(){
     :'Found '+(names.length===1?'it':'all '+names.length)+' on the map.';
 }
 function trvShutLeg(){
+  if(TRV_PIN) TRV_PIN.shut();
   $('trvLeg').classList.add('hidden'); TRV_EDIT=null; TRV_FORM=null; lockBackground();
 }
 async function trvSaveLeg(){
@@ -17785,6 +17932,261 @@ function trvWayBack(){
     dep_tz:l.arr_tz||l.dep_tz, arr_tz:l.dep_tz||l.arr_tz, currency:l.currency, remind_mins:l.remind_mins,
     in_calendar:l.in_calendar, people:l.people, who:l.who});
 }
+// The travel time as the times are filled in (ML506). It also shows up a
+// date or time zone gone wrong.
+function trvPaintTook(){
+  const f=$('trvForm'), out=$('trvTook'); if(!f||!out||!TRV_FORM) return;
+  const dep=f.elements.dep_local.value, arv=f.elements.arr_local.value;
+  const m=trvRawMins({dep_local:dep, arr_local:arv,
+    starts_at:dep?trvUtc(dep,TRV_FORM.depTz):null, ends_at:arv?trvUtc(arv,TRV_FORM.arrTz):null});
+  out.classList.toggle('trvwarn',m!=null&&m<=0);
+  out.textContent=m==null?'':m>0?'Travel time: '+trvLong(m)+', going by the time zone at each end.'
+    :'Going by the time zone at each end, it arrives before it leaves. Check the dates and time zones.';
+}
+// Someone from Contacts on Who is travelling (ML507), one at a time.
+async function trvWhoPick(){
+  const f=$('trvForm'), form=TRV_FORM; if(!f||!form) return;
+  const id=await pickContact('Who is travelling?', null, false);
+  if(typeof id!=='number'||form!==TRV_FORM||$('trvForm')!==f) return;
+  const c=CONTACTS.find(x=>x.id===id); if(!c) return;
+  const name=fullName(c).replace(/,/g,'').trim();       // a comma would make two people of one
+  const was=f.elements.who.value.split(',').map(x=>x.trim()).filter(Boolean);
+  if(was.some(x=>x.toLowerCase()===name.toLowerCase())){ toast(name+' is already on it'); return; }
+  const ppl=f.elements.people.value.trim();
+  f.elements.who.value=was.concat(name).join(', ');
+  // People keeps count, unless it was set to something else (someone not in Contacts, say).
+  if(!ppl||ppl===String(was.length)) f.elements.people.value=String(was.length+1);
+  toast('Added '+name);
+}
+
+/* ---------- Picking a place on a map (ML508) ---------- */
+// A spot on the map to the name of the place there, in the same queue as the
+// search, one look-up a second. Zoomed in, the name is the building or
+// street (Heathrow Terminal 5); zoomed out, the town.
+function trvReverse(lat,lng,zoom){
+  const run=TRV_GEO_Q.then(async()=>{
+    const wait=TRV_GEO_AT+1100-Date.now(); if(wait>0) await new Promise(r=>setTimeout(r,wait));
+    TRV_GEO_AT=Date.now();
+    try{
+      const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&accept-language=en&zoom='
+        +(zoom||10)+'&lat='+Number(lat).toFixed(5)+'&lon='+Number(lng).toFixed(5));
+      const x=await r.json();
+      if(!x||x.error) return false;
+      const a=x.address||{}, town=a.city||a.town||a.village||a.hamlet||a.suburb||a.county||a.state||a.country||'';
+      const own=String(x.name||'').trim();
+      const name=own&&own!==town?own+(town?', '+town:''):town||String(x.display_name||'').split(',')[0].trim();
+      return {name, cc:a.country_code||'',
+        said:String(x.display_name||name).split(',').slice(0,3).map(s=>s.trim()).join(', ')};
+    }catch(e){ return null; }
+  });
+  TRV_GEO_Q=run.catch(()=>{});
+  return run;
+}
+// The Map button beside From, To and Stops: tap where it is, drag the pin,
+// look for a place, or use where you are now. Its name is looked up and can
+// be changed before it is used. The pin's spot is kept even if the name is
+// changed afterwards.
+let TRV_PIN=null;
+function trvPinOpen(which){
+  const f=$('trvForm'), form=TRV_FORM; if(!f||!form) return;
+  if(typeof L==='undefined'){ toast('The map cannot load just now'); return; }
+  if(TRV_PIN) TRV_PIN.shut();
+  const P=which==='stop'?null:form[which];
+  const near=[P,form.from,form.to,...form.stops.slice().reverse()].find(x=>x&&x.lat!=null);
+  const box=document.createElement('div');
+  box.className='daypick trvpinbox';
+  box.innerHTML=`<div class="inner">
+    <p class="dsec" style="padding-top:0">${which==='from'?'Where it leaves from':which==='to'?'Where it goes to':'A stop on the way'}</p>
+    <div class="trvpinfind"><input id="trvPinQ" placeholder="Go to a place, e.g. Singapore" autocomplete="off" enterkeyhint="go">
+      <button type="button" class="btn" id="trvPinGo">Go</button></div>
+    <div class="trvpinmap" id="trvPinMap"></div>
+    <p class="coords" id="trvPinSaid">Tap the map where it is, or drag the pin.</p>
+    <label>Call it<input id="trvPinName" autocomplete="off" autocapitalize="words"></label>
+    <div class="trvpinbtns"><button type="button" class="btn primary" id="trvPinUse" disabled>Use this place</button>
+      <button type="button" class="btn" id="trvPinCancel">Cancel</button></div></div>`;
+  document.body.appendChild(box);
+  const q=s=>box.querySelector(s), said=q('#trvPinSaid'), nameIn=q('#trvPinName'), use=q('#trvPinUse');
+  const pin=TRV_PIN={which, form, lat:null, lng:null, cc:'', ask:0, map:null};
+  pin.shut=()=>{
+    if(pin.map){ try{ pin.map.map.remove(); }catch(e){} }
+    box.remove(); if(TRV_PIN===pin) TRV_PIN=null; };
+  const moved=async(la,ln,name,cc)=>{
+    ln=((ln+180)%360+360)%360-180;                   // a tap on the world's next copy along
+    Object.assign(pin,{lat:la, lng:ln, cc:cc||''}); use.disabled=false;
+    const ask=++pin.ask;
+    if(name){ nameIn.value=name; said.textContent='The pin is on '+name+'. Change the name below if you like.'; return; }
+    said.textContent='Finding the name of this place…';
+    let z=10; try{ z=pin.map.map.getZoom()>=13?17:10; }catch(e){}
+    const g=await trvReverse(la,ln,z);
+    if(ask!==pin.ask||TRV_PIN!==pin) return;
+    if(g){ nameIn.value=g.name; pin.cc=g.cc; said.textContent='Found: '+g.said+'. Change the name below if you like.'; }
+    else said.textContent=g===false?'No name found for this spot. Type one below.'
+      :'Could not look its name up just now. Type one below.';
+  };
+  // The standard map, as on the trip: it opens on the world or a country,
+  // and the towpath map is dark that far out.
+  let m=null, marker=null;
+  try{
+    m=L.map('trvPinMap',{zoomControl:true, dragging:true, scrollWheelZoom:false});
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      {maxZoom:19, attribution:'&copy; OpenStreetMap contributors'}).addTo(m);
+  }catch(e){ console.error('travel map',e); }
+  if(!m){ pin.shut(); toast('The map cannot load just now'); return; }
+  const drop=(la,ln,tell)=>{
+    if(marker) marker.setLatLng([la,ln]);
+    else{ marker=L.marker([la,ln],{draggable:true}).addTo(m);
+      marker.on('dragend',()=>{ const q=marker.getLatLng(); moved(q.lat,q.lng); }); }
+    if(tell) moved(la,ln);
+  };
+  m.on('click',e=>drop(e.latlng.lat,e.latlng.lng,true));
+  pin.map={map:m, drop};
+  [60,300].forEach(t=>setTimeout(()=>{ try{ if(TRV_PIN===pin) m.invalidateSize(); }catch(e){} },t));
+  try{
+    if(P&&P.lat!=null){
+      m.setView([P.lat,P.lng],12); pin.map.drop(P.lat,P.lng,false);
+      Object.assign(pin,{lat:P.lat, lng:P.lng}); nameIn.value=P.name||''; use.disabled=false;
+      said.textContent='The pin is where it is now. Tap the map or drag the pin to move it.';
+    } else if(near) m.setView([near.lat,near.lng],5);
+    else m.setView([25,10],2);
+  }catch(e){}
+  geoTools(q('#trvPinQ'), q('#trvPinMap'), pin.map, null);
+  const go=async()=>{
+    const v=q('#trvPinQ').value.trim(); if(!v) return;
+    said.textContent='Looking for it…';
+    const g=await trvFind(v);
+    if(TRV_PIN!==pin) return;
+    if(!g){ said.textContent=g===false?'Not found. A fuller name may find it.':'Could not look it up just now.'; return; }
+    try{ m.setView([g.lat,g.lng],12); }catch(e){}
+    pin.map.drop(g.lat,g.lng,false);
+    moved(g.lat,g.lng,v,g.cc);
+  };
+  q('#trvPinGo').onclick=go;
+  q('#trvPinQ').onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); go(); } };
+  q('#trvPinCancel').onclick=pin.shut;
+  box.onclick=ev=>{ if(ev.target===box) pin.shut(); };
+  use.onclick=()=>{
+    const name=nameIn.value.trim();
+    if(pin.lat==null) return;
+    if(!name){ toast('Give the place a name'); nameIn.focus(); return; }
+    pin.shut();
+    if(TRV_FORM===form&&$('trvForm')===f) trvPinPut(which,name,pin.lat,pin.lng,pin.cc);
+  };
+}
+// The place picked, into the form: the box filled in, the map spot kept and
+// the time zone there, unless one has been chosen.
+function trvPinPut(which,name,lat,lng,cc){
+  const f=$('trvForm'); if(!f||!TRV_FORM) return;
+  lat=Math.round(lat*1e5)/1e5; lng=Math.round(lng*1e5)/1e5;
+  if(which==='stop'){
+    name=name.split(',')[0].trim();                    // stops are split at their commas
+    const names=f.elements.stops.value.split(',').map(s=>s.trim()).filter(s=>s&&s!==name).concat(name);
+    TRV_FORM.stops=names.map(n=>n===name?{name, lat, lng}
+      :(TRV_FORM.stops.find(s=>s.name===n)||{name:n, lat:null, lng:null}));
+    f.elements.stops.value=names.join(', ');
+    $('trvStopsSaid').textContent='On the map: '+name+'.';
+    return;
+  }
+  Object.assign(TRV_FORM[which],{name, lat, lng, pinned:true});
+  f.elements[which==='from'?'from_place':'to_place'].value=name;
+  $(which==='from'?'trvFromSaid':'trvToSaid').textContent='On the map where you put the pin.';
+  const key=which==='from'?'dep':'arr', z=trvZoneAt(cc,lat,lng);
+  if(z&&!TRV_FORM.tzSet[key]){
+    TRV_FORM[key+'Tz']=z;
+    if(key==='dep'&&!TRV_FORM.tzSet.arr&&TRV_FORM.to.lat==null) TRV_FORM.arrTz=z;
+  }
+  trvPaintTz();
+}
+
+/* ---------- Tickets, documents and photos (ML509, step 80) ---------- */
+// On a trip, for everyone who can see it: photos (made smaller first, as
+// everywhere in the app) and PDFs, kept under trv/<who added it>/. Their
+// links last an hour and are never kept on the phone. Whoever added one, or
+// whoever owns the trip, can take it off.
+let TRV_FILES=[], TRV_FILES_WHY='';
+const TRV_PDF_MAX=20*1024*1024;
+const trvFilesOf = id => TRV_FILES.filter(x=>x.trip_id===id);
+function trvFilesHtml(t){
+  const fs=trvFilesOf(t.id);
+  const head=`<p class="dsec">Tickets, documents and photos${TRV_FILES_WHY?'':` <span class="lcount">${fs.length}</span>`}</p>`;
+  if(TRV_FILES_WHY) return head+`<div class="card"><div class="field"><dd style="color:var(--muted);font-size:15px">${
+    TRV_FILES_WHY==='notset'?'Tickets, documents and photos need the step 80 file run in Supabase first.'
+    :'Could not load the tickets, documents and photos just now. Nothing has been lost &mdash; press refresh at the top.'}</dd></div></div>`;
+  const pics=fs.filter(x=>x.kind==='photo'), docs=fs.filter(x=>x.kind!=='photo');
+  const mayDrop=x=>x.created_by===ME.id||t.owner_id===ME.id;
+  const by=x=>x.created_by!==ME.id?`<span class="w">Added by ${esc(whoWrote(x.created_by))}</span>`:'';
+  return head+`<div class="card trvfiles" id="trvFiles">
+    ${pics.length?`<div class="rcpthumbs">${pics.map(x=>`<span class="rcpthumb">
+      <img src="${esc(SIGNED[x.path]||'')}" alt="${esc(x.name||'Photo')}" data-trvfview="${x.id}">
+      ${mayDrop(x)?`<button type="button" data-trvfx="${x.id}" aria-label="Take this photo off the trip">&times;</button>`:''}</span>`).join('')}</div>`:''}
+    ${docs.map(x=>`<div class="item trvdoc"><button type="button" class="mid" data-trvfopen="${x.id}">
+        <span class="t">&#128196; ${esc(x.name||'Document')}</span>${by(x)}</button>
+      ${mayDrop(x)?`<button type="button" class="del" data-trvfx="${x.id}" aria-label="Take this document off the trip">&times;</button>`:''}</div>`).join('')}
+    ${fs.length?'':`<div class="field"><dd style="color:var(--muted);font-size:15px">Keep the tickets, boarding passes,
+      bookings and photos with the trip. Everyone who can see the trip can see them.</dd></div>`}
+    <div class="rcppicbtns trvfilebtns">
+      <label class="btn">Camera<input type="file" data-trvfadd="1" accept="image/*" capture="environment"></label>
+      <label class="btn">Photo or PDF<input type="file" data-trvfadd="1" accept="image/*,application/pdf,.pdf" multiple></label></div>
+  </div>`;
+}
+function trvPaintFiles(t){
+  const box=$('trvFilesBox'); if(!box||!t) return;
+  box.innerHTML=trvFilesHtml(t);
+  trvFilesWire(t);
+}
+function trvFilesWire(t){
+  const box=$('trvFilesBox'); if(!box) return;
+  const find=id=>TRV_FILES.find(x=>x.id===Number(id));
+  box.querySelectorAll('[data-trvfview]').forEach(b=>b.onclick=()=>{
+    const x=find(b.dataset.trvfview); if(x&&SIGNED[x.path]) lightbox(SIGNED[x.path]); });
+  box.querySelectorAll('[data-trvfopen]').forEach(b=>b.onclick=()=>stfOpenPdf(find(b.dataset.trvfopen)));
+  box.querySelectorAll('[data-trvfx]').forEach(b=>b.onclick=()=>trvFileDrop(find(b.dataset.trvfx)));
+  box.querySelectorAll('[data-trvfadd]').forEach(i=>i.onchange=ev=>{
+    const fs=[...ev.target.files]; ev.target.value=''; trvFilesAdd(t.id,fs); });
+  // The photos' links, fetched as they are needed, and the photos drawn again.
+  const need=trvFilesOf(t.id).filter(x=>x.kind==='photo'&&linkDue(x.path)).map(x=>x.path);
+  if(need.length) signPaths(need).then(()=>{
+    if(TRV_CUR===t.id&&need.some(p=>SIGNED[p])) trvPaintFiles(TRV_TRIPS.find(x=>x.id===t.id)); });
+}
+async function trvFilesAdd(tid,files){
+  files=[...(files||[])]; if(!files.length) return;
+  let added=0;
+  for(let i=0;i<files.length;i++){
+    const file=files[i], pdf=/pdf$/i.test(file.type||'')||/\.pdf$/i.test(file.name||'');
+    const what=pdf?String(file.name||'the PDF'):'the photo';
+    if(!pdf&&!/^image\//.test(file.type||'')){ toast((file.name||'That')+' is not a photo or a PDF'); continue; }
+    if(pdf&&file.size>TRV_PDF_MAX){ toast(file.name+' is over 20 MB'); continue; }
+    toast(files.length>1?'Adding '+(i+1)+' of '+files.length+'…':'Adding '+what+'…');
+    let body=file;
+    if(!pdf){ try{ body=await shrink(file,1600); }catch(e){ console.error(e); toast('Could not read that image'); continue; } }
+    const path=`trv/${ME.id}/${crypto.randomUUID()}.${pdf?'pdf':'jpg'}`;
+    const up=await sb.storage.from('photos').upload(path,body,
+      {contentType:pdf?'application/pdf':'image/jpeg', upsert:false, cacheControl:photoKeep(path)});
+    if(up&&up.error){ console.error(up.error); toast('Could not upload '+what); continue; }
+    const name=String(file.name||(pdf?'Document':'Photo')).replace(/\.[a-z0-9]{2,4}$/i,'').slice(0,200)||(pdf?'Document':'Photo');
+    const {data,error}=await sb.from('trip_files').insert({trip_id:tid, path, name, kind:pdf?'pdf':'photo',
+      created_by:ME.id}).select().single();
+    if(error||!data){ console.error(error); await sb.storage.from('photos').remove([path]);
+      if(trvMissing(error)){ toast('Tickets, documents and photos need the step 80 file run in Supabase first'); break; }
+      toast('Could not save '+what); continue; }
+    TRV_FILES.push(data); added++;
+    if(!pdf) await signPaths([path],true);
+  }
+  if(TRV_CUR===tid) trvPaintFiles(TRV_TRIPS.find(x=>x.id===tid));
+  if(added) toast(added===1?'Added to the trip':added+' added to the trip');
+}
+// The file goes from the store first: the rule that lets the trip's owner
+// remove someone else's needs its row there to check against.
+async function trvFileDrop(x){
+  if(!x) return;
+  if(!confirm('Take '+(x.kind==='photo'?'this photo':'"'+(x.name||'this document')+'"')+' off the trip?'
+    +'\n\nIt goes for everyone who can see the trip. This cannot be undone.')) return;
+  await sb.storage.from('photos').remove([x.path]);
+  const {error}=await sb.from('trip_files').delete().eq('id',x.id);
+  if(error){ console.error(error); toast('Could not take it off'); return; }
+  TRV_FILES=TRV_FILES.filter(y=>y.id!==x.id);
+  if(TRV_CUR===x.trip_id) trvPaintFiles(TRV_TRIPS.find(y=>y.id===x.trip_id));
+  toast('Taken off the trip');
+}
 $('trvAdd').onclick=trvNewTrip;
 $('trvTripBack').onclick=trvBack;
 $('trvTripName').onclick=trvRename;
@@ -17823,6 +18225,222 @@ function trvForLog(){
     if(ok&&$('log')&&!$('log').classList.contains('hidden')&&trvLogHtml(LOG_DATE)) renderLog();
   }).catch(()=>{});
 }
+
+/* ============================================================
+   Time zones (ML505, step 80): the places you choose around the world,
+   each with its time and day now, how far ahead of you or behind it is, and
+   whether it is day or night there; and a flat map of the world with the
+   night shaded as it is now, fading through dusk and dawn, moved on as the
+   minutes pass. Your places are kept with you (profiles.clocks), so they
+   are the same on every phone and computer you use.
+   ============================================================ */
+let CLK=[], CLK_TIMER=null, CLK_MAP=null, CLK_NIGHT=null, CLK_DOTS=null;
+const clkSaved = () => (Array.isArray(MY_PROFILE&&MY_PROFILE.clocks)?MY_PROFILE.clocks:[])
+  .filter(c=>c&&c.name&&c.tz&&trvZoneOk(c.tz)).map(c=>({name:String(c.name), lat:c.lat??null, lng:c.lng??null, tz:c.tz}));
+
+// Where the sun is overhead at a moment: right to a fraction of a degree,
+// plenty for a map of the whole world.
+function clkSun(ms){
+  const r=Math.PI/180, d=ms/86400000-10957.5;          // days from noon on 1 Jan 2000
+  const g=(357.529+0.98560028*d)*r, q=280.459+0.98564736*d;
+  const lam=(q+1.915*Math.sin(g)+0.020*Math.sin(2*g))*r, e=(23.439-0.00000036*d)*r;
+  const ra=Math.atan2(Math.cos(e)*Math.sin(lam),Math.cos(lam))/r, dec=Math.asin(Math.sin(e)*Math.sin(lam))/r;
+  const gmst=(280.46061837+360.98564736629*d)%360;
+  let lng=(ra-gmst)%360; if(lng<-180) lng+=360; if(lng>180) lng-=360;
+  return {lat:dec, lng};
+}
+// How high the sun is in the sky at a place, in degrees: below 0 it has set.
+function clkHigh(sun,lat,lng){
+  const r=Math.PI/180;
+  return Math.asin(Math.sin(lat*r)*Math.sin(sun.lat*r)
+    +Math.cos(lat*r)*Math.cos(sun.lat*r)*Math.cos((lng-sun.lng)*r))/r;
+}
+// Day, night, or dawn or dusk (the sun just below the horizon).
+function clkLight(sun,lat,lng){
+  const h=clkHigh(sun,lat,lng);
+  if(h>-0.833) return 'day';
+  if(h<=-6) return 'night';
+  const ha=((lng-sun.lng)%360+540)%360-180;            // before or after the sun's highest
+  return ha<0?'dawn':'dusk';
+}
+const CLK_LIGHT={day:['☀️','Day'], dawn:['🌅','Dawn'], dusk:['🌇','Dusk'], night:['🌙','Night']};
+// The night as a see-through picture laid over the map, drawn the same
+// shape as the map (stretched towards the poles), darkest once the sun is
+// 12 degrees down.
+function clkNightUrl(ms){
+  const W=360, H=360, cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const ctx=cv.getContext&&cv.getContext('2d'); if(!ctx) return '';
+  const img=ctx.createImageData(W,H), px=img.data, sun=clkSun(ms), r=Math.PI/180;
+  const sd=Math.sin(sun.lat*r), cd=Math.cos(sun.lat*r), ch=[];
+  for(let x=0;x<W;x++) ch.push(Math.cos(((x+0.5)/W*360-180-sun.lng)*r));
+  for(let y=0;y<H;y++){
+    const lat=Math.atan(Math.sinh(Math.PI*(1-2*(y+0.5)/H))), sl=Math.sin(lat), cl=Math.cos(lat);
+    for(let x=0;x<W;x++){
+      const h=Math.asin(Math.max(-1,Math.min(1,sl*sd+cl*cd*ch[x])))/r;
+      const a=h>0?0:h<-12?0.55:-h/12*0.55, i=(y*W+x)*4;
+      px[i]=8; px[i+1]=18; px[i+2]=46; px[i+3]=Math.round(a*255);
+    }
+  }
+  ctx.putImageData(img,0,0);
+  try{ return cv.toDataURL('image/png'); }catch(e){ return ''; }
+}
+
+/* ---------- Times ---------- */
+const clkTime = (z,ms) => new Date(ms).toLocaleTimeString('en-GB',{timeZone:z, hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
+const clkDay = (z,ms) => new Date(ms).toLocaleDateString('en-GB',{timeZone:z, weekday:'short', day:'numeric', month:'short'}).replace(/,/g,'');
+const clkDate = (z,ms) => new Date(ms).toLocaleDateString('en-CA',{timeZone:z});
+// "8 hours ahead of you", "5h 30m behind you"
+function clkGap(z,ms){
+  const d=Math.round(trvOffset(z,ms)-trvOffset(TRV_HERE,ms));
+  if(!d) return 'Same time as you';
+  const a=Math.abs(d), h=Math.floor(a/60), m=a%60;
+  return (h?(m?h+'h '+m+'m':h+(h===1?' hour':' hours')):m+' minutes')+(d>0?' ahead of you':' behind you');
+}
+// "Auckland time"; a guessed one says it is UTC+8 and so on.
+function clkZoneSaid(z){
+  const m=/^Etc\/GMT([+-])(\d+)$/.exec(String(z||''));
+  return m?'UTC'+(m[1]==='-'?'+':'-')+m[2]+' (guessed)':trvZoneName(z);
+}
+// A place's time zone: from its country, or a zone named after it, or else
+// a guess from how far east or west it is, to be checked.
+function clkZoneFor(name,g){
+  const z=trvZoneAt(g.cc,g.lat,g.lng); if(z) return {tz:z};
+  const city=String(name).trim().split(/\s+/).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join('_'), k=city.toLowerCase();
+  try{ const hit=Intl.supportedValuesOf('timeZone').find(x=>x.split('/').pop().toLowerCase()===k); if(hit) return {tz:hit}; }catch(e){}
+  // The phone's list can have the old spelling (Asia/Katmandu); it knows the new one too.
+  const hit=['Europe','Asia','America','Africa','Australia','Pacific','Atlantic','Indian'].map(r=>r+'/'+city).find(trvZoneOk);
+  if(hit) return {tz:hit};
+  const o=Math.max(-12,Math.min(14,Math.round(g.lng/15)));
+  const tz=o===0?'Etc/GMT':'Etc/GMT'+(o>0?'-':'+')+Math.abs(o);
+  return {tz:trvZoneOk(tz)?tz:TRV_HERE, guessed:true};
+}
+
+/* ---------- The screen ---------- */
+function openClocks(){
+  showSheet('clocks'); lockBackground();
+  CLK=clkSaved();
+  renderClocks(); $('clkBody').scrollTop=0;
+}
+function clkStop(){
+  clearInterval(CLK_TIMER); CLK_TIMER=null;
+  if(CLK_MAP){ try{ CLK_MAP.remove(); }catch(e){} }
+  CLK_MAP=null; CLK_NIGHT=null; CLK_DOTS=null;
+}
+function renderClocks(){
+  const body=$('clkBody'); if(!body) return;
+  clkStop(); CLK_TIMER=setInterval(clkTick,30000);
+  body.innerHTML=`<div class="card clkmapcard"><div class="clkmap" id="clkMap"></div>
+      <p class="coords">Night is shaded, fading through dusk and dawn. The yellow dot is where the sun is overhead.</p></div>
+    <div id="clkListBox"></div>`;
+  clkPaintList();
+  try{ clkDrawMap(); }catch(e){ console.error('time zone map',e); }
+}
+function clkRow(c,i,now,sun){
+  const l=c.lat!=null&&c.lng!=null?CLK_LIGHT[clkLight(sun,c.lat,c.lng)]:null;
+  const dd=clkDate(c.tz,now), hd=clkDate(TRV_HERE,now);
+  const rel=dd>hd?' (tomorrow)':dd<hd?' (yesterday)':'';
+  return `<div class="item clkrow"><div class="mid"><span class="t">${esc(c.name)}</span>
+      <span class="w">${esc(clkGap(c.tz,now))}${l?` &middot; <span aria-hidden="true">${l[0]}</span> ${l[1]}`:''}</span>
+      <span class="w"><button type="button" class="lnkback clktz" data-clktz="${i}">${esc(clkZoneSaid(c.tz))}</button></span></div>
+    <div class="clknow"><span class="clkt">${esc(clkTime(c.tz,now))}</span><span class="w">${esc(clkDay(c.tz,now)+rel)}</span></div>
+    <button type="button" class="del" data-clkx="${i}" aria-label="Take ${esc(c.name)} off">&times;</button></div>`;
+}
+function clkPaintList(){
+  const box=$('clkListBox'); if(!box) return;
+  const now=Date.now(), sun=clkSun(now);
+  box.innerHTML=`<div class="card rtlist" id="clkList">
+      <div class="item clkrow clkhere"><div class="mid"><span class="t">Here</span>
+        <span class="w">${esc(trvZoneName(TRV_HERE))}, the time on this ${/Mobi|Android/i.test(navigator.userAgent)?'phone':'device'}</span></div>
+        <div class="clknow"><span class="clkt">${esc(clkTime(TRV_HERE,now))}</span><span class="w">${esc(clkDay(TRV_HERE,now))}</span></div></div>
+      ${CLK.map((c,i)=>clkRow(c,i,now,sun)).join('')}</div>
+    ${CLK.length?'':`<div class="card"><div class="field"><dd>Tap the round <strong>+</strong> to add the places you
+      want to keep an eye on, such as London, Auckland or Singapore.</dd></div></div>`}`;
+  box.querySelectorAll('[data-clkx]').forEach(b=>b.onclick=()=>clkDrop(Number(b.dataset.clkx)));
+  box.querySelectorAll('[data-clktz]').forEach(b=>b.onclick=()=>clkPickZone(Number(b.dataset.clktz),b));
+}
+// Each minute: the times, the night and the dots moved on. Stops once the
+// screen has gone.
+function clkTick(){
+  if(!$('clocks')||$('clocks').classList.contains('hidden')){ clkStop(); return; }
+  const a=document.activeElement;
+  if(!(a&&a.closest&&a.closest('#clkListBox select'))) clkPaintList();
+  try{ if(CLK_NIGHT) CLK_NIGHT.setUrl(clkNightUrl(Date.now())); clkDots(); }catch(e){ console.error('time zone map',e); }
+}
+
+/* ---------- The map ---------- */
+// The whole world, flat, side to side. Still: it is for looking at.
+function clkDrawMap(){
+  const el=$('clkMap'); if(!el||typeof L==='undefined') return;
+  const w=el.clientWidth||340;
+  el.style.height=Math.round(w*0.557)+'px';
+  const m=L.map('clkMap',{zoomControl:false, dragging:false, touchZoom:false, doubleClickZoom:false,
+    scrollWheelZoom:false, boxZoom:false, keyboard:false, zoomSnap:0});
+  CLK_MAP=m;
+  // The tiles a size bigger than they are shown, so the coastlines are sharp.
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {tileSize:128, zoomOffset:1, noWrap:true, attribution:'&copy; OpenStreetMap contributors'}).addTo(m);
+  m.setView([27.6,0],Math.log2(w/256),{animate:false});
+  CLK_NIGHT=L.imageOverlay(clkNightUrl(Date.now()),[[-85.0511,-180],[85.0511,180]],{interactive:false}).addTo(m);
+  CLK_DOTS=L.layerGroup().addTo(m);
+  clkDots();
+  setTimeout(()=>{ try{ if(CLK_MAP===m){ m.invalidateSize(); m.setView([27.6,0],Math.log2((el.clientWidth||w)/256),{animate:false}); } }catch(e){} },250);
+}
+function clkDots(){
+  if(!CLK_MAP||!CLK_DOTS) return;
+  CLK_DOTS.clearLayers();
+  const now=Date.now(), sun=clkSun(now);
+  L.circleMarker([sun.lat,sun.lng],{radius:7, color:'#9A6B00', weight:2, fillColor:'#FFD24A', fillOpacity:1,
+    interactive:false}).addTo(CLK_DOTS);
+  CLK.forEach(c=>{ if(c.lat==null||c.lng==null) return;
+    L.circleMarker([c.lat,c.lng],{radius:5, color:'#FFFFFF', weight:2, fillColor:'#B03A2E', fillOpacity:1})
+      .bindTooltip(esc(c.name)+' '+clkTime(c.tz,now),{permanent:true, direction:'auto', className:'clktip'})
+      .addTo(CLK_DOTS); });
+}
+
+/* ---------- Your places ---------- */
+async function clkAdd(){
+  const n=prompt('Which place?\n\nFor example London, Auckland or Singapore.','');
+  if(n===null||!n.trim()) return;
+  const name=n.trim().replace(/\s+/g,' ').slice(0,60);
+  if(CLK.length>=24){ toast('That is as many places as it can show'); return; }
+  toast('Finding '+name+'…');
+  const g=await trvFind(name);
+  if(!g){ toast(g===false?'Could not find '+name+' on the map':'Could not look it up just now. Check your signal.'); return; }
+  const z=clkZoneFor(name,g);
+  CLK.push({name, lat:Math.round(g.lat*1e4)/1e4, lng:Math.round(g.lng*1e4)/1e4, tz:z.tz});
+  clkPaintList(); try{ clkDots(); }catch(e){}
+  if(await clkSave()) toast(z.guessed?'Added. Its time zone is a guess: tap it under '+name+' to choose the right one':'Added '+name);
+}
+async function clkDrop(i){
+  const c=CLK[i]; if(!c) return;
+  if(!confirm('Take '+c.name+' off your time zones?')) return;
+  CLK.splice(i,1);
+  clkPaintList(); try{ clkDots(); }catch(e){}
+  await clkSave();
+}
+// Changing a place's time zone: every one the phone knows, in a list.
+function clkPickZone(i,b){
+  const c=CLK[i]; if(!c||!b) return;
+  const s=document.createElement('select');
+  s.className='trvtzpick'; s.setAttribute('aria-label','The time zone in '+c.name);
+  s.innerHTML=[...new Set([c.tz,...trvZoneList()])].map(z=>`<option value="${esc(z)}" ${z===c.tz?'selected':''}>${
+    esc(/^Etc\//.test(z)?clkZoneSaid(z):z.replace(/_/g,' '))}</option>`).join('');
+  b.replaceWith(s);
+  s.onchange=async()=>{ c.tz=s.value; s.blur(); };
+  s.onblur=async()=>{ clkPaintList(); try{ clkDots(); }catch(e){} await clkSave(); };
+  try{ s.focus(); }catch(e){}
+}
+async function clkSave(){
+  const val=CLK.map(c=>({name:c.name, lat:c.lat, lng:c.lng, tz:c.tz}));
+  const {error}=await sb.from('profiles').update({clocks:val}).eq('id',ME.id);
+  if(error){ console.error(error);
+    toast(/clocks|schema cache|does not exist/i.test(String(error.message||''))
+      ?'Time zones need the step 80 file run in Supabase first. Until then your places go when the app closes.'
+      :'Could not save your places just now'); return false; }
+  MY_PROFILE={...(MY_PROFILE||{}), clocks:val};
+  return true;
+}
+$('clkAdd').onclick=clkAdd;
 
 
 /* ============================================================
@@ -27126,6 +27744,7 @@ const TILE_DEST={
   shop:    {label:'Shopping',   go:openShop},
   lists:   {label:'Lists',      go:openLists},
   travel:  {label:'Travel',     go:openTravel},
+  clocks:  {label:'Time zones', go:openClocks},
   where:   {label:'Where I am', go:openWhere},
   wish:    {label:'Wishlist',   go:openWish},
   links:   {label:'URL Links',  go:openLinks},
@@ -27154,12 +27773,12 @@ const TILE_DEST={
 const TILE_COLOURS=['#2F4858','#1D4A3A','#6B3F2A','#4A5340','#3C4E6B','#5B3A52',
   '#4A4A48','#2E5E63','#5A4B2F','#6B3030','#3A4A3C','#55406B'];
 const TILE_DEFAULT_COLOUR={contacts:'#2F4858', log:'#1D4A3A', diary:'#6B3F2A',
-  shop:'#4A5340', lists:'#2E5E63', travel:'#5A4B2F', where:'#3C4E6B', settings:'#4A4A48',
+  shop:'#4A5340', lists:'#2E5E63', travel:'#5A4B2F', clocks:'#55406B', where:'#3C4E6B', settings:'#4A4A48',
   io:'#5A4B2F', pick:'#6B3030', menu:'#3A4A3C', money:'#55406B', alarm:'#6B3030',
   offers:'#2E5E63', chats:'#3F5A46', recipes:'#5B3A52', jig:'#5A4B2F', links:'#3C4E6B',
   stuff:'#3A4A3C', games:'#6B3030', books:'#2E5E63', tv:'#3C4E6B', tml:'#5B3A52', sld:'#6B3F2A', fam:'#5A4B2F',
   music:'#6B3030', pods:'#4A5340'};
-const TILE_DEFAULTS=['contacts','log','diary','shop','lists','travel','where','chats','offers',
+const TILE_DEFAULTS=['contacts','log','diary','shop','lists','travel','clocks','where','chats','offers',
   'money','recipes','alarm','jig','games','links','stuff','books','tv','tml','sld','music','pods','fam','settings'];
 
 let TILES=[], ARRANGING=false;
@@ -27177,7 +27796,7 @@ function shade(hex,amt){
 // Which screens wear a tile's colour. Clearing them first means a tile you
 // took off the home screen hands its screen back to the colour scheme.
 const TILE_SKIN={contacts:['app'], log:['log','logEd'], diary:['diary','itemEd','rtEd'],
-  shop:['shop'], lists:['lists','chkList'], travel:['travel','trvTrip','trvLeg'], where:['where'], io:['io'], offers:['offers'],
+  shop:['shop'], lists:['lists','chkList'], travel:['travel','trvTrip','trvLeg'], clocks:['clocks'], where:['where'], io:['io'], offers:['offers'],
   chats:['chats','chat'], money:['money','moneyEd','recon','moneyImp','pairs','reports'],
   settings:['settings'], pick:['app'], jig:['jig','jigPlay'], games:['games','gmRes','lkPlay','pdPlay','cgPlay','bgPlay'],
   recipes:['recipes','recipe','recipeEd','ideas','cook','weekMenu'], stuff:['stuff','stuffView','stuffEd'],
@@ -27336,6 +27955,7 @@ const SCR_INTRO_AT=[
   ['shop','shop','Shopping lists, one for each shop. Share a list so others can add to it and tick things off.'],
   ['lists','lists','Make your own tick lists, such as things to pack when travelling or people to visit in NZ, so nothing gets forgotten. Share a list so others can use it too.'],
   ['travel','travel','Your trips, coming up and past: flights, trains, boats and drives, on a map. Each journey goes in the Calendar with a reminder, and in the Daily Log.'],
+  ['clocks','clocks','The time now in the places you choose around the world, and a map showing where it is day and night.'],
   ['where','where','Where the people sharing their position with you are, on a map. Share where you are for a few hours at a time.'],
   ['wish','wish','Ideas and wishes for this app. Add your own, and follow each one from Idea to Done.'],
   ['links','links','An area to store links to your favourite websites, so you can find them again on any phone and share them.'],
@@ -27535,7 +28155,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.10.1';
+const APP_VERSION='2026.12.10.2';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){
@@ -28735,6 +29355,7 @@ union all select 'checklist_shares',     count(*), coalesce(jsonb_agg(t), '[]') 
 union all select 'trips',                count(*), coalesce(jsonb_agg(t), '[]') from trips t
 union all select 'trip_legs',            count(*), coalesce(jsonb_agg(t), '[]') from trip_legs t
 union all select 'trip_shares',          count(*), coalesce(jsonb_agg(t), '[]') from trip_shares t
+union all select 'trip_files',           count(*), coalesce(jsonb_agg(t), '[]') from trip_files t
 union all select 'wishes',               count(*), coalesce(jsonb_agg(t), '[]') from wishes t
 -- URL Links
 union all select 'url_links',            count(*), coalesce(jsonb_agg(t), '[]') from url_links t
@@ -34749,6 +35370,7 @@ const AREAS={
   shop:    {title:'Shopping',     set:null,        help:'shop'},
   lists:   {title:'Lists',        set:null,        help:'lists'},
   travel:  {title:'Travel',       set:null,        help:'travel'},
+  clocks:  {title:'Time zones',   set:null,        help:'clocks'},
   wish:    {title:'Wishlist',     set:null,        help:'wish'},
   links:   {title:'URL Links',    set:'URL Links', help:'links'},
   recipes: {title:'Recipes',      set:'Recipes',   help:'recipes'},
@@ -34779,7 +35401,8 @@ const AREA_SHUT={
   diary:()=>$('diary').classList.add('hidden'),
   shop: ()=>$('shop').classList.add('hidden'),
   lists:()=>{ CHK_CUR=null; ['lists','chkList'].forEach(id=>$(id).classList.add('hidden')); },
-  travel:()=>{ TRV_CUR=null; trvKillMaps(); ['travel','trvTrip','trvLeg'].forEach(id=>$(id).classList.add('hidden')); },
+  travel:()=>{ TRV_CUR=null; trvKillMaps(); if(TRV_PIN) TRV_PIN.shut(); ['travel','trvTrip','trvLeg'].forEach(id=>$(id).classList.add('hidden')); },
+  clocks:()=>{ clkStop(); $('clocks').classList.add('hidden'); },
   wish: ()=>{ if(DPH&&DPH.box==='wPics') dphCancel(); $('wish').classList.add('hidden'); },
   links:()=>$('links').classList.add('hidden'),
   music:()=>$('music').classList.add('hidden'),
@@ -34808,7 +35431,7 @@ const AREA_SHUT={
 };
 const AREA_OPEN={
   contacts:()=>hideHome(), money:openMoney, log:openLog, diary:openDiary,
-  shop:openShop, lists:openLists, travel:openTravel, wish:openWish, links:openLinks, recipes:openRecipes, jig:openJig, games:openGames, stuff:openStuff, books:openBooks, tv:openShows, music:()=>openTunes('music'), pods:()=>openTunes('pods'), tml:openTimeline, sld:openSlides, fam:openFam, where:openWhere, chats:openChats, home:showHome
+  shop:openShop, lists:openLists, travel:openTravel, clocks:openClocks, wish:openWish, links:openLinks, recipes:openRecipes, jig:openJig, games:openGames, stuff:openStuff, books:openBooks, tv:openShows, music:()=>openTunes('music'), pods:()=>openTunes('pods'), tml:openTimeline, sld:openSlides, fam:openFam, where:openWhere, chats:openChats, home:showHome
 };
 
 // What you can do in each one. Everything else — settings, help, fetching
@@ -34835,6 +35458,8 @@ function areaItems(area){
     it('Make a new list',         ()=>{ shutMenu(); chkNewList(); })];
   if(area==='travel') return [
     it('Plan a new trip',         ()=>{ shutMenu(); trvNewTrip(); })];
+  if(area==='clocks') return [
+    it('Add a place',             ()=>{ shutMenu(); clkAdd(); })];
   if(area==='music'||area==='pods') return [
     it('Paste a link',            ()=>{ shutMenu(); pasteLink({subjects:[TUNES[area].subject]},area); })];
   if(area==='stuff') return [

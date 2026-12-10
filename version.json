@@ -1,6 +1,14 @@
 {
-  "version": "2026.12.10.2",
+  "version": "2026.12.10.3",
   "history": [
+    {
+      "version": "2026.12.10.3",
+      "changes": [
+        "Time zones: zoom in on the map with +, your places are listed in order of their time, and names on the map keep off each other.",
+        "Backgammon: the board fills the screen, with a bar along the top showing each side's pip count and whose turn it is.",
+        "Backgammon: Roll, Undo and Done are on the board, the point numbers have gone, and the menu can turn off the pop-up messages."
+      ]
+    },
     {
       "version": "2026.12.10.2",
       "changes": [

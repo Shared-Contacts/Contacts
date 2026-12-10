@@ -114,12 +114,13 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
       once(e, f) { return this.on(e, f); }, off() { return this; }, fire(e, d) { (this._h[e] || []).forEach(f => f(d || {})); return this; } });
     const layer = (kind, extra) => evs(Object.assign({ kind, addTo(t) { (t.items || t.layers).push(this); return this; },
       bindTooltip(t, o) { this.tip = t; this.tipO = o; return this; }, remove() {} }, extra));
-    const nop = { enable() {}, disable() {} };
+    const sw = () => ({ on: false, enable() { this.on = true; }, disable() { this.on = false; }, enabled() { return this.on; } });
     window.L = {
       map(id, o) { const m = evs({ id, o: o || {}, layers: [], center: null, zoom: null, removed: false,
         setView(c, z) { this.center = c; this.zoom = z; return this; }, getZoom() { return this.zoom; },
         fitBounds(bb) { this.fit = bb; return this; }, invalidateSize() { return this; }, remove() { this.removed = true; },
-        dragging: nop, touchZoom: nop, doubleClickZoom: nop, tap: null });
+        setMinZoom(z) { this.minZ = z; return this; }, setMaxZoom(z) { this.maxZ = z; return this; },
+        dragging: sw(), touchZoom: sw(), doubleClickZoom: sw(), tap: null });
         maps.push(m); return m; },
       tileLayer: (url, o) => layer('tiles', { url, o }),
       marker: (at, o) => layer('marker', { at, o, getLatLng() { return { lat: this.at[0], lng: this.at[1] }; }, setLatLng(a) { this.at = a; return this; } }),
@@ -420,8 +421,18 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   ok('  with no places yet, it says how to add them', /Tap the round \+ to add the places you want to keep an eye on/.test(body));
   m = await ev(() => { const m = window.__map('clkMap'); if (!m) return null; const t = m.layers.find(x => x.kind === 'tiles'), n = m.layers.find(x => x.kind === 'night');
     return { o: m.o, zoom: m.zoom, center: m.center, w: $('clkMap').clientWidth, h: $('clkMap').clientHeight, tiles: t && t.o, url: t && t.url, night: n && { bb: n.bb, url: n.url.slice(0, 22) } }; });
-  ok('the map is the whole world, flat, side to side, and still', m && m.o.dragging === false && m.o.zoomControl === false && m.o.zoomSnap === 0
+  ok('the map is the whole world, flat, side to side, and still to begin with, with + and − to zoom (ML513)', m && m.o.dragging === false
+    && m.o.touchZoom === false && m.o.zoomControl === true && m.o.zoomSnap === 0 && Math.abs(m.o.minZoom - Math.log2(m.w / 256)) < 1e-9 && m.o.maxZoom >= m.o.minZoom + 8
     && Math.abs(m.zoom - Math.log2(m.w / 256)) < 1e-9 && m.center[1] === 0 && Math.abs(m.h - Math.round(m.w * 0.557)) <= 1, JSON.stringify(m));
+  const zm = await ev(() => { const m = window.__map('clkMap'), w0 = Math.log2($('clkMap').clientWidth / 256);
+    m.zoom = w0 + 2; m.center = [51.5, 0]; m.fire('zoomend');
+    const a = { drag: m.dragging.on, pinch: m.touchZoom.on, dbl: m.doubleClickZoom.on };
+    m.zoom = w0 + 0.01; m.fire('zoomend');
+    return { a, b: { drag: m.dragging.on, pinch: m.touchZoom.on, center: m.center, zoom: m.zoom - w0 } }; });
+  ok('  zoomed in, it can be moved about and pinched', zm.a.drag && zm.a.pinch && zm.a.dbl, JSON.stringify(zm));
+  ok('  zoomed back out to the whole world, it is still again, back where it started', !zm.b.drag && !zm.b.pinch && zm.b.center[0] === 27.6
+    && zm.b.center[1] === 0 && Math.abs(zm.b.zoom) < 1e-9, JSON.stringify(zm));
+  ok('  the caption says to tap + to zoom in', /Tap \+ on the map to zoom in/.test(await text('#clocks .coords')), await text('#clocks .coords'));
   ok('  drawn from OpenStreetMap a size bigger than shown, so it is sharp', m && /tile\.openstreetmap\.org/.test(m.url) && m.tiles.tileSize === 128 && m.tiles.zoomOffset === 1 && m.tiles.noWrap === true);
   ok('  with the night laid over it, top to bottom of the map', m && m.night && m.night.url === 'data:image/png;base64,' && m.night.bb[0][0] === -85.0511 && m.night.bb[1][1] === 180);
   // The night picture itself: clear where the sun is overhead, darkest on the far side of the world.
@@ -448,6 +459,11 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   ok('  and keeps it on your profile', w.some(x => x.op === 'update' && x.table === 'profiles' && x.patch.clocks && x.patch.clocks[0].name === 'Auckland'
     && x.patch.clocks[0].tz === 'Pacific/Auckland' && x.where.some(c => c[1] === 'id' && c[2] === 'me')), JSON.stringify(w));
   const row = async n => ev(n => { const r = [...document.querySelectorAll('#clkList .clkrow:not(.clkhere)')][n]; return r ? r.innerText.replace(/\s+/g, ' ').trim() : ''; }, n);
+  // A place's row, by its name; and the names in the order they are listed (ML514).
+  const rowOf = name => ev(name => { const r = [...document.querySelectorAll('#clkList .clkrow:not(.clkhere)')].map(r => r.innerText.replace(/\s+/g, ' ').trim())
+    .find(t => t.startsWith(name + ' ')); return r || ''; }, name);
+  const listed = () => ev(() => [...document.querySelectorAll('#clkList .clkrow:not(.clkhere)')].map(r => { const t = r.innerText.replace(/\s+/g, ' ').trim();
+    const c = CLK.find(c => t.startsWith(c.name + ' ')); return c ? c.name : '?'; }).join());
   const want2 = await ev(() => { const now = Date.now(); const day = clkDay('Pacific/Auckland', now), t = clkTime('Pacific/Auckland', now);
     const l = CLK_LIGHT[clkLight(clkSun(now), -36.8485, 174.7633)];
     const rel = clkDate('Pacific/Auckland', now) > clkDate('Europe/London', now) ? ' (tomorrow)' : ''; return { day, t, l: l[1], rel }; });
@@ -458,16 +474,21 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   answer = 'Los Angeles'; await p.click('#clkAdd'); await settle(1500);
   answer = 'Kathmandu'; await p.click('#clkAdd'); await settle(1500);
   ok('Los Angeles is 8 hours behind you; Kathmandu, a country it does not list, is found by name: 5h 45m ahead',
-    (await row(1)).startsWith('Los Angeles 8 hours behind you') && (await row(2)).startsWith('Kathmandu 5h 45m ahead of you')
-    && /Kathmandu time/.test(await row(2)), (await row(1)) + ' / ' + (await row(2)));
+    (await rowOf('Los Angeles')).startsWith('Los Angeles 8 hours behind you') && (await rowOf('Kathmandu')).startsWith('Kathmandu 5h 45m ahead of you')
+    && /Kathmandu time/.test(await rowOf('Kathmandu')), (await rowOf('Los Angeles')) + ' / ' + (await rowOf('Kathmandu')));
+  ok('your places listed in order of their time, the earliest first, under Here; kept in the order they were added (ML514)',
+    await listed() === 'Los Angeles,Kathmandu,Auckland' && await ev(() => CLK.map(c => c.name).join()) === 'Auckland,Los Angeles,Kathmandu'
+    && await ev(() => document.querySelector('#clkList .clkrow').classList.contains('clkhere')), await listed());
   await clearToasts();
   answer = 'Nowhere Island'; await p.click('#clkAdd'); await settle(1500);
   ok('somewhere with no known zone gets one guessed from how far east it is, and says to check it',
-    /UTC\+3 \(guessed\)/.test(await row(3)) && /Its time zone is a guess: tap it under Nowhere Island/.test(await toasts()), (await row(3)) + ' ' + await toasts());
+    /UTC\+3 \(guessed\)/.test(await rowOf('Nowhere Island')) && /Its time zone is a guess: tap it under Nowhere Island/.test(await toasts()), (await rowOf('Nowhere Island')) + ' ' + await toasts());
+  ok('  and it takes its place in the order of time', await listed() === 'Los Angeles,Nowhere Island,Kathmandu,Auckland', await listed());
   ok('a dot for each place on the map, with its name and time, and one for the sun', await ev(() => {
     const g = window.__map('clkMap').layers.find(x => x.kind === 'group'); const now = Date.now();
-    return g.items.length === 5 && g.items[0].o.fillColor === '#FFD24A' && g.items[1].tip === 'Auckland ' + clkTime('Pacific/Auckland', now)
-      && g.items[1].tipO.permanent === true; }));
+    const a = g.items.find(x => x.tip && x.tip.startsWith('Auckland '));
+    return g.items.length === 5 && g.items[0].o.fillColor === '#FFD24A' && !!a && a.tip === 'Auckland ' + clkTime('Pacific/Auckland', now)
+      && a.tipO.permanent === true; }));
   answer = 'Atlantis'; await clearToasts(); await p.click('#clkAdd'); await settle(1500);
   ok('a place that cannot be found is not added', /Could not find Atlantis on the map/.test(await toasts()) && await ev(() => CLK.length) === 4);
   await shot('e-clocks');
@@ -477,7 +498,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   await p.click('#clkList [data-clktz="3"]'); await settle(150);
   ok('tapping a time zone lists every one to choose from', await ev(() => { const s = document.querySelector('#clkList select'); return !!s && s.options.length > 300; }));
   await ev(() => { const s = document.querySelector('#clkList select'); s.value = 'Asia/Riyadh'; s.dispatchEvent(new Event('change')); }); await settle(300);
-  ok('  choosing one changes the place and keeps it', /Riyadh time/.test(await row(3)) && (await writes()).some(x => x.table === 'profiles' && x.patch.clocks[3].tz === 'Asia/Riyadh'), await row(3));
+  ok('  choosing one changes the place and keeps it', /Riyadh time/.test(await rowOf('Nowhere Island')) && (await writes()).some(x => x.table === 'profiles' && x.patch.clocks[3].tz === 'Asia/Riyadh'), await rowOf('Nowhere Island'));
   sayYes = false; await p.click('#clkList [data-clkx="1"]'); await settle(200);
   ok('taking one off asks first; No keeps it', /Take Los Angeles off your time zones\?/.test(asked[asked.length - 1]) && await ev(() => CLK.length) === 4);
   sayYes = true; await p.click('#clkList [data-clkx="1"]'); await settle(300);

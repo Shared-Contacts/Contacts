@@ -168,7 +168,7 @@ function PTS(barry, sandra) {
   ok('  with the cube, not a Crawford game, the first of a match to 5', r.board.cubeon === true && r.board.crawford === false
     && r.match.of === 5 && Number(r.match.first) === G1);
   ok('  Barry’s phone is on it: the opening roll, his to move', /Opening roll: you 5, Sandra 2, so you go first/.test(await status(B)), await status(B));
-  ok('  he has the light counters', await has(B, '.bgmeta .bgchip.l'));
+  ok('  he has the light counters, lit up in the bar as it is his turn', await has(B, '.bgmeta .bgchip.l') && await has(B, '.bgpl.on[data-bgpl="me"] .bgchip.l'));
   await S.evaluate(() => lkReload());
   ok('on Sandra’s list, not yet her turn', await S.evaluate(id => lkGame(id) && lkGame(id).kind === 'backgammon' && lkWaitingCount() === 0, G1));
   await S.evaluate(() => openGames()); await wait(S, 400);
@@ -190,8 +190,10 @@ function PTS(barry, sandra) {
   ok('bg_move took it: his counters moved, Sandra’s turn', r.turn === 1 && r.board.pts[12] === 3 && r.board.pts[7] === 4 && r.board.pts[10] === 1
     && JSON.stringify(r.board.last.m) === '[[13,8,false],[13,11,false]]', JSON.stringify(r.board.last));
   ok('Sandra’s phone: her turn, roll or double, with a note', /Your turn\. Roll, or double/.test(await status(S)) && /Your turn/.test(await toasts(S)), await status(S));
-  ok('  his roll and move in the box at the top, in her numbering (ML475)', /^Barry rolled 5 and 2: 12\/17, 12\/14$/.test(await just(S))
+  await S.click('#bgMenu'); await S.waitForTimeout(100);
+  ok('  his roll and move written out, in her numbering, and Show their move again in the ⋮ menu (ML475)', /^Barry rolled 5 and 2: 12\/17, 12\/14$/.test(await just(S))
     && await S.evaluate(() => !!$('bgReplay')), await just(S));
+  await S.click('#bgMenuBack'); await S.waitForTimeout(100);
   ok('  where his counters landed ringed in gold on her board', await S.evaluate(() => document.querySelectorAll('#bgStage .bglast').length) === 2);
   ok('  the Games tile: hers counts it, his does not', await S.evaluate(() => lkWaitingCount()) === 1 && await B.evaluate(() => lkWaitingCount()) === 0);
   ok('Barry’s phone: Sandra’s turn, waiting for her to roll', /Sandra’s turn\. Waiting for them to roll/.test(await status(B)), await status(B));
@@ -276,7 +278,7 @@ function PTS(barry, sandra) {
     && r.board.cubeon === true && r.board.crawford === false && r.turn === 1, JSON.stringify(r));
   await both(800);
   ok('  Sandra’s phone, on the finished game, follows to it by itself', await cur(S) === G2 && /Barry has started a new game/.test(await toasts(S)), String(await cur(S)));
-  ok('  game 2 of the match', /match to 5, game 2/.test(await txt(S, '.bghead')), await txt(S, '.bghead'));
+  ok('  game 2 of the match, in the bar', /^Match to 5, game 2$/.test(await txt(S, '.bglevel')), await txt(S, '.bgbar'));
   await setBoard(G2, { pts: PTS({ 6: 15 }, { 1: 1 }), bar: [0, 0], off: [0, 14] });
   await pt(S, 1); await S.click('[data-bgp="0"]'); await wait(S, 150);
   await S.click('#bgDone'); await both(1400);
@@ -343,7 +345,7 @@ function PTS(barry, sandra) {
   await B.evaluate(() => lkReload()); await openFromList(B, G5);
   ok('  Barry has the dark counters in this one: she started it', await has(B, '.bgmeta .bgchip.d') && /Opening roll: you 6, Sandra 2/.test(await status(B)), await status(B));
   ok('  no cube on either board', !(await has(B, '#bgStage .bgcube')) && !(await has(S, '#bgStage .bgcube')));
-  await S.click('#bgStop'); await both(1300);
+  await S.click('#bgMenu'); await S.waitForTimeout(100); await S.click('#bgStop'); await both(1300);
   ok('she stops it: it ends on Barry’s phone too, The game was stopped', /The game was stopped/.test(await over(B) || '')
     && (await row(G5)).end_reason === 'Stopped' && !(await has(B, '#bgDone')));
   await B.evaluate(() => bgBackToList()); await wait(B, 400);

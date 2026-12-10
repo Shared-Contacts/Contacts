@@ -272,8 +272,8 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|
   ok('  Cancel, and the game is as it was', !(await there('.gmnudgebox')) && await top() === 'lkPlay');
   await ev(() => lkBackToList()); await settle(300);
   await ev(() => bgOpen(935)); await settle(500);
-  ok('Backgammon with Sandra, her turn: Nudge, the box on the board\'s sheet', await there('#bgStatus [data-gmnudge="935"]'), await text('#bgStatus'));
-  await p.click('#bgStatus [data-gmnudge]'); await settle(150);
+  ok('Backgammon with Sandra, her turn: Nudge, in the bar along the top (ML516)', await there('#bgMsg [data-gmnudge="935"]'), await text('.bgbar'));
+  await p.click('#bgMsg [data-gmnudge]'); await settle(150);
   ok('  inside the game sheet', await ev(() => { const x = document.querySelector('.gmnudgebox'); return !!x && x.parentElement === $('bgStage'); }));
   await p.click('.gmnudgebox [data-gmnshut]');
   await ev(() => { $('bgPlay').classList.add('hidden'); lockBackground(); });

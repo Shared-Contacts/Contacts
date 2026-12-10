@@ -11,6 +11,11 @@
 // side's move slower and left marked (faded dice, arrows, Show again)
 // until you roll, Auto bear-off once the two sides have passed, and the
 // doubling cube unticked to start with.
+// 10 Dec 2026 (ML515-ML519): the board filling the screen under a bar along
+// the top (each side's pip count, whoever's turn it is lit up), Roll and the
+// turn's buttons on the board, no point numbers, and the ⋮ menu (How to
+// play, Show their move again, Stop game, the pop-up messages tick box).
+// The new layout itself is checked in batch1210c.test.js.
 const { chromium } = require('playwright');
 const path = require('path');
 const { answerLkAsks } = require('./lkask');
@@ -104,11 +109,14 @@ const game = (bd, more = {}) => ({ v: 1, level: 'hard', status: 'playing', turn:
   ok('  30 counters on the board, 15 light (yours) and 15 dark', await ev(() => document.querySelectorAll('#bgStage circle.bgc').length === 30
     && document.querySelectorAll('#bgStage circle.bgc.l').length === 15));
   ok('  at the usual start: 2 on your 24, 5 on 13, 3 on 8, 5 on 6', (await mineAt()).slice(1, 25).join() === '0,0,0,0,0,5,0,3,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,2');
-  ok('  the points numbered 1 to 24 round the frame', await ev(() => [...document.querySelectorAll('#bgStage .bgnum')].map(x => x.textContent).sort((a, b) => a - b).join() === Array.from({ length: 24 }, (_, i) => i + 1).join()));
+  ok('  no numbers round the frame (ML519)', await ev(() => !document.querySelector('#bgStage .bgnum')
+    && [...document.querySelectorAll('#bgStage svg text')].every(t => t.closest('.bgcube') || t.classList.contains('bgcn'))));
   ok('  your two dice drawn, and the cube in the middle showing 64', await ev(() => document.querySelectorAll('#bgStage .bgdie').length === 2
     && document.querySelector('#bgStage .bgcube text').textContent === '64'));
   ok('  the pip count: 167 each', /Pip count: you 167, the app 167/.test(await text('.bgmeta')), await text('.bgmeta'));
-  ok('  your counter colour shown in the panel', await there('.bgmeta .bgchip.l'));
+  ok('  the bar along the top: Hard, your light counter and pip count lit up (your turn), the app\'s dark one',
+    await there('.bgbar .bgpl.on[data-bgpl="me"] .bgchip.l') && await there('.bgbar .bgpl[data-bgpl="them"]:not(.on) .bgchip.d')
+    && await text('.bglevel') === 'Hard' && await text('[data-bgpl="me"]') === 'You 167' && await text('[data-bgpl="them"]') === 'The app 167', await text('.bgbar'));
   await clearToasts();
   await pt(12);
   ok('tapping a point with none of yours on it says to tap one of yours first', /Tap one of your counters first/.test(await toasts()), await toasts());
@@ -137,7 +145,11 @@ const game = (bd, more = {}) => ({ v: 1, level: 'hard', status: 'playing', turn:
   ok('  your move kept', s.board.pts[12] === 4 && s.board.pts[5] === 6);
   ok('  the app rolled 3-1 and moved (its pip count down 4)', s.board.last && s.board.last.k === 'move' && s.board.last.seat === 1
     && s.board.last.d.join() === '3,1' && new RegExp('the app ' + (167 - 4)).test(await text('.bgmeta')), JSON.stringify(s.board.last) + ' ' + await text('.bgmeta'));
-  ok('  its roll and move written in the panel, in your numbering, with Show again (ML475)', /^The app rolled 3 and 1: \d+\/\d+, \d+\/\d+$/.test(await text('.bgjust span')) && await btn('bgReplay'), await text('.bgjust'));
+  const justSaid = await text('.bgjust span'), noReplay = !(await btn('bgReplay'));
+  await tap('#bgMenu'); await settle(100);
+  ok('  its roll and move written out (for a screen reader), in your numbering; Show their move again in the ⋮ menu (ML475)',
+    /^The app rolled 3 and 1: \d+\/\d+, \d+\/\d+$/.test(justSaid) && noReplay && await btn('bgReplay'), justSaid);
+  await tap('#bgMenuBack'); await settle(100);
   ok('  where it landed ringed in gold', await there('#bgStage .bglast'));
   ok('  its dice left on the board, faded, with an arrow from where each counter came (ML475)', await ev(() =>
     document.querySelectorAll('#bgStage .bgdie.past').length === 2 && document.querySelectorAll('#bgStage .bgarrow').length === 2
@@ -148,11 +160,14 @@ const game = (bd, more = {}) => ({ v: 1, level: 'hard', status: 'playing', turn:
     && !!document.querySelector('#bgStage .bgframe') && !!document.querySelector('#bgStage #bgWood') && !!document.querySelector('#bgStage #bgBaize')));
   const was = (await saved()).board.pts.join();
   await ev(() => { BG_PACE = 1; });
-  await tap('#bgReplay'); await settle(100);
+  await tap('#bgMenu'); await settle(100); await tap('#bgReplay'); await settle(100);
   ok('  Show again plays its move again, a counter at a time', await ev(() => !!BG_SHOW) && /The app moving/.test(await status()), await status());
   await ev(() => { BG_PACE = 0.05; });
-  ok('  then the board is as it was, with the box and the faded dice still there', await appDone() && (await saved()).board.pts.join() === was
-    && await btn('bgReplay') && await ev(() => document.querySelectorAll('#bgStage .bgdie.past').length === 2));
+  const doneAgain = await appDone(), menuShut = !(await there('.bgmenu'));
+  await tap('#bgMenu'); await settle(100);
+  ok('  then the board is as it was, the menu shut, with Show their move again and the faded dice still there', doneAgain && menuShut
+    && (await saved()).board.pts.join() === was && await btn('bgReplay') && await ev(() => document.querySelectorAll('#bgStage .bgdie.past').length === 2));
+  await tap('#bgMenuBack'); await settle(100);
   ok('  your turn: Roll, or Double (the cube is in the middle)', /Your turn\. Roll, or double/.test(await status()) && await btn('bgRoll') && await btn('bgDouble'));
   await clearToasts(); await pt(13);
   ok('  tapping a counter before rolling says to roll first', /Roll first/.test(await toasts()));
@@ -177,24 +192,27 @@ const game = (bd, more = {}) => ({ v: 1, level: 'hard', status: 'playing', turn:
 
   console.log('\nOn its side');
   const lay = () => ev(() => {
-    const st = $('bgStage'), svg = st.querySelector('svg').getBoundingClientRect(), side = st.querySelector('.bgside').getBoundingClientRect();
+    const st = $('bgStage'), svg = st.querySelector('svg').getBoundingClientRect(), bar = st.querySelector('.bgbar').getBoundingClientRect();
     const inside = r => r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
-    return { turned: getComputedStyle(st).transform !== 'none', tall: svg.height > svg.width, inside: inside(svg) && inside(side),
-      big: Math.max(svg.width, svg.height) > 0.6 * Math.max(innerWidth, innerHeight),
-      btns: [...st.querySelectorAll('.bgside button')].every(b => inside(b.getBoundingClientRect())),
-      out: [...st.querySelectorAll('.bgside button')].filter(b => !inside(b.getBoundingClientRect())).map(b => b.id + ':' + JSON.stringify(b.getBoundingClientRect())).join(' '),
-      kids: [...st.querySelector('.bgside').children].map(k => k.className + '=' + Math.round(k.getBoundingClientRect().width) + 'x' + Math.round(k.getBoundingClientRect().height)).join(' '),
+    const btns = [...st.querySelectorAll('.bgbar button, .bgact')], roll = $('bgRoll'), bb = $('bgBoard');
+    return { turned: getComputedStyle(st).transform !== 'none', tall: svg.height > svg.width, inside: inside(svg) && inside(bar),
+      big: Math.max(svg.width, svg.height) > 0.9 * Math.max(innerWidth, innerHeight),
+      thin: Math.min(bar.width, bar.height) < 0.13 * Math.min(innerWidth, innerHeight),
+      btns: btns.length >= 4 && btns.every(b => inside(b.getBoundingClientRect())),
+      right: !!roll && roll.offsetLeft + roll.offsetWidth / 2 > bb.offsetWidth / 2,
+      out: btns.filter(b => !inside(b.getBoundingClientRect())).map(b => b.id + ':' + JSON.stringify(b.getBoundingClientRect())).join(' '),
       toasts: getComputedStyle($('toasts')).transform !== 'none' };
   });
   let L = await lay();
   ok('a phone held upright: the game is turned round to lie along it', L.turned && L.tall, JSON.stringify(L));
-  ok('  the board and the panel both on the screen, the board most of its length', L.inside && L.big && L.btns, JSON.stringify(L));
+  ok('  a narrow bar along the top and the board nearly the whole length of the screen, Roll on its right-hand half (ML516, ML518)',
+    L.inside && L.big && L.thin && L.btns && L.right, JSON.stringify(L));
   ok('  messages turned round with it', L.toasts);
   ok('  the version strip and the bottom tray out of the way', await ev(() => {
     const v = $('verBar'); return (!v || getComputedStyle(v).display === 'none' || v.classList.contains('hidden')); }));
   await p.setViewportSize({ width: 844, height: 390 }); await settle(300);
   L = await lay();
-  ok('a phone held sideways: not turned, board and panel side by side', !L.turned && !L.tall && L.inside && L.big && L.btns, JSON.stringify(L));
+  ok('a phone held sideways: not turned, the bar above the board', !L.turned && !L.tall && L.inside && L.big && L.thin && L.btns && L.right, JSON.stringify(L));
   await p.setViewportSize({ width: 390, height: 844 }); await settle(300);
 
   console.log('\nThe bar');
@@ -334,7 +352,7 @@ const game = (bd, more = {}) => ({ v: 1, level: 'hard', status: 'playing', turn:
   s = await saved();
   ok('Easy, without the cube: kept so', s.level === 'easy' && s.board.cubeon === false);
   ok('  no cube on the board, and the panel says so', !(await there('#bgStage .bgcube')) && /No doubling cube in this game/.test(await text('.bgmeta')));
-  ok('  the heading says Easy', /Against the app · Easy/.test(await text('.bghead')));
+  ok('  the bar says Easy', await text('.bglevel') === 'Easy', await text('.bgbar'));
   await pt(13); await pt(7); await pt(8); await pt(7);
   await roll(3, 2); await tap('#bgDone');
   ok('  Easy plays its turn too', await appDone());
@@ -343,9 +361,9 @@ const game = (bd, more = {}) => ({ v: 1, level: 'hard', status: 'playing', turn:
   console.log('\nStop game');
   const tally0 = await ev(() => JSON.stringify(bgTally()));
   answer = true; asked.length = 0;
-  await tap('#bgStop'); await settle(300);
+  await tap('#bgMenu'); await settle(100); await tap('#bgStop'); await settle(300);
   s = await saved();
-  ok('Stop game asks, then ends it for nobody', asked.some(m => /Stop this game against the app\?/.test(m)) && s.status === 'ended' && !s.board.win);
+  ok('Stop game, in the ⋮ menu, asks, then ends it for nobody', asked.some(m => /Stop this game against the app\?/.test(m)) && s.status === 'ended' && !s.board.win);
   ok('  the end box says it was stopped; the score unchanged', /The game was stopped/.test(await text('.bgover')) && await ev(() => JSON.stringify(bgTally())) === tally0);
 
   console.log('\nHelp and Back');
@@ -360,8 +378,8 @@ const game = (bd, more = {}) => ({ v: 1, level: 'hard', status: 'playing', turn:
   ok('the phone’s Back button goes from the game to the list of games', await ev(() => $('bgPlay').classList.contains('hidden')
     && !$('games').classList.contains('hidden') && BG_CUR === null));
   await open();
-  await tap('#bgHelp'); await settle(300);
-  ok('  the ? on the game opens Help there too', await ev(() => !$('help').classList.contains('hidden')));
+  await tap('#bgMenu'); await settle(100); await tap('#bgHelp'); await settle(300);
+  ok('  How to play, in the ⋮ menu on the game, opens Help there too, and shuts the menu', !(await there('.bgmenu')) && await ev(() => !$('help').classList.contains('hidden')));
   await ev(() => { $('help').classList.add('hidden'); });
 
   console.log('\nA game that won’t load');

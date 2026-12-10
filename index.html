@@ -1246,7 +1246,10 @@ body:has(#lkPlay:not(.hidden)) #verBar,body:has(#bgPlay:not(.hidden)) #verBar{di
 .cgckws{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .cgckw{min-height:38px;padding:0 10px;border-radius:8px;border:1.5px solid var(--rule);background:#fff;color:var(--ink);
   font-weight:700;letter-spacing:.04em}
-.cgcheck .lkaskbtns{margin-top:12px}
+/* Close at the top right (ML501), so a long list of words can't push it out of reach */
+.cgckhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.cgcheck .lkaskin .cgckhead p{margin:0}
+.cgckhead .lkback{flex:0 0 auto;min-height:44px;padding:0 18px;border-radius:10px;font-weight:700;font-size:16px}
 .cgwrap{max-width:600px;margin:0 auto;padding:3px;border-radius:10px;background:var(--hull);overflow:auto;
   overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .cgwrap.zoom{max-height:min(50vh,600px)}
@@ -2145,6 +2148,7 @@ label.rcping input{display:inline-block;width:22px;height:22px;margin:1px 0 0;fl
 .trvtz{margin:-2px 0 12px}
 .trvtzpick{width:auto;max-width:100%;display:inline-block;padding:6px 8px;font-size:15px}
 .rcpnums label.trvcur{flex:0 0 36%}
+.rcpnums label.trvppl{flex:0 0 26%}
 .sthumb{flex:0 0 44px;width:44px;height:44px;object-fit:cover;border-radius:6px;background:#F0EEE7;
   margin-right:6px;align-self:center}
 .sthumb.right{flex-basis:52px;width:52px;height:52px;margin:0 0 0 6px}
@@ -6652,9 +6656,10 @@ function openHelp(where){
   the way (with a comma between each). Each place is found on the map as you type it
   in. <strong>Leaves</strong> and <strong>Arrives</strong> are the local time at each
   place, as on your ticket; tap the time zone under one to change it. Add the flight
-  or train number, the booking reference, the cost and any notes. A new journey starts
-  where the last one finished, and <strong>Add the way back</strong> fills in the
-  return.</p>
+  or train number, the seats, how many people are travelling and who, the booking
+  reference, the cost and any notes. A new journey starts where the last one finished,
+  with the same people, and <strong>Add the way back</strong> fills in the return.
+  The seats and who is travelling show in the Calendar entry too.</p>
   <p>The map at the top of a trip draws each journey from place to place, through its
   stops: straight lines, curved for flights. They don&rsquo;t follow the real roads,
   railways or canals. Tap + or &minus; on the map to move about in it.
@@ -17394,12 +17399,18 @@ function trvBack(){
   trvKillMaps(); $('trvTrip').classList.add('hidden'); TRV_CUR=null; lockBackground();
   if(!$('travel').classList.contains('hidden')) renderTravel();
 }
+// Who is travelling: "2 people (Alex, Sam)", "1 person", or the names alone.
+function trvWho(l){
+  const who=String(l.who||'').trim(), n=l.people;
+  if(n!=null&&n!=='') return n+(Number(n)===1?' person':' people')+(who?' ('+who+')':'');
+  return who;
+}
 function trvLegRow(l){
   const h=trvHow(l.how), stops=arr(l.stops).map(s=>s&&s.name).filter(Boolean);
   const when=[l.dep_local?'Leaves '+trvWhen(l.dep_local):'', l.arr_local?(l.dep_local?'arrives ':'Arrives ')+trvWhen(l.arr_local):'']
     .filter(Boolean).join(', ');
-  const more=[stops.length?'via '+stops.join(', '):'', l.service||'', l.booking_ref?'Ref '+l.booking_ref:'',
-    l.cost!=null&&l.cost!==''?trvMoney(l.cost,l.currency):''].filter(Boolean);
+  const more=[stops.length?'via '+stops.join(', '):'', l.service||'', l.seats?'Seats '+l.seats:'', trvWho(l),
+    l.booking_ref?'Ref '+l.booking_ref:'', l.cost!=null&&l.cost!==''?trvMoney(l.cost,l.currency):''].filter(Boolean);
   return `<div class="item chkrow trvleg${trvLegOver(l)?' trvdone':''}" data-trvleg="${l.id}" role="button" tabindex="0">
     <span class="trvhow" aria-hidden="true" style="background:${TRV_COLOUR[l.how]||'#5F5F5F'}">${h[1]}</span>
     <div class="mid"><span class="t">${esc(trvRoute(l)||h[2])}</span>
@@ -17566,7 +17577,7 @@ function trvLegForm(l,preset){
   TRV_EDIT=l||null;
   const prev=!l&&!preset?trvLegsOf(TRV_CUR).slice(-1)[0]:null;   // a new one starts where the last finished
   const p=l||preset||(prev?{how:prev.how, from_place:prev.to_place, from_lat:prev.to_lat, from_lng:prev.to_lng,
-    dep_tz:prev.arr_tz, currency:prev.currency}:{});
+    dep_tz:prev.arr_tz, currency:prev.currency, people:prev.people, who:prev.who}:{});
   const how=p.how||'plane';
   const lastCur=(()=>{ try{ return localStorage.getItem('trvCur')||''; }catch(e){ return ''; } })();
   const place=(n,la,ln)=>({name:String(n||''), lat:la??null, lng:ln??null});
@@ -17597,6 +17608,11 @@ function trvLegForm(l,preset){
     </fieldset>
     <fieldset><legend>Booking</legend>
       <label>Flight, train or service<input name="service" value="${v('service')}" placeholder="e.g. NZ1, Air New Zealand"></label>
+      <label>Seats<input name="seats" value="${v('seats')}" placeholder="e.g. 32A, 32B"${NOFIX}></label>
+      <div class="rcpnums"><label class="trvppl">People<input name="people" value="${p.people!=null?esc(String(p.people)):''}"
+          inputmode="numeric" placeholder="1" autocomplete="off"></label>
+        <label>Who is travelling<input name="who" value="${v('who')}" placeholder="Names, with a comma between"
+          autocomplete="off" autocapitalize="words"></label></div>
       <label>Booking reference<input name="booking_ref" value="${v('booking_ref')}"${NOFIX}></label>
       <div class="rcpnums"><label>Cost<input name="cost" value="${p.cost!=null&&p.cost!==''?esc(Number(p.cost).toFixed(2)):''}"
           inputmode="decimal" placeholder="0.00"></label>
@@ -17628,6 +17644,8 @@ function trvLegForm(l,preset){
   f.elements.from_place.onchange=()=>trvLook('from');
   f.elements.to_place.onchange=()=>trvLook('to');
   f.elements.stops.onchange=()=>trvLookStops();
+  f.elements.who.onchange=()=>{ const n=f.elements.who.value.split(',').map(x=>x.trim()).filter(Boolean).length;
+    if(n&&!f.elements.people.value.trim()) f.elements.people.value=String(n); };
   f.querySelectorAll('[data-trvtz]').forEach(b=>b.onclick=()=>trvPickZone(b.dataset.trvtz));
   trvPaintTz();
   if(l){ $('trvWayBack').onclick=trvWayBack; $('trvDelLeg').onclick=trvDelLeg; }
@@ -17707,6 +17725,8 @@ async function trvSaveLeg(){
   if(!g('from_place')&&!g('to_place')){ toast('Say where it goes from or to'); f.elements.to_place.focus(); return; }
   const costS=g('cost').replace(/[£$€,\s]/g,''), cost=costS===''?null:Number(costS);
   if(costS!==''&&!isFinite(cost)){ toast('The cost needs to be a number'); f.elements.cost.focus(); return; }
+  const pplS=g('people'), ppl=pplS===''?null:Number(pplS);
+  if(pplS!==''&&!(Number.isInteger(ppl)&&ppl>=1&&ppl<=99)){ toast('People needs to be a number from 1 to 99'); f.elements.people.focus(); return; }
   TRV_SAVING=true; $('trvLegSave').disabled=true;
   try{
     // Anything not found on the map yet is looked for once more.
@@ -17729,11 +17749,16 @@ async function trvSaveLeg(){
       in_calendar:f.elements.in_calendar.checked,
       remind_mins:f.elements.remind_mins.value===''?null:Number(f.elements.remind_mins.value)};
     const was=TRV_EDIT;
+    // The seats and who is travelling (step 79): sent only when filled in, or
+    // when the journey already has them, so a journey saves before step 79 too.
+    [['seats',g('seats')||null],['people',ppl],['who',g('who')||null]].forEach(([k,x])=>{
+      if(x!=null||(was&&k in was)) row[k]=x; });
     const {error}=was
       ? await sb.from('trip_legs').update(row).eq('id',was.id)
       : await sb.from('trip_legs').insert({...row, trip_id:TRV_CUR, created_by:ME.id});
     if(error){ console.error(error);
-      toast(trvMissing(error)?'Travel needs the step 78 file run in Supabase first':'Could not save it'); return; }
+      toast(/\b(seats|people|who)\b/i.test(String(error.message||''))?'Seats and who is travelling need the step 79 file run in Supabase first'
+        :trvMissing(error)?'Travel needs the step 78 file run in Supabase first':'Could not save it'); return; }
     if(row.currency) try{ localStorage.setItem('trvCur',row.currency); }catch(e){}
     trvShutLeg(); await trvLoad(); renderTrvTrip();
     const cal=row.in_calendar&&row.starts_at&&(was?!!was.item_id||!trvLegOver(row):!trvLegOver(row));
@@ -17758,7 +17783,7 @@ function trvWayBack(){
   trvLegForm(null,{how:l.how, from_place:l.to_place, from_lat:l.to_lat, from_lng:l.to_lng,
     to_place:l.from_place, to_lat:l.from_lat, to_lng:l.from_lng, stops:arr(l.stops).slice().reverse(),
     dep_tz:l.arr_tz||l.dep_tz, arr_tz:l.dep_tz||l.arr_tz, currency:l.currency, remind_mins:l.remind_mins,
-    in_calendar:l.in_calendar});
+    in_calendar:l.in_calendar, people:l.people, who:l.who});
 }
 $('trvAdd').onclick=trvNewTrip;
 $('trvTripBack').onclick=trvBack;
@@ -20884,11 +20909,11 @@ function cgCheckOpen(){
   const box=document.createElement('div');
   box.className='lkask cgcheck'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true');
   box.setAttribute('aria-label','Check a word');
-  box.innerHTML=`<div class="lkaskin"><p><b>Check a word</b></p>
+  box.innerHTML=`<div class="lkaskin"><div class="cgckhead"><p><b>Check a word</b></p>
+    <button type="button" class="lkback" id="cgCkShut">Close</button></div>
     <input type="text" id="cgCkIn" maxlength="15" autocomplete="off" autocorrect="off" autocapitalize="characters"
       spellcheck="false" enterkeyhint="done" placeholder="Type a word" aria-label="The word to check">
-    <div id="cgCkOut" role="status" aria-live="polite"></div>
-    <div class="lkaskbtns"><button type="button" class="lkback" id="cgCkShut">Close</button></div></div>`;
+    <div id="cgCkOut" role="status" aria-live="polite"></div></div>`;
   const done=()=>{ box.__done=null; box.remove(); };
   box.__done=done;
   box.onclick=ev=>{ if(ev.target===box) done(); };
@@ -27510,7 +27535,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.07.3';
+const APP_VERSION='2026.12.10.1';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){

@@ -1,6 +1,14 @@
 {
-  "version": "2026.12.07.3",
+  "version": "2026.12.10.1",
   "history": [
+    {
+      "version": "2026.12.10.1",
+      "changes": [
+        "Cargo: on Check a word, Close is now at the top right, so a long list of words never pushes it out of reach.",
+        "Travel: each journey has boxes for the seats, how many people are travelling, and who they are.",
+        "Travel: the seats and who is travelling show on the journey and in its Calendar entry."
+      ]
+    },
     {
       "version": "2026.12.07.3",
       "changes": [

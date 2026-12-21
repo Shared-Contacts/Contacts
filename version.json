@@ -1,6 +1,14 @@
 {
-  "version": "2026.12.21.1",
+  "version": "2026.12.21.2",
   "history": [
+    {
+      "version": "2026.12.21.2",
+      "changes": [
+        "Travel: somewhere to stay on each trip, from Contacts, with check-in and check-out, room, cost and paid, a map, Call and Directions.",
+        "Travel: give each stay your own stars, a few words and whether you would go back. Places we've stayed lists them all, with a search.",
+        "Travel: each stay goes in the Calendar from check-in to check-out, the Daily Log shows where you are staying, and the hotel's card too."
+      ]
+    },
     {
       "version": "2026.12.21.1",
       "changes": [

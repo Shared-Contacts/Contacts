@@ -2154,6 +2154,22 @@ label.rcping input{display:inline-block;width:22px;height:22px;margin:1px 0 0;fl
 .trvleg .mid .w{display:block}
 .trvleg.trvdone .t,.trvleg.trvdone .trvhow{opacity:.7}
 .trvnote{white-space:pre-wrap}
+/* Travel: somewhere to stay (ML527) */
+.trvcostby{display:block;font-size:14px;color:var(--muted)}
+.trvpick2 button{padding:8px 14px;font-size:15px}
+.trvstars{display:flex;gap:2px;margin:2px 0 8px}
+.trvstars button{background:none;border:0;padding:2px 4px;font-size:32px;line-height:1;color:#B7791F;cursor:pointer;min-width:44px;min-height:44px}
+.trvrevhd{margin:10px 0 0}
+.trvstaygo{display:flex;flex-wrap:wrap;gap:2px 24px;margin:-2px 0 10px}
+.trvstaygo a{color:var(--hull);font-weight:600;font-size:15px;text-decoration:underline;padding:4px 0}
+.trvstaygo a[hidden],.trvstaygo[hidden]{display:none}
+.trvstayfrom{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;margin:-4px 0 10px}
+.trvothers{margin:4px 0 0;padding:0;list-style:none}
+.trvothers li{margin:0 0 8px;font-size:15px}
+.trvothers .trvnote{display:block;color:var(--muted)}
+#trvStayed .setadd input{width:100%;padding:12px;border:1.5px solid var(--rule);border-radius:8px}
+.detstayhd{margin-bottom:0}
+.detstay{display:block;text-align:left;font-weight:400;margin:0 0 2px}
 .trvicons{font-size:14px;white-space:nowrap}
 .trvhowpick button{padding:8px 12px;font-size:15px}
 .trvfound{margin:-2px 0 10px}
@@ -2786,6 +2802,12 @@ input.tmlkname{width:0;flex:1 1 auto;padding:9px 10px;border:1.5px solid var(--r
   <div class="sheetbody" id="trvLegBody"></div>
 </div>
 
+<div id="trvStay" class="sheet hidden">
+  <div class="sheetbar"><button id="trvStayCancel">Cancel</button>
+    <span class="title" id="trvStayTitle">Somewhere to stay</span><button id="trvStaySave">Save</button></div>
+  <div class="sheetbody" id="trvStayBody"></div>
+</div>
+
 <div id="clocks" class="sheet hidden">
   <div class="sheetbar"><button class="bt" data-home="clocks" aria-label="Home screen" title="Home screen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.4 4.2 2.6 12l7.8 7.8 1.9-1.9-4.6-4.6H21v-2.6H7.7l4.6-4.6z"/></svg></button><button class="bt" id="clkMenu" data-menu="clocks" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <span class="title">Time zones</span><span class="bartools"><button class="bt" data-barref="1" aria-label="Refresh Data and Images" title="Refresh Data and Images"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5V9H15"/></svg></button></span></div>
@@ -3035,7 +3057,7 @@ const arr = v => Array.isArray(v) ? v : [];
 
 const SHEET_IDS=['detail','editor','settings','menu','help','verSheet','brief','invite','diary','itemEd','rtEd','log',
   'logEd','where','wish','links','music','pods','podEps','recipes','recipe','recipeEd','ideas','cook','weekMenu',
-  'shop','lists','chkList','travel','trvTrip','trvLeg','clocks','io','offers','chats','chat',
+  'shop','lists','chkList','travel','trvTrip','trvLeg','trvStay','clocks','io','offers','chats','chat',
   'money','moneyEd','recon','moneyImp','pairs','reports','jig','jigPlay','games','gmRes','lkPlay','pdPlay','cgPlay','bgPlay','stuff','stuffView','stuffEd',
   'books','bookView','bookEd','tv','tvShow','tvEd','tml','tmlEd','tmlKeys','sld','sldTheme','fam','famPerson','famImp'];
 function sheetsOpen(){
@@ -4476,7 +4498,7 @@ async function openDetail(id, keepPlace){
     ${c.job_title||c.company?`<p class="detsub">${esc([c.job_title,c.company].filter(Boolean).join(', '))}</p>`:''}
     ${pinned?`<div class="pins">${pinned}</div>`:''}
     <div class="tags">${tagNames.map(g=>`<span class="tag">${esc(g.name)}</span>`).join('')}</div>
-    ${LINKED&&LINKED.has(c.id)?'<p class="detsub" id="detUsed">&#128279; Used elsewhere in the app</p>':''}
+    ${LINKED&&LINKED.has(c.id)?'<p class="detsub" id="detUsed">&#128279; Used elsewhere in the app</p><div id="detStayed"></div>':''}
     ${personal?`<div class="card"><h3>Personal</h3>${personal}</div>`:''}
     ${bdayCard(c)}
     ${c.notes?`<div class="card"><h3>Notes</h3><div class="field"><dd>${esc(c.notes).replace(/\n/g,'<br>')}</dd></div></div>`:''}
@@ -4562,6 +4584,7 @@ async function openDetail(id, keepPlace){
   if(LINKED&&LINKED.has(c.id)) contactUses(c.id).then(u=>{
     const el=$('detUsed'), w=useWords(u);
     if(el&&CURRENT&&CURRENT.id===c.id&&w.length) el.textContent='\u{1F517} Used in: '+w.join(', ');
+    if(u&&u.stays&&CURRENT&&CURRENT.id===c.id) trvStayedHere(c.id);      // when you stayed there (ML527)
   });
 }
 
@@ -5153,6 +5176,7 @@ function useWords(u){
   if(u.stuff) out.push(howMany(u.stuff,'thing in My Stuff (Bought from or Insurer)','things in My Stuff (Bought from or Insurer)'));
   if(u.services) out.push(howMany(u.services,'service in My Stuff (Where)','services in My Stuff (Where)'));
   if(u.log) out.push(howMany(u.log,'day in the Daily Log (Purchased from)','days in the Daily Log (Purchased from)'));
+  if(u.stays) out.push(howMany(u.stays,'stay on a trip in Travel','stays on trips in Travel'));
   if(u.me) out.push('Settings, as who you are or who is with you');
   return out;
 }
@@ -6251,7 +6275,7 @@ async function openSettings(goTo){
 const SCREEN_ORDER=[['invite','settings'],['brief','home'],['chat','chats'],['chats','chats'],
   ['moneyImp','money'],['pairs','money'],['reports','reports'],['recon','money'],['moneyEd','money'],['money','money'],
   ['logEd','log'],['log','log'],['itemEd','diary'],['rtEd','diary'],['diary','diary'],
-  ['editor','contacts'],['detail','contacts'],['shop','shop'],['chkList','lists'],['lists','lists'],['trvLeg','travel'],['trvTrip','travel'],['travel','travel'],['clocks','clocks'],['where','where'],
+  ['editor','contacts'],['detail','contacts'],['shop','shop'],['chkList','lists'],['lists','lists'],['trvStay','travel'],['trvLeg','travel'],['trvTrip','travel'],['travel','travel'],['clocks','clocks'],['where','where'],
   ['wish','wish'],['cook','recipes'],['recipeEd','recipes'],['ideas','recipes'],['weekMenu','recipes'],['recipe','recipes'],
   ['recipes','recipes'],['links','links'],['music','music'],['podEps','pods'],['pods','pods'],['jigPlay','jig'],['jig','jig'],['bgPlay','games'],['cgPlay','games'],['pdPlay','games'],['lkPlay','games'],['gmRes','games'],['games','games'],
   ['stuffEd','stuff'],['stuffView','stuff'],['stuff','stuff'],
@@ -6740,12 +6764,29 @@ function openHelp(where){
   journey and in its Calendar entry.</p>
   <p>The map at the top of a trip draws each journey from place to place, through its
   stops: straight lines, curved for flights. They don&rsquo;t follow the real roads,
-  railways or canals. Tap + or &minus; on the map to move about in it.
+  railways or canals. Where you stay is a larger purple dot. Tap + or &minus; on the map
+  to move about in it.
   <strong>All your journeys on a map</strong>, at the bottom of the list of trips,
   shows every trip at once.</p>
   <p>Each journey shows how long it takes and roughly how far it is, in straight lines
   through its stops, so a drive or a train is further in fact. The box under the
   journeys adds them up for the whole trip, with the cost.</p>
+  <p><strong>Where we&rsquo;re staying</strong>, under the journeys, holds each hotel,
+  motel, B&amp;B or anywhere else you stay. Tap <strong>Add somewhere to stay</strong>,
+  tap what kind of place it is, then <strong>Choose from Contacts</strong> to fill in its
+  name, phone and address from the contact (or type them in). It is found on the map
+  from its address; tap <strong>Map</strong> to put a pin on it yourself.
+  <strong>Call</strong> and <strong>Directions</strong> appear once there is a number or
+  a place. Then check-in and check-out, the local time there, the room, the booking
+  reference, the cost and whether it is <strong>Paid already</strong> or to
+  <strong>Pay there</strong>. The nights count themselves. Afterwards, give it your stars
+  (tap the same star again to take them off), a few words, and whether you would go
+  back. Everyone who can see the trip gives their own and sees each other&rsquo;s. Each
+  stay coming up goes in the Calendar as one entry from check-in to check-out, with a
+  reminder, and on each day of it the Daily Log says where you are staying.
+  <strong>Places we&rsquo;ve stayed</strong>, on the list of trips, has every stay on
+  every trip, newest first, with a search box; a hotel&rsquo;s contact card says when you
+  stayed there.</p>
   <p><strong>Tickets, documents and photos</strong>, under the journeys, keeps
   boarding passes, bookings and photos with the trip: take a photo, or choose photos
   or PDFs. Tap one to see it. Everyone who can see the trip can see them; whoever
@@ -9793,8 +9834,10 @@ function whenPicker(opts){
     const now=new Date();
     let sel = opts.value ? new Date(opts.value) : null;
     if(sel && isNaN(sel)) sel=null;
-    let month = new Date((sel||now).getFullYear(), (sel||now).getMonth(), 1);
-    let hh = sel?sel.getHours():9, mm = sel?sel.getMinutes():0;
+    // opts.near: a Date to open on when there is no value yet (ML527)
+    const near = opts.near instanceof Date && !isNaN(opts.near) ? opts.near : null;
+    let month = new Date((sel||near||now).getFullYear(), (sel||near||now).getMonth(), 1);
+    let hh = sel?sel.getHours():(opts.hh??9), mm = sel?sel.getMinutes():(opts.mm??0);
     // Tapping the month's name gives the years, then the months, so a date
     // bought two years ago is three taps rather than twenty-four.
     let mode='days', yearsFrom=0;
@@ -10032,9 +10075,14 @@ function useWhenPicker(form, names, opts){
 
     btn.onclick=async()=>{
       const label=(el.closest('label')||{}).firstChild;
+      // opts.at: the time a box starts on when empty, {in_local:[14,0]};
+      // opts.near(name): the month to open on (ML527).
+      const at=opts&&opts.at&&opts.at[n];
       const v=await whenPicker({
         value:el.value, withTime,
-        title:(label&&label.textContent)?label.textContent.trim():'Pick a date'
+        title:(label&&label.textContent)?label.textContent.trim():'Pick a date',
+        hh:at?at[0]:undefined, mm:at?at[1]:undefined,
+        near:opts&&opts.near?opts.near(n):null
       });
       if(v===undefined) return;
       el.value=v; paint();
@@ -17302,6 +17350,9 @@ $('chkListName').onclick=chkRename;
    ============================================================ */
 let TRV_TRIPS=[], TRV_LEGS=[], TRV_SHARES=[], TRV_CUR=null, TRV_LOADED=false, TRV_WHY='',
   TRV_LOG_TRIED=false, TRV_MAPS=[], TRV_EDIT=null, TRV_FORM=null, TRV_SAVING=false;
+// Somewhere to stay (ML527, step 81): the stays, everyone's reviews of them,
+// and the one being changed.
+let TRV_STAYS=[], TRV_REVIEWS=[], TRV_STAYS_WHY='', TRV_SEDIT=null, TRV_SFORM=null, TRV_SSAVING=false;
 const trvMissing = e => /does not exist|schema cache|PGRST205|42P01/i.test(
   String((e&&e.code)||'')+' '+String((e&&e.message)||''));
 const TRV_HOW=[['plane','✈️','Plane'],['train','🚆','Train'],['boat','🛥️','Boat'],['ferry','⛴️','Ferry'],
@@ -17422,7 +17473,9 @@ async function trvLoad(){
     sb.from('trips').select('*').order('created_at'),
     sb.from('trip_legs').select('*').order('starts_at'),
     sb.from('trip_shares').select('*'),
-    sb.from('trip_files').select('*').order('created_at')]);
+    sb.from('trip_files').select('*').order('created_at'),
+    sb.from('trip_stays').select('*').order('starts_at'),
+    sb.from('trip_stay_reviews').select('*')]);
   const bad=r.slice(0,3).find(x=>x.error);
   // A load that failed says so, rather than showing no trips.
   if(bad){ console.error(bad.error); TRV_WHY=trvMissing(bad.error)?'notset':'error'; return false; }
@@ -17433,6 +17486,10 @@ async function trvLoad(){
   const fe=r[3].error;
   if(fe){ if(!trvMissing(fe)) console.error(fe); TRV_FILES_WHY=trvMissing(fe)?'notset':'error'; }
   else { TRV_FILES_WHY=''; TRV_FILES=r[3].data||[]; }
+  // Somewhere to stay (step 81), the same way.
+  const se=r[4].error||r[5].error;
+  if(se){ if(!trvMissing(se)) console.error(se); TRV_STAYS_WHY=trvMissing(se)?'notset':'error'; }
+  else { TRV_STAYS_WHY=''; TRV_STAYS=(r[4].data||[]).sort(trvBy); TRV_REVIEWS=r[5].data||[]; }
   return true;
 }
 function trvWhyHtml(){
@@ -17445,16 +17502,17 @@ function trvWhyHtml(){
 }
 // The first and last moments of a trip, or null with nothing dated on it.
 function trvSpan(id){
-  const ts=trvLegsOf(id).flatMap(l=>[l.starts_at,l.ends_at]).filter(Boolean).map(x=>new Date(x).getTime()).filter(isFinite);
+  const ts=[...trvLegsOf(id),...trvStaysOf(id)].flatMap(l=>[l.starts_at,l.ends_at]).filter(Boolean).map(x=>new Date(x).getTime()).filter(isFinite);
   return ts.length?{from:Math.min(...ts), to:Math.max(...ts)}:null;
 }
 const trvPast = id => { const s=trvSpan(id); return !!s&&s.to<Date.now(); };
 const trvLegOver = l => { const t=l.ends_at||l.starts_at; return !!t&&new Date(t).getTime()<Date.now(); };
 // "17 Dec – 10 Jan 2027", the local dates there.
 function trvDates(id){
-  const ls=trvLegsOf(id).filter(l=>l.dep_local||l.arr_local); if(!ls.length) return '';
-  const a=ls.map(l=>String(l.dep_local||l.arr_local).slice(0,10)).sort()[0],
-    z=ls.map(l=>String(l.arr_local||l.dep_local).slice(0,10)).sort().pop();
+  const ls=trvLegsOf(id).filter(l=>l.dep_local||l.arr_local), ss=trvStaysOf(id).filter(x=>x.in_local||x.out_local);
+  if(!ls.length&&!ss.length) return '';
+  const a=[...ls.map(l=>l.dep_local||l.arr_local),...ss.map(x=>x.in_local||x.out_local)].map(k=>String(k).slice(0,10)).sort()[0],
+    z=[...ls.map(l=>l.arr_local||l.dep_local),...ss.map(x=>x.out_local||x.in_local)].map(k=>String(k).slice(0,10)).sort().pop();
   const f=(k,y)=>new Date(k+'T12:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC', day:'numeric', month:'short',
     ...(y?{year:'numeric'}:{})});
   return a===z?f(a,true):f(a,a.slice(0,4)!==z.slice(0,4))+' – '+f(z,true);
@@ -17527,16 +17585,17 @@ function trvTotal(ls){
 
 /* ---------- The trips ---------- */
 async function openTravel(){
-  TRV_CUR=null; trvKillMaps(); ['trvTrip','trvLeg'].forEach(id=>$(id).classList.add('hidden'));
+  TRV_CUR=null; trvKillMaps(); ['trvTrip','trvLeg','trvStay'].forEach(id=>$(id).classList.add('hidden'));
   showSheet('travel'); lockBackground();
   if(!TRV_LOADED) $('trvBody').innerHTML='<p class="empty">Fetching your trips…</p>';
   await trvLoad();
   renderTravel(); $('trvBody').scrollTop=0;
 }
 function trvRow(t){
-  const ls=trvLegsOf(t.id), mine=t.owner_id===ME.id, shared=mine&&TRV_SHARES.some(x=>x.trip_id===t.id);
-  const icons=[...new Set(ls.map(l=>trvHow(l.how)[1]))].join(' ');
-  const bits=[esc(trvDates(t.id)), ls.length?ls.length+' '+(ls.length===1?'journey':'journeys'):'No journeys yet',
+  const ls=trvLegsOf(t.id), ss=trvStaysOf(t.id), mine=t.owner_id===ME.id, shared=mine&&TRV_SHARES.some(x=>x.trip_id===t.id);
+  const icons=[...new Set([...ls.map(l=>trvHow(l.how)[1]),...(ss.length?['🛏️']:[])])].join(' ');
+  const bits=[esc(trvDates(t.id)), ls.length?ls.length+' '+(ls.length===1?'journey':'journeys'):ss.length?'':'No journeys yet',
+    ss.length?ss.length+' '+(ss.length===1?'place to stay':'places to stay'):'',
     mine?(shared?'shared':''):esc(whoWrote(t.owner_id))+'’s'].filter(Boolean);
   return `<div class="item chkrow" data-trvopen="${t.id}" role="button" tabindex="0">
     <div class="mid"><span class="t">${esc(t.name)}${icons?` <span class="trvicons">${icons}</span>`:''}</span>
@@ -17559,14 +17618,16 @@ function renderTravel(){
       :'<div class="field"><dd>Nothing coming up. Tap the round <strong>+</strong> to plan a trip.</dd></div>'}</div>
     ${past.length?`<p class="dsec">Past <span class="lcount">${past.length}</span></p>
       <div class="card rtlist" id="trvPast">${past.map(trvRow).join('')}</div>`:''}
-    ${TRV_LEGS.some(trvHasMap)?`<details class="card logsec" id="trvAllMap"><summary>All your journeys on a map</summary>
+    ${trvStayedHtml()}
+    ${TRV_LEGS.some(trvHasMap)||TRV_STAYS.some(trvStayOnMap)?`<details class="card logsec" id="trvAllMap"><summary>All your journeys on a map</summary>
       <div class="trvmap" id="trvMapAll"></div><p class="coords">${TRV_MAP_SAYS}</p></details>`:''}`;
   body.querySelectorAll('[data-trvopen]').forEach(b=>{
     b.onclick=()=>trvOpen(Number(b.dataset.trvopen));
     b.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); b.click(); } };
   });
   const all=$('trvAllMap');
-  if(all) all.ontoggle=()=>{ trvKillMaps(); if(all.open) trvMapSafe('trvMapAll',TRV_LEGS); };
+  if(all) all.ontoggle=()=>{ trvKillMaps(); if(all.open) trvMapSafe('trvMapAll',TRV_LEGS,TRV_STAYS); };
+  trvStayedWire();
 }
 
 function trvOpen(id){
@@ -17610,28 +17671,32 @@ function renderTrvTrip(){
   if(TRV_WHY){ body.innerHTML=trvWhyHtml(); return; }
   const t=TRV_TRIPS.find(x=>x.id===TRV_CUR);
   if(!t){ if(!$('trvTrip').classList.contains('hidden')){ trvBack(); toast('That trip has gone'); } return; }
-  const mine=t.owner_id===ME.id, ls=trvLegsOf(t.id), cost=trvCost(ls), dates=trvDates(t.id);
+  const mine=t.owner_id===ME.id, ls=trvLegsOf(t.id), ss=trvStaysOf(t.id), dates=trvDates(t.id);
+  const cost=trvCost([...ls,...ss]), costL=trvCost(ls), costS=trvCost(ss), nights=trvNightsTotal(ss);
   $('trvTripTitle').textContent=t.name;
   $('trvTripName').hidden=!mine;
   let html='';
-  if(ls.some(trvHasMap)) html+=`<div class="card trvmapcard"><div class="trvmap" id="trvMap"></div>
+  if(ls.some(trvHasMap)||ss.some(trvStayOnMap)) html+=`<div class="card trvmapcard"><div class="trvmap" id="trvMap"></div>
     <p class="coords">${TRV_MAP_SAYS}</p></div>`;
   html+=`<p class="dsec">Journeys <span class="lcount">${ls.length}</span></p>
     <div class="card rtlist" id="trvLegs">${ls.length?ls.map(trvLegRow).join('')
       :'<div class="field"><dd>No journeys on this trip yet.</dd></div>'}
       <div class="setadd"><button class="btn primary" id="trvAddLeg">+ Add a journey</button></div></div>`;
+  html+=trvStaysHtml(t);
   const took=trvTotal(ls);
-  if(dates||cost||took.time||took.far) html+=`<div class="card">${dates?`<div class="field"><dt>When</dt><dd>${esc(dates)}</dd></div>`:''}${
+  if(dates||cost||took.time||took.far||nights) html+=`<div class="card">${dates?`<div class="field"><dt>When</dt><dd>${esc(dates)}</dd></div>`:''}${
     took.time?`<div class="field"><dt>Travel time</dt><dd>${esc(took.time)}</dd></div>`:''}${
     took.far?`<div class="field"><dt>Distance</dt><dd>${esc(took.far)}</dd></div>`:''}${
-    cost?`<div class="field"><dt>Cost</dt><dd>${esc(cost)}</dd></div>`:''}</div>`;
+    nights?`<div class="field"><dt>Nights</dt><dd>${esc(nights)}</dd></div>`:''}${
+    cost?`<div class="field"><dt>Cost</dt><dd>${esc(cost)}${costL&&costS?`<span class="trvcostby">Journeys ${esc(costL)} · places to stay ${
+      esc(costS)}</span>`:''}</dd></div>`:''}</div>`;
   html+=`<div id="trvFilesBox">${trvFilesHtml(t)}</div>`;
   if(mine){
     const shared=TRV_SHARES.filter(x=>x.trip_id===t.id).map(x=>x.user_id);
     html+=`<details class="card logsec"><summary>Who can see this trip</summary>
       <div class="field"><dd style="color:var(--muted);font-size:15px">
-        Only you and the people you tick. They can add journeys and change them, and each
-        journey coming up is in their Calendar too.</dd></div>
+        Only you and the people you tick. They can add journeys and places to stay and change
+        them, and each one coming up is in their Calendar too.</dd></div>
       ${USERS.length?`<div class="setadd"><div class="checks ppl">
         ${USERS.map(u=>`<label><input type="checkbox" data-trvshare="${u.id}"
           ${shared.includes(u.id)?'checked':''}> ${pplWho(u)}</label>`).join('')}
@@ -17640,10 +17705,15 @@ function renderTrvTrip(){
       <div class="setadd"><button class="btn danger" id="trvDelTrip">Delete this trip</button></div></details>`;
   }else{
     html+=`<div class="card"><div class="field"><dd style="color:var(--muted);font-size:15px">
-      ${esc(whoWrote(t.owner_id))} shared this trip with you. You can add journeys and change them.</dd></div></div>`;
+      ${esc(whoWrote(t.owner_id))} shared this trip with you. You can add journeys and places to stay, and change them.</dd></div></div>`;
   }
   body.innerHTML=html;
   $('trvAddLeg').onclick=()=>trvLegForm(null);
+  if($('trvAddStay')) $('trvAddStay').onclick=()=>trvStayForm(null);
+  body.querySelectorAll('[data-trvstay]').forEach(b=>{
+    b.onclick=()=>{ const s=TRV_STAYS.find(x=>x.id===Number(b.dataset.trvstay)); if(s) trvStayForm(s); };
+    b.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); b.click(); } };
+  });
   trvFilesWire(t);
   body.querySelectorAll('[data-trvleg]').forEach(b=>{
     b.onclick=()=>{ const l=TRV_LEGS.find(x=>x.id===Number(b.dataset.trvleg)); if(l) trvLegForm(l); };
@@ -17662,8 +17732,10 @@ function renderTrvTrip(){
   const dt=$('trvDelTrip');
   if(dt) dt.onclick=async()=>{
     const fs=trvFilesOf(t.id);
+    const what=[ls.length?ls.length+' journey'+(ls.length===1?'':'s'):'',
+      ss.length?ss.length+(ss.length===1?' place to stay':' places to stay'):''].filter(Boolean);
     if(!confirm('Delete the trip "'+t.name+'"'
-      +(ls.length?' and the '+ls.length+' journey'+(ls.length===1?'':'s')+' on it, with their Calendar entries':'')
+      +(what.length?' and the '+what.join(' and ')+' on it, with their Calendar entries':'')
       +'?'+(fs.length?'\n\nIts '+(fs.length===1?'ticket, document or photo goes':fs.length+' tickets, documents and photos go')+' too.':'')
       +'\n\nThis cannot be undone.')) return;
     // The files first: the rule that lets you remove them looks at the trip.
@@ -17674,7 +17746,7 @@ function renderTrvTrip(){
     trvCalendarAgain();
   };
   trvKillMaps();
-  if($('trvMap')) trvMapSafe('trvMap',ls);
+  if($('trvMap')) trvMapSafe('trvMap',ls,ss);
 }
 // The Calendar's own copy, fetched again once the database has changed it.
 function trvCalendarAgain(){
@@ -17728,8 +17800,8 @@ function trvArc(a,b){
   return out;
 }
 // A map that cannot be drawn leaves the rest of the screen as it is.
-function trvMapSafe(elId,legs){ try{ return trvDrawMap(elId,legs); }catch(e){ console.error('travel map',e); return null; } }
-function trvDrawMap(elId,legs){
+function trvMapSafe(elId,legs,stays){ try{ return trvDrawMap(elId,legs,stays); }catch(e){ console.error('travel map',e); return null; } }
+function trvDrawMap(elId,legs,stays){
   const el=$(elId); if(!el||typeof L==='undefined') return null;
   // Still, so the page scrolls past it, until + or - is tapped.
   const m=L.map(elId,{scrollWheelZoom:false, dragging:false, touchZoom:false, doubleClickZoom:false,
@@ -17750,6 +17822,10 @@ function trvDrawMap(elId,legs){
       L.circleMarker([x.lat,x.lng],{radius:5, color:'#FFFFFF', weight:2, fillColor:c, fillOpacity:1})
         .bindTooltip(esc(x.name||'')).addTo(m); });
   });
+  // Where you stay: a larger dot in its own colour (ML527).
+  (stays||[]).filter(trvStayOnMap).forEach(s=>{ all.push([+s.lat,+s.lng]);
+    L.circleMarker([+s.lat,+s.lng],{radius:8, color:'#FFFFFF', weight:2, fillColor:TRV_STAY_COLOUR, fillOpacity:1})
+      .bindTooltip(esc(trvKind(s.kind)[1]+' '+(s.place||trvKind(s.kind)[2]))).addTo(m); });
   const fit=()=>{ m._trvFit=true;
     try{
       const one=all.length&&all.every(x=>x[0]===all[0][0]&&x[1]===all[0][1]);
@@ -18095,16 +18171,18 @@ function trvReverse(lat,lng,zoom){
 // be changed before it is used. The pin's spot is kept even if the name is
 // changed afterwards.
 let TRV_PIN=null;
-function trvPinOpen(which){
-  const f=$('trvForm'), form=TRV_FORM; if(!f||!form) return;
+// A stay (ML527) passes o: its form, the spot so far (at), somewhere near,
+// a title, whether the form is still open (live) and where the place goes (put).
+function trvPinOpen(which,o){
+  const f=o?null:$('trvForm'), form=o?o.form:TRV_FORM; if(!form||(!o&&!f)) return;
   if(typeof L==='undefined'){ toast('The map cannot load just now'); return; }
   if(TRV_PIN) TRV_PIN.shut();
-  const P=which==='stop'?null:form[which];
-  const near=[P,form.from,form.to,...form.stops.slice().reverse()].find(x=>x&&x.lat!=null);
+  const P=o?o.at:which==='stop'?null:form[which];
+  const near=(o?[P,o.near]:[P,form.from,form.to,...form.stops.slice().reverse()]).find(x=>x&&x.lat!=null);
   const box=document.createElement('div');
   box.className='daypick trvpinbox';
   box.innerHTML=`<div class="inner">
-    <p class="dsec" style="padding-top:0">${which==='from'?'Where it leaves from':which==='to'?'Where it goes to':'A stop on the way'}</p>
+    <p class="dsec" style="padding-top:0">${esc(o?o.title:which==='from'?'Where it leaves from':which==='to'?'Where it goes to':'A stop on the way')}</p>
     <div class="trvpinfind"><input id="trvPinQ" placeholder="Go to a place, e.g. Singapore" autocomplete="off" enterkeyhint="go">
       <button type="button" class="btn" id="trvPinGo">Go</button></div>
     <div class="trvpinmap" id="trvPinMap"></div>
@@ -18177,7 +18255,8 @@ function trvPinOpen(which){
     if(pin.lat==null) return;
     if(!name){ toast('Give the place a name'); nameIn.focus(); return; }
     pin.shut();
-    if(TRV_FORM===form&&$('trvForm')===f) trvPinPut(which,name,pin.lat,pin.lng,pin.cc);
+    if(o){ if(o.live()) o.put(name,pin.lat,pin.lng,pin.cc); }
+    else if(TRV_FORM===form&&$('trvForm')===f) trvPinPut(which,name,pin.lat,pin.lng,pin.cc);
   };
 }
 // The place picked, into the form: the box filled in, the map spot kept and
@@ -18295,11 +18374,430 @@ async function trvFileDrop(x){
   if(TRV_CUR===x.trip_id) trvPaintFiles(TRV_TRIPS.find(y=>y.id===x.trip_id));
   toast('Taken off the trip');
 }
+/* ---------- Somewhere to stay (ML527, step 81) ---------- */
+// A hotel, motel, B&B and so on, on a trip: picked from Contacts (its name,
+// phone and address copied onto the stay, so everyone the trip is shared
+// with sees them) or typed in; check-in and check-out, the local time
+// there; the room, booking reference, cost and whether it is paid. Each
+// stay coming up is one Calendar entry from check-in to check-out, kept in
+// step by the database (trip_stay_calendar). Afterwards everyone who can
+// see the trip gives it their own stars, a few words and whether they
+// would go back.
+const TRV_STAY_KINDS=[['hotel','🏨','Hotel'],['motel','🛏️','Motel'],['bnb','🏡','B&B'],['apartment','🏢','Apartment'],
+  ['campsite','⛺','Campsite'],['friends','🏠','Friends'],['boat','🛥️','Boat'],['other','🛏️','Other']];
+const TRV_STAY_COLOUR='#6B4E8C';
+const TRV_AGAIN={yes:'would go back', maybe:'might go back', no:'wouldn’t go back'};
+function trvStaysOf(id){ return TRV_STAYS.filter(s=>s.trip_id===id).sort(trvBy); }
+function trvKind(k){ return TRV_STAY_KINDS.find(x=>x[0]===k)||TRV_STAY_KINDS[TRV_STAY_KINDS.length-1]; }
+function trvReviewsOf(id){ return TRV_REVIEWS.filter(r=>r.stay_id===id); }
+function trvStayOnMap(s){ return s.lat!=null&&s.lng!=null; }
+const trvStayOver = s => { const t=s.ends_at||s.starts_at; return !!t&&new Date(t).getTime()<Date.now(); };
+// Whole days between two local dates ('YYYY-MM-DD...'), or null.
+function trvDayGap(a,b){
+  const d=k=>{ const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(String(k||'')); return m?Date.UTC(+m[1],+m[2]-1,+m[3]):null; };
+  const x=d(a), y=d(b); return x==null||y==null?null:Math.round((y-x)/86400000);
+}
+// How many nights, from the dates alone: null without both, or out before in.
+function trvNights(s){ const n=trvDayGap(s.in_local,s.out_local); return n!=null&&n>=0?n:null; }
+const trvNightsSaid = n => n==null?'':n===0?'in and out the same day':n+(n===1?' night':' nights');
+const trvStars = n => n?'★'.repeat(n)+'☆'.repeat(5-n):'';
+// "Mon 21 Dec to Sun 3 Jan"
+function trvStayDates(s,withYear){
+  const a=s.in_local?trvWhen(String(s.in_local).slice(0,10),withYear):'',
+    b=s.out_local?trvWhen(String(s.out_local).slice(0,10),withYear):'';
+  return a&&b?a+' to '+b:a?'From '+a:b?'Until '+b:'';
+}
+// "You ★★★★☆, would go back; Sam ★★★☆☆": yours first.
+function trvReviewsSaid(id){
+  return trvReviewsOf(id).filter(r=>r.stars||r.again)
+    .sort((a,b)=>(b.user_id===ME.id)-(a.user_id===ME.id)||String(a.updated_at||'').localeCompare(String(b.updated_at||'')))
+    .map(r=>(r.user_id===ME.id?'You':whoWrote(r.user_id))+' '+[trvStars(r.stars),r.again?TRV_AGAIN[r.again]:''].filter(Boolean).join(', '))
+    .join('; ');
+}
+function trvStayRow(s,inList){
+  const k=trvKind(s.kind), t=inList?TRV_TRIPS.find(x=>x.id===s.trip_id):null;
+  const when=[trvStayDates(s,inList), trvNightsSaid(trvNights(s)), t?t.name:''].filter(Boolean).join(' · ');
+  const more=[s.room?'Room '+s.room:'', inList?'':(s.booking_ref?'Ref '+s.booking_ref:''),
+    inList||s.cost==null||s.cost===''?'':trvMoney(s.cost,s.currency)+(s.paid===true?' · paid':s.paid===false?' · pay there':'')].filter(Boolean);
+  const revs=trvReviewsSaid(s.id);
+  return `<div class="item chkrow trvleg trvstay${trvStayOver(s)&&!inList?' trvdone':''}" ${inList?'data-trvstayed':'data-trvstay'}="${s.id}" role="button" tabindex="0">
+    <span class="trvhow" aria-hidden="true" style="background:${TRV_STAY_COLOUR}">${k[1]}</span>
+    <div class="mid"><span class="t">${esc(s.place||k[2])}</span>
+      ${s.address?`<span class="w">${esc(s.address)}</span>`:''}
+      ${when?`<span class="w">${esc(when)}</span>`:''}
+      ${more.length?`<span class="w">${esc(more.join(' · '))}</span>`:''}
+      ${revs?`<span class="w trvrevs">${esc(revs)}</span>`:''}
+      ${s.notes&&!inList?`<span class="w trvnote">${esc(s.notes)}</span>`:''}</div>
+    <span class="chkchev" aria-hidden="true">&rsaquo;</span></div>`;
+}
+function trvStaysHtml(t){
+  const ss=trvStaysOf(t.id);
+  const head=`<p class="dsec">Where we&rsquo;re staying${TRV_STAYS_WHY?'':` <span class="lcount">${ss.length}</span>`}</p>`;
+  if(TRV_STAYS_WHY) return head+`<div class="card" id="trvStays"><div class="field"><dd style="color:var(--muted);font-size:15px">${
+    TRV_STAYS_WHY==='notset'?'Somewhere to stay needs the step 81 file run in Supabase first.'
+    :'Could not load where you&rsquo;re staying just now. Nothing has been lost &mdash; press refresh at the top.'}</dd></div></div>`;
+  return head+`<div class="card rtlist" id="trvStays">${ss.length?ss.map(s=>trvStayRow(s)).join('')
+    :'<div class="field"><dd>Nowhere to stay on this trip yet.</dd></div>'}
+    <div class="setadd"><button class="btn primary" id="trvAddStay">+ Add somewhere to stay</button></div></div>`;
+}
+// Nights, and in how many places: "15, in 2 places".
+function trvNightsTotal(ss){
+  const with_=ss.filter(s=>trvNights(s)>0), n=with_.reduce((a,s)=>a+trvNights(s),0);
+  const places=new Set(with_.map(s=>s.contact_id?'c'+s.contact_id:'p'+String(s.place||'').trim().toLowerCase())).size;
+  return n?n+(places>1?', in '+places+' places':''):'';
+}
+
+/* ---------- Places we've stayed ---------- */
+// Every stay that has begun (or has no dates), on every trip you can see,
+// the newest first, with a search: each word must match.
+let TRV_STAYED_Q='', TRV_STAYED_OPEN=false;
+function trvStayedList(){
+  const now=Date.now(), k=s=>{ const t=trvT(s); return isFinite(t)?t:-8e15; };
+  return TRV_STAYS.filter(s=>!s.starts_at||new Date(s.starts_at).getTime()<=now).sort((a,b)=>k(b)-k(a)||b.id-a.id);
+}
+function trvStayedRows(all){
+  const ws=TRV_STAYED_Q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hay=s=>{ const t=TRV_TRIPS.find(x=>x.id===s.trip_id);
+    return [s.place,s.address,s.notes,t&&t.name,trvKind(s.kind)[2]].join(' ').toLowerCase(); };
+  const ss=all.filter(s=>ws.every(w=>hay(s).includes(w)));
+  return ss.length?ss.map(s=>trvStayRow(s,true)).join(''):'<div class="field"><dd>None of them match that.</dd></div>';
+}
+function trvStayedHtml(){
+  if(TRV_STAYS_WHY) return '';
+  const all=trvStayedList(); if(!all.length) return '';
+  return `<details class="card logsec" id="trvStayed"${TRV_STAYED_OPEN?' open':''}><summary>Places we&rsquo;ve stayed <span class="lcount">${all.length}</span></summary>
+    <div class="setadd"><input id="trvStayQ" type="search" placeholder="Look for a place or a town" autocomplete="off"
+      aria-label="Look for a place you have stayed" value="${esc(TRV_STAYED_Q)}"></div>
+    <div class="rtlist" id="trvStayedList">${trvStayedRows(all)}</div></details>`;
+}
+function trvStayedWire(){
+  const box=$('trvStayed'); if(!box) return;
+  box.ontoggle=()=>{ TRV_STAYED_OPEN=box.open; };
+  const q=$('trvStayQ');
+  if(q) q.oninput=()=>{ TRV_STAYED_Q=q.value; $('trvStayedList').innerHTML=trvStayedRows(trvStayedList()); trvStayedWire(); };
+  box.querySelectorAll('[data-trvstayed]').forEach(b=>{
+    b.onclick=()=>trvGoStay(Number(b.dataset.trvstayed),true);
+    b.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); b.click(); } };
+  });
+}
+// A stay's trip opened from elsewhere (the list above, a contact's card),
+// and the stay itself if asked.
+async function trvGoStay(id,form){
+  if(!TRV_LOADED) await trvLoad();
+  const s=TRV_STAYS.find(x=>x.id===id);
+  if(!s||!TRV_TRIPS.some(t=>t.id===s.trip_id)){ toast('That stay has gone'); return; }
+  trvOpen(s.trip_id);
+  if(form) trvStayForm(s);
+}
+// On a contact's card: when you stayed there, each one opening its trip.
+async function trvStayedHere(cid){
+  let r; try{ r=await sb.from('trip_stays').select('*').eq('contact_id',cid); }catch(e){ return; }
+  const box=$('detStayed');
+  if(!r||r.error||!box||!CURRENT||CURRENT.id!==cid) return;
+  const ss=(r.data||[]).sort(trvBy); if(!ss.length) return;
+  box.innerHTML=`<p class="detsub detstayhd">&#128719;&#65039; Stayed here</p>${ss.map(s=>{
+    const soon=s.starts_at&&new Date(s.starts_at).getTime()>Date.now();
+    const said=[trvStayDates(s,true)||'No dates yet', trvNightsSaid(trvNights(s)), s.room?'room '+s.room:'', soon?'coming up':''].filter(Boolean).join(' · ');
+    return `<button type="button" class="lnkback detstay" data-detstay="${s.id}">${esc(said)}</button>`; }).join('')}`;
+  box.querySelectorAll('[data-detstay]').forEach(b=>b.onclick=()=>trvGoStay(Number(b.dataset.detstay),false));
+}
+
+/* ---------- A stay's form ---------- */
+// The time zone at first: where the trip's journeys arrive before check-in,
+// else its first arrival, else here, until the place is found on the map.
+function trvStayTzGuess(tid){
+  const ls=trvLegsOf(tid).filter(l=>l.arr_tz||l.dep_tz), ss=trvStaysOf(tid).filter(s=>s.tz);
+  const last=ss.slice(-1)[0]; if(last) return last.tz;
+  const l=ls[0]; return l?(l.arr_tz||l.dep_tz):TRV_HERE;
+}
+// The month the date picker opens on: check-out opens on check-in; a new
+// stay on where the last one ended, or the trip's first arrival.
+function trvStayNear(n,f){
+  let k='';
+  if(n==='out_local') k=f.elements.in_local.value;
+  if(!k){ const s=trvStaysOf(TRV_CUR).filter(x=>x.out_local).slice(-1)[0], l=trvLegsOf(TRV_CUR)[0];
+    k=(s&&s.out_local)||(l&&(l.arr_local||l.dep_local))||''; }
+  const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(k); return m?new Date(+m[1],+m[2]-1,+m[3]):null;
+}
+function trvStayForm(s){
+  if(TRV_CUR==null) return;
+  if(TRV_STAYS_WHY==='notset'){ toast('Somewhere to stay needs the step 81 file run in Supabase first'); return; }
+  TRV_SEDIT=s||null;
+  const p=s||{}, mine=s?TRV_REVIEWS.find(r=>r.stay_id===s.id&&r.user_id===ME.id):null;
+  const others=s?trvReviewsOf(s.id).filter(r=>r.user_id!==ME.id&&(r.stars||r.words||r.again)):[];
+  const lastCur=(()=>{ try{ return localStorage.getItem('trvCur')||''; }catch(e){ return ''; } })();
+  TRV_SFORM={kind:p.kind||'hotel', contact_id:p.contact_id||null, lat:p.lat??null, lng:p.lng??null, pinned:false,
+    looked:p.lat!=null?String(p.address||p.place||'').trim():null, tz:p.tz||trvStayTzGuess(TRV_CUR), tzSet:!!p.tz,
+    paid:p.paid??null, stars:(mine&&mine.stars)||0, again:(mine&&mine.again)||''};
+  const F=TRV_SFORM, cur=p.currency||lastCur||'GBP';
+  const remind=s?(p.remind_mins==null?'':String(p.remind_mins)):'180';
+  const v=k=>esc(p[k]??'');
+  $('trvStayTitle').textContent=s?'Change stay':'Somewhere to stay';
+  $('trvStayBody').innerHTML=`<form id="trvStayForm" onsubmit="return false">
+    <fieldset><legend>Where</legend>
+      <div class="pickrow trvhowpick">${TRV_STAY_KINDS.map(([k,i,t])=>
+        `<button type="button" data-trvkind="${k}" aria-pressed="${k===F.kind}">${i} ${t}</button>`).join('')}</div>
+      <label>Name<input name="place" value="${v('place')}" placeholder="e.g. Seaview Motel" autocomplete="off" autocapitalize="words"></label>
+      <p class="coords trvwhofrom trvstayfrom" id="trvStayFrom"></p>
+      <label>Phone<input name="phone" type="tel" value="${v('phone')}" autocomplete="off"></label>
+      <div class="trvplace"><label>Address<input name="address" value="${v('address')}" placeholder="e.g. 12 Marine Parade, Gisborne" autocomplete="off"></label>
+        <button type="button" class="btn trvpin" id="trvStayPin" aria-label="Put where it is on a map">&#128205; Map</button></div>
+      <p class="coords trvfound" id="trvStaySaid">${p.lat!=null?'On the map.':''}</p>
+      <p class="coords trvstaygo"><a id="trvStayCall">Call</a><a id="trvStayDir" target="_blank" rel="noopener">Directions</a></p>
+    </fieldset>
+    <fieldset><legend>When</legend>
+      <label>Check in<input name="in_local" value="${v('in_local')}"></label>
+      <label>Check out<input name="out_local" value="${v('out_local')}"></label>
+      <p class="coords trvtz">The local time there: <button type="button" class="lnkback" id="trvStayTz"></button></p>
+      <p class="coords trvtook" id="trvStayNights" aria-live="polite"></p>
+    </fieldset>
+    <fieldset><legend>Booking</legend>
+      <div class="rcpnums"><label>Room<input name="room" value="${v('room')}"${NOFIX}></label>
+        <label>Booking reference<input name="booking_ref" value="${v('booking_ref')}"${NOFIX}></label></div>
+      <div class="rcpnums"><label>Cost<input name="cost" value="${p.cost!=null&&p.cost!==''?esc(Number(p.cost).toFixed(2)):''}"
+          inputmode="decimal" placeholder="0.00"></label>
+        <label class="trvcur">Currency<select name="currency">${[...new Set([cur,...TRV_CURS])].map(c=>
+          `<option value="${esc(c)}" ${c===cur?'selected':''}>${esc(c)}</option>`).join('')}</select></label></div>
+      <div class="pickrow trvpick2" role="group" aria-label="Paid or not">
+        <button type="button" data-trvpaid="yes">Paid already</button><button type="button" data-trvpaid="no">Pay there</button></div>
+      <label>Notes<textarea name="notes" rows="3">${v('notes')}</textarea></label>
+    </fieldset>
+    <fieldset><legend>Calendar</legend>
+      <div class="checks"><label><input type="checkbox" name="in_calendar" ${p.in_calendar===false?'':'checked'}>
+        Put it in the Calendar</label></div>
+      <label>Reminder<select name="remind_mins">${TRV_REMIND.map(([k,t])=>
+        `<option value="${k}" ${k===remind?'selected':''}>${t.replace(/ before$/,' before check-in')}</option>`).join('')}</select></label>
+      <p class="coords">A stay coming up goes in the Calendar as one entry from check-in to check-out, with this
+        reminder, for everyone who can see the trip. Change it here rather than in the Calendar.</p>
+    </fieldset>
+    <fieldset><legend>Afterwards</legend>
+      <p class="coords trvrevhd">Your stars</p>
+      <div class="trvstars" id="trvStars" role="group" aria-label="Your stars"></div>
+      <label>Your review<textarea name="words" rows="3" placeholder="What was it like?">${esc((mine&&mine.words)||'')}</textarea></label>
+      <p class="coords trvrevhd">Would you go back?</p>
+      <div class="pickrow trvpick2" id="trvAgain" role="group" aria-label="Would you go back?">${[['yes','Yes'],['maybe','Maybe'],['no','No']]
+        .map(([k,t])=>`<button type="button" data-trvagain="${k}">${t}</button>`).join('')}</div>
+      ${others.length?`<p class="coords trvrevhd">Everyone else</p><ul class="trvothers">${others.map(r=>`<li><strong>${esc(whoWrote(r.user_id))}</strong>
+        ${esc([trvStars(r.stars),r.again?TRV_AGAIN[r.again]:''].filter(Boolean).join(', '))}${r.words?`<span class="trvnote">${esc(r.words)}</span>`:''}</li>`).join('')}</ul>`:''}
+      <p class="coords">Your own: everyone who can see the trip gives theirs, and sees each other&rsquo;s.</p>
+    </fieldset>
+    ${s?'<button type="button" class="btn danger" id="trvDelStay">Delete this stay</button>':''}
+  </form>`;
+  const f=$('trvStayForm');
+  useWhenPicker(f,['in_local','out_local'],{at:{in_local:[14,0], out_local:[10,0]}, near:n=>trvStayNear(n,f)});
+  f.querySelectorAll('[data-trvkind]').forEach(b=>b.onclick=()=>{ F.kind=b.dataset.trvkind;
+    f.querySelectorAll('[data-trvkind]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); });
+  f.querySelectorAll('[data-trvpaid]').forEach(b=>b.onclick=()=>{ const y=b.dataset.trvpaid==='yes';
+    F.paid=F.paid===y?null:y; trvStayChips(); });
+  f.querySelectorAll('[data-trvagain]').forEach(b=>b.onclick=()=>{ F.again=F.again===b.dataset.trvagain?'':b.dataset.trvagain; trvStayChips(); });
+  f.elements.address.onchange=()=>trvStayLook();
+  f.elements.place.onchange=()=>{ if(!f.elements.address.value.trim()) trvStayLook(); };
+  ['phone','address'].forEach(n=>f.elements[n].addEventListener('input',trvStayLinks));
+  ['in_local','out_local'].forEach(n=>['input','change'].forEach(t=>f.elements[n].addEventListener(t,trvStayPaintNights)));
+  $('trvStayTz').onclick=trvStayPickZone;
+  $('trvStayPin').onclick=()=>{
+    const nb=[...trvStaysOf(TRV_CUR).filter(trvStayOnMap), ...trvLegsOf(TRV_CUR).filter(l=>l.to_lat!=null).map(l=>({lat:+l.to_lat, lng:+l.to_lng}))].pop()||null;
+    trvPinOpen('stay',{form:F, title:'Where it is', near:nb,
+      at:F.lat!=null?{lat:F.lat, lng:F.lng, name:f.elements.place.value.trim()}:null,
+      live:()=>TRV_SFORM===F&&$('trvStayForm')===f, put:trvStayPut}); };
+  if(s) $('trvDelStay').onclick=trvDelStay;
+  trvStayFromPaint(); trvStayLinks(); trvStayTzPaint(); trvStayPaintNights(); trvStayChips();
+  showSheet('trvStay'); $('trvStayBody').scrollTop=0; lockBackground();
+  // Somewhere written down but not yet on the map is looked for now.
+  if(s&&p.lat==null&&(p.address||p.place)) trvStayLook();
+}
+// The chips and stars, as they are now.
+function trvStayChips(){
+  const f=$('trvStayForm'), F=TRV_SFORM; if(!f||!F) return;
+  f.querySelectorAll('[data-trvpaid]').forEach(b=>b.setAttribute('aria-pressed',String(F.paid===(b.dataset.trvpaid==='yes'))));
+  f.querySelectorAll('[data-trvagain]').forEach(b=>b.setAttribute('aria-pressed',String(F.again===b.dataset.trvagain)));
+  const st=$('trvStars');
+  st.innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-trvstar="${n}" aria-pressed="${n<=F.stars}"
+    aria-label="${n} star${n===1?'':'s'}">${n<=F.stars?'★':'☆'}</button>`).join('');
+  st.querySelectorAll('[data-trvstar]').forEach(b=>b.onclick=()=>{ const n=Number(b.dataset.trvstar);
+    F.stars=F.stars===n?0:n; trvStayChips(); });          // the same star again takes them off
+}
+// Where it came from in Contacts, or a button to choose it there.
+function trvStayFromPaint(){
+  const box=$('trvStayFrom'), F=TRV_SFORM; if(!box||!F) return;
+  const c=F.contact_id?CONTACTS.find(x=>x.id===F.contact_id):null;
+  box.innerHTML=F.contact_id
+    ? `From Contacts${c?`: <button type="button" class="lnkback" id="trvStayCard">${esc(fullName(c))}</button>`:''}
+       <button type="button" class="lnkback" id="trvStayPick">Choose another</button>
+       <button type="button" class="lnkback" id="trvStayUnlink">Not from Contacts</button>`
+    : '<button type="button" class="lnkback" id="trvStayPick">+ Choose from Contacts</button>';
+  $('trvStayPick').onclick=trvStayPickContact;
+  if($('trvStayUnlink')) $('trvStayUnlink').onclick=()=>{ F.contact_id=null; trvStayFromPaint(); };
+  if($('trvStayCard')) $('trvStayCard').onclick=()=>openDetail(c.id);
+}
+async function trvStayPickContact(){
+  const f=$('trvStayForm'), F=TRV_SFORM; if(!f||!F) return;
+  let v=await pickContact('Where are you staying?', F.contact_id||null, true);
+  if(v==='new') v=await stfNewContact($('trvStay'));
+  if(v===undefined||F!==TRV_SFORM||$('trvStayForm')!==f) return;
+  if(v===null){ F.contact_id=null; trvStayFromPaint(); return; }
+  const c=CONTACTS.find(x=>x.id===v); if(!c) return;
+  F.contact_id=c.id;
+  const nm=fullName(c); if(nm&&nm!=='(no name)') f.elements.place.value=nm;
+  const ph=(arr(c.phones).find(x=>x&&x.value)||{}).value||c.phone||c.mobile||'';
+  if(ph) f.elements.phone.value=ph;
+  const ad=[c.address,c.address_2,c.town,c.postcode,c.country].map(x=>String(x||'').trim()).filter(Boolean).join(', ');
+  if(ad) f.elements.address.value=ad;
+  trvStayFromPaint();
+  if(c.latitude!=null&&c.longitude!=null&&c.latitude!==''&&isFinite(+c.latitude)&&isFinite(+c.longitude)){
+    Object.assign(F,{lat:+c.latitude, lng:+c.longitude, pinned:true});
+    $('trvStaySaid').textContent='On the map where it is in Contacts.';
+    trvStayLinks();
+    if(!F.tzSet){ const g=await trvReverse(F.lat,F.lng,3); if(g&&F===TRV_SFORM) trvStayZone(g.cc); }
+  } else { Object.assign(F,{lat:null, lng:null, pinned:false, looked:null}); trvStayLinks(); trvStayLook(); }
+}
+// Found on OpenStreetMap from its address, or its name with no address.
+async function trvStayLook(){
+  const f=$('trvStayForm'), F=TRV_SFORM; if(!f||!F) return;
+  const said=$('trvStaySaid');
+  const q=f.elements.address.value.trim()||f.elements.place.value.trim();
+  if(F.pinned&&F.lat!=null) return;
+  if(!q){ Object.assign(F,{lat:null, lng:null, looked:null}); said.textContent=''; trvStayLinks(); return; }
+  if(q===F.looked&&F.lat!=null) return;
+  said.textContent='Finding it on the map…';
+  const g=await trvFind(q);
+  if(F!==TRV_SFORM||$('trvStayForm')!==f||(f.elements.address.value.trim()||f.elements.place.value.trim())!==q) return;
+  F.looked=q;
+  if(!g){ Object.assign(F,{lat:null, lng:null});
+    said.textContent=g===false?'Not found on the map. A fuller address may find it, or tap Map to put a pin on it.'
+      :'Could not look it up just now. It is tried again when you save.';
+    if(g!==false) F.looked=null;
+    trvStayLinks(); return; }
+  Object.assign(F,{lat:g.lat, lng:g.lng});
+  said.textContent='Found: '+g.said;
+  trvStayZone(g.cc); trvStayLinks();
+}
+function trvStayZone(cc){
+  const F=TRV_SFORM; if(!F||F.tzSet||F.lat==null) return;
+  const z=trvZoneAt(cc,F.lat,F.lng); if(z){ F.tz=z; trvStayTzPaint(); }
+}
+// Put on the map with a pin: that spot stays, whatever it is called.
+function trvStayPut(name,lat,lng,cc){
+  const f=$('trvStayForm'), F=TRV_SFORM; if(!f||!F) return;
+  Object.assign(F,{lat:Math.round(lat*1e5)/1e5, lng:Math.round(lng*1e5)/1e5, pinned:true});
+  if(!f.elements.place.value.trim()) f.elements.place.value=name;
+  $('trvStaySaid').textContent='On the map where you put the pin.';
+  trvStayZone(cc); trvStayLinks();
+}
+// Call, and directions in the maps app, once there is a number or a place.
+function trvStayLinks(){
+  const f=$('trvStayForm'), F=TRV_SFORM; if(!f||!F) return;
+  const ph=tidyNum(f.elements.phone.value), a=$('trvStayCall'), d=$('trvStayDir');
+  const dest=F.lat!=null?F.lat+','+F.lng:f.elements.address.value.trim();
+  a.hidden=!ph; if(ph) a.href='tel:'+ph;
+  d.hidden=!dest; if(dest) d.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(dest);
+  a.parentNode.hidden=!ph&&!dest;
+}
+function trvStayTzPaint(){ const b=$('trvStayTz'); if(b&&TRV_SFORM) b.textContent=trvZoneName(TRV_SFORM.tz); }
+function trvStayPickZone(){
+  const b=$('trvStayTz'), F=TRV_SFORM; if(!b||!F) return;
+  const s=document.createElement('select');
+  s.className='trvtzpick'; s.setAttribute('aria-label','The time zone where you are staying');
+  s.innerHTML=trvZoneList().map(z=>`<option value="${esc(z)}" ${z===F.tz?'selected':''}>${esc(z.replace(/_/g,' '))}</option>`).join('');
+  b.replaceWith(s);
+  s.onchange=()=>{ F.tz=s.value; F.tzSet=true; };
+  s.onblur=()=>{ const nb=document.createElement('button'); nb.type='button'; nb.className='lnkback'; nb.id='trvStayTz';
+    nb.onclick=trvStayPickZone; s.replaceWith(nb); trvStayTzPaint(); };
+  try{ s.focus(); }catch(e){}
+}
+function trvStayPaintNights(){
+  const f=$('trvStayForm'), out=$('trvStayNights'); if(!f||!out) return;
+  const a=f.elements.in_local.value, b=f.elements.out_local.value, n=trvDayGap(a,b), bad=!!(a&&b&&b<a);
+  out.classList.toggle('trvwarn',bad);
+  out.textContent=bad?'Check out is before check in. Check the dates.':n==null?'':n===0?'In and out the same day.'
+    :n+(n===1?' night.':' nights.');
+}
+function trvShutStay(){
+  if(TRV_PIN) TRV_PIN.shut();
+  $('trvStay').classList.add('hidden'); TRV_SEDIT=null; TRV_SFORM=null; lockBackground();
+}
+async function trvSaveStay(){
+  const f=$('trvStayForm'), F=TRV_SFORM; if(!f||!F||TRV_SSAVING) return;
+  const g=n=>String(f.elements[n].value||'').trim();
+  if(!g('place')&&!g('address')){ toast('Say where you’re staying'); f.elements.place.focus(); return; }
+  const costS=g('cost').replace(/[£$€,\s]/g,''), cost=costS===''?null:Number(costS);
+  if(costS!==''&&!isFinite(cost)){ toast('The cost needs to be a number'); f.elements.cost.focus(); return; }
+  const inL=g('in_local'), outL=g('out_local');
+  if(inL&&outL&&outL<inL&&!confirm('Check out is before check in.\n\nSave it anyway?')) return;
+  TRV_SSAVING=true; $('trvStaySave').disabled=true;
+  try{
+    if(F.lat==null&&(g('address')||g('place'))){ F.looked=null; await trvStayLook(); }
+    if(F!==TRV_SFORM||$('trvStayForm')!==f) return;
+    const z=F.tz||TRV_HERE;
+    const row={kind:F.kind, place:g('place'), contact_id:F.contact_id||null, phone:g('phone')||null, address:g('address')||null,
+      lat:F.lat, lng:F.lng, tz:z, in_local:inL||null, out_local:outL||null,
+      starts_at:inL?trvUtc(inL,z):(outL?trvUtc(outL,z):null), ends_at:outL?trvUtc(outL,z):null,
+      room:g('room')||null, booking_ref:g('booking_ref')||null,
+      cost, currency:cost==null?null:(f.elements.currency.value||'GBP'), paid:F.paid,
+      notes:g('notes')||null, in_calendar:f.elements.in_calendar.checked,
+      remind_mins:f.elements.remind_mins.value===''?null:Number(f.elements.remind_mins.value)};
+    const was=TRV_SEDIT;
+    let id=was&&was.id, error;
+    if(was) ({error}=await sb.from('trip_stays').update(row).eq('id',was.id));
+    else{ const r=await sb.from('trip_stays').insert({...row, trip_id:TRV_CUR, created_by:ME.id}).select().single();
+      error=r.error; id=r.data&&r.data.id; }
+    if(error||!id){ console.error(error);
+      toast(trvMissing(error)?'Somewhere to stay needs the step 81 file run in Supabase first':'Could not save it'); return; }
+    // Your own review, saved only when it has changed.
+    const words=g('words'), had=TRV_REVIEWS.find(r=>r.stay_id===id&&r.user_id===ME.id);
+    let rerr=null;
+    if(!F.stars&&!words&&!F.again){ if(had) ({error:rerr}=await sb.from('trip_stay_reviews').delete().eq('id',had.id)); }
+    else if(!had||(had.stars||0)!==F.stars||(had.words||'')!==words||(had.again||'')!==F.again)
+      ({error:rerr}=await sb.from('trip_stay_reviews').upsert({stay_id:id, user_id:ME.id, stars:F.stars||null,
+        words:words||null, again:F.again||null, updated_at:new Date().toISOString()},{onConflict:'stay_id,user_id'}));
+    if(rerr) console.error(rerr);
+    if(row.currency) try{ localStorage.setItem('trvCur',row.currency); }catch(e){}
+    trvShutStay(); await trvLoad(); renderTrvTrip();
+    const cal=row.in_calendar&&row.starts_at&&(was?!!was.item_id||!trvStayOver(row):!trvStayOver(row));
+    toast(rerr?'Saved, but not your review: try it again':cal?'Saved, and in the Calendar':'Saved');
+    trvCalendarAgain();
+  }finally{
+    TRV_SSAVING=false; const b=$('trvStaySave'); if(b) b.disabled=false;
+  }
+}
+async function trvDelStay(){
+  const s=TRV_SEDIT; if(!s) return;
+  const rs=trvReviewsOf(s.id).length;
+  if(!confirm('Delete this stay'+(s.place?' at '+s.place:'')+'?'
+    +(s.item_id?'\n\nIts Calendar entry goes too.':'')
+    +(rs?'\n\n'+(rs===1?'The review of it goes':'The '+rs+' reviews of it go')+' too.':'')
+    +'\n\nThis cannot be undone.')) return;
+  const {error}=await sb.from('trip_stays').delete().eq('id',s.id);
+  if(error){ toast('Could not delete it'); console.error(error); return; }
+  trvShutStay(); await trvLoad(); renderTrvTrip(); toast('Stay deleted');
+  trvCalendarAgain();
+}
+// In the Daily Log: each day from check-in to check-out.
+function trvLogStays(day){
+  return TRV_STAYS.filter(s=>{ const a=String(s.in_local||'').slice(0,10), b=String(s.out_local||s.in_local||'').slice(0,10);
+    return a&&a<=day&&day<=b; }).sort(trvBy);
+}
+function trvLogStayRow(s,day){
+  const t=TRV_TRIPS.find(x=>x.id===s.trip_id), k=trvKind(s.kind), n=trvNights(s);
+  const a=String(s.in_local||'').slice(0,10), b=String(s.out_local||'').slice(0,10);
+  const time=x=>String(x||'').length>10?' '+String(x).slice(11,16):'';
+  const when=day===a?'Check in'+(time(s.in_local)||' today'):day===b?'Check out'+(time(s.out_local)||' today')
+    :n?'Night '+(trvDayGap(a,day)+1)+' of '+n:'';
+  const said=[when, t?t.name:''].filter(Boolean).join(' · ');
+  return `<div class="item chkrow trvleg trvstay" role="button" tabindex="0" data-trvgo="${s.trip_id}">
+    <span class="trvhow" aria-hidden="true" style="background:${TRV_STAY_COLOUR}">${k[1]}</span>
+    <div class="mid"><span class="t">${esc((s.place?'Staying at '+s.place:'Somewhere to stay')+(s.room?', room '+s.room:''))}</span>${
+      said?`<span class="w">${esc(said)}</span>`:''}</div>
+    <span class="chkchev" aria-hidden="true">&rsaquo;</span></div>`;
+}
+
 $('trvAdd').onclick=trvNewTrip;
 $('trvTripBack').onclick=trvBack;
 $('trvTripName').onclick=trvRename;
 $('trvLegCancel').onclick=trvShutLeg;
 $('trvLegSave').onclick=trvSaveLeg;
+$('trvStayCancel').onclick=trvShutStay;
+$('trvStaySave').onclick=trvSaveStay;
 
 /* ---------- In the Daily Log ---------- */
 // The journeys on a day, leaving or arriving, by the local date there. Only
@@ -18307,9 +18805,9 @@ $('trvLegSave').onclick=trvSaveLeg;
 function trvLogHtml(day){
   if(!TRV_LOADED||!logIsMine()) return '';
   const on=k=>String(k||'').slice(0,10)===day;
-  const ls=TRV_LEGS.filter(l=>on(l.dep_local)||on(l.arr_local)).sort(trvBy);
-  if(!ls.length) return '';
-  return `<div class="card trvlog"><h3>Travelling</h3>${ls.map(l=>{
+  const ls=TRV_LEGS.filter(l=>on(l.dep_local)||on(l.arr_local)).sort(trvBy), ss=trvLogStays(day);
+  if(!ls.length&&!ss.length) return '';
+  return `<div class="card trvlog"><h3>${ls.length?'Travelling':'Staying'}</h3>${ls.map(l=>{
     const t=TRV_TRIPS.find(x=>x.id===l.trip_id), h=trvHow(l.how);
     const times=[on(l.dep_local)&&String(l.dep_local).length>10?'leaves '+String(l.dep_local).slice(11,16):'',
       on(l.arr_local)&&String(l.arr_local).length>10?'arrives '+String(l.arr_local).slice(11,16):''].filter(Boolean).join(', ');
@@ -18317,7 +18815,7 @@ function trvLogHtml(day){
     return `<div class="item chkrow trvleg" role="button" tabindex="0" data-trvgo="${l.trip_id}">
       <span class="trvhow" aria-hidden="true" style="background:${TRV_COLOUR[l.how]||'#5F5F5F'}">${h[1]}</span>
       <div class="mid"><span class="t">${esc(trvRoute(l)||h[2])}</span>${said?`<span class="w">${esc(said)}</span>`:''}</div>
-      <span class="chkchev" aria-hidden="true">&rsaquo;</span></div>`; }).join('')}</div>`;
+      <span class="chkchev" aria-hidden="true">&rsaquo;</span></div>`; }).join('')}${ss.map(x=>trvLogStayRow(x,day)).join('')}</div>`;
 }
 function trvLogWire(){
   $('logBody').querySelectorAll('[data-trvgo]').forEach(b=>{
@@ -28047,7 +28545,7 @@ function shade(hex,amt){
 // Which screens wear a tile's colour. Clearing them first means a tile you
 // took off the home screen hands its screen back to the colour scheme.
 const TILE_SKIN={contacts:['app'], log:['log','logEd'], diary:['diary','itemEd','rtEd'],
-  shop:['shop'], lists:['lists','chkList'], travel:['travel','trvTrip','trvLeg'], clocks:['clocks'], where:['where'], io:['io'], offers:['offers'],
+  shop:['shop'], lists:['lists','chkList'], travel:['travel','trvTrip','trvLeg','trvStay'], clocks:['clocks'], where:['where'], io:['io'], offers:['offers'],
   chats:['chats','chat'], money:['money','moneyEd','recon','moneyImp','pairs','reports'],
   settings:['settings'], pick:['app'], jig:['jig','jigPlay'], games:['games','gmRes','lkPlay','pdPlay','cgPlay','bgPlay'],
   recipes:['recipes','recipe','recipeEd','ideas','cook','weekMenu'], stuff:['stuff','stuffView','stuffEd'],
@@ -28406,7 +28904,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.21.1';
+const APP_VERSION='2026.12.21.2';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){
@@ -29607,6 +30105,8 @@ union all select 'trips',                count(*), coalesce(jsonb_agg(t), '[]') 
 union all select 'trip_legs',            count(*), coalesce(jsonb_agg(t), '[]') from trip_legs t
 union all select 'trip_shares',          count(*), coalesce(jsonb_agg(t), '[]') from trip_shares t
 union all select 'trip_files',           count(*), coalesce(jsonb_agg(t), '[]') from trip_files t
+union all select 'trip_stays',           count(*), coalesce(jsonb_agg(t), '[]') from trip_stays t
+union all select 'trip_stay_reviews',    count(*), coalesce(jsonb_agg(t), '[]') from trip_stay_reviews t
 union all select 'wishes',               count(*), coalesce(jsonb_agg(t), '[]') from wishes t
 -- URL Links
 union all select 'url_links',            count(*), coalesce(jsonb_agg(t), '[]') from url_links t
@@ -35652,7 +36152,7 @@ const AREA_SHUT={
   diary:()=>$('diary').classList.add('hidden'),
   shop: ()=>$('shop').classList.add('hidden'),
   lists:()=>{ CHK_CUR=null; ['lists','chkList'].forEach(id=>$(id).classList.add('hidden')); },
-  travel:()=>{ TRV_CUR=null; trvKillMaps(); if(TRV_PIN) TRV_PIN.shut(); ['travel','trvTrip','trvLeg'].forEach(id=>$(id).classList.add('hidden')); },
+  travel:()=>{ TRV_CUR=null; trvKillMaps(); if(TRV_PIN) TRV_PIN.shut(); ['travel','trvTrip','trvLeg','trvStay'].forEach(id=>$(id).classList.add('hidden')); },
   clocks:()=>{ clkStop(); $('clocks').classList.add('hidden'); },
   wish: ()=>{ if(DPH&&DPH.box==='wPics') dphCancel(); $('wish').classList.add('hidden'); },
   links:()=>$('links').classList.add('hidden'),

@@ -173,8 +173,9 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|
 
   console.log('\nThe version');
   const vj = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
-  const V = vj.history[0];
-  ok('2026.12.21.1 is the newest in version.json, and the page is the same', vj.version === '2026.12.21.1' && V.version === vj.version
+  // The page has moved on since (2026.12.21.2, somewhere to stay), so find 2026.12.21.1 in the history.
+  const V = vj.history.find(h => h.version === '2026.12.21.1') || { changes: [] };
+  ok('2026.12.21.1 is in version.json, after the newest', V.version === '2026.12.21.1' && vj.history[0].version === vj.version
     && await ev(() => APP_VERSION) === vj.version);
   ok('  three lines for What’s new, one for each change', V.changes.length === 3 && /^Diary:/.test(V.changes[0]) && /^Time zones:/.test(V.changes[1])
     && /^Travel:/.test(V.changes[2]));

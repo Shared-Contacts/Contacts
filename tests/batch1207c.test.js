@@ -265,7 +265,7 @@ const PLACES = {
   console.log('\nSharing');
   await p.click('#trvSoon [data-trvopen="803"]'); await settle(500);
   ok('a trip Sandra shared: no Rename, and says whose it is', await ev(() => $('trvTripName').hidden)
-    && /Sandra shared this trip with you. You can add journeys and change them./.test(await text('#trvTripBody')));
+    && /Sandra shared this trip with you. You can add journeys and places to stay, and change them\./.test(await text('#trvTripBody')));
   await p.click('#trvTripBack'); await settle(300);
   const nz = (await store()).trips.find(t => t.name === 'New Zealand at Christmas').id;
   await p.click(`[data-trvopen="${nz}"]`); await settle(500);

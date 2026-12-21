@@ -2161,6 +2161,19 @@ label.rcping input{display:inline-block;width:22px;height:22px;margin:1px 0 0;fl
 .trvtzpick{width:auto;max-width:100%;display:inline-block;padding:6px 8px;font-size:15px}
 .rcpnums label.trvcur{flex:0 0 36%}
 .rcpnums label.trvppl{flex:0 0 26%}
+/* Travel: a row per person with their seat (ML526) */
+.trvpaxhd{display:flex;gap:8px;margin:12px 48px 4px 0;font-size:15px;color:var(--muted)}
+.trvpaxhd span:first-child{flex:1 1 auto}
+.trvpaxhd span:last-child{flex:0 0 86px}
+.trvpax{display:flex;gap:8px;align-items:center;margin:0 0 8px}
+.trvpax input{display:block;padding:11px 12px;border:1.5px solid var(--rule);border-radius:8px;background:#fff;min-width:0}
+.trvpax input:focus{border-color:var(--hull);outline:none}
+.trvpax input[data-paxname]{flex:1 1 0;width:0}
+.trvpax input[data-paxseat]{flex:0 0 86px;width:86px}
+.trvpaxx{flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--rule);
+  background:var(--paper);color:var(--muted);font-size:22px;line-height:1;padding:0}
+.trvwhofrom:has(#trvPaxAdd){display:flex;flex-wrap:wrap;gap:2px 20px}
+.trvpaxn{margin:4px 0 4px}
 /* Travel: the travel time, the map picker and the files (ML506-ML509) */
 .trvtook{margin:-4px 0 12px}
 .trvtook:empty{display:none}
@@ -2186,6 +2199,10 @@ label.rcping input{display:inline-block;width:22px;height:22px;margin:1px 0 0;fl
 .clkmapcard{padding:10px 10px 2px}
 .clkmap{border-radius:10px;overflow:hidden;background:#AAD3DF;margin:0 0 6px;height:190px}
 .clkmapcard .coords{margin:2px 2px 8px}
+.clkkey{list-style:none;margin:0 2px 8px;padding:0;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--muted)}
+.clkkey li{display:flex;align-items:center;gap:6px}
+.clkkey i{display:inline-block;width:18px;height:3px;border-radius:2px;flex:0 0 auto}
+.clkkey i.grid{height:1px;background:#3C3C3C;opacity:.5}
 .clkrow{align-items:center;gap:10px}
 .clkrow .mid .w{display:block}
 .clknow{flex:0 0 auto;text-align:right}
@@ -6713,11 +6730,14 @@ function openHelp(where){
   <strong>Leaves</strong> and <strong>Arrives</strong> are the local time at each
   place, as on your ticket; tap the time zone under one to change it. The travel time
   shows underneath, going by the time zone at each end. Add the flight or train
-  number, the seats, how many people are travelling and who (<strong>Add someone from
-  Contacts</strong> adds a name for you), the booking reference, the cost and any
-  notes. A new journey starts where the last one finished,
-  with the same people, and <strong>Add the way back</strong> fills in the return.
-  The seats and who is travelling show in the Calendar entry too.</p>
+  number, then each person travelling on a line of their own, with their seat beside
+  them: <strong>Add someone from Contacts</strong> puts a name in for you,
+  <strong>Add someone else</strong> gives an empty line to type in, and &times; takes
+  someone off. The number of people counts itself. Then the booking reference, the
+  cost and any notes. A new journey starts where the last one finished,
+  with the same people (their seats left to fill in), and <strong>Add the way
+  back</strong> fills in the return. The seats and who is travelling show on the
+  journey and in its Calendar entry.</p>
   <p>The map at the top of a trip draws each journey from place to place, through its
   stops: straight lines, curved for flights. They don&rsquo;t follow the real roads,
   railways or canals. Tap + or &minus; on the map to move about in it.
@@ -6753,6 +6773,12 @@ function openHelp(where){
   on the map to zoom in; then it can be moved about. <strong>&minus;</strong> takes it
   back out to the whole world. Your places are listed in order of their time, the
   earliest first.</p>
+  <p>The lines on the map: the Equator in red, the Tropics of Cancer and Capricorn in
+  gold, the Arctic and Antarctic Circles in blue, the Greenwich line (0&deg;) in green,
+  and the date line in purple along the left and right edges (it is taken as
+  180&deg;; the real one bends round some islands). The faint lines are every
+  15&deg;, and each 15&deg; across is an hour of time. The key under the map says
+  which is which.</p>
 
   <h4 id="h-messages">Messages</h4>
   <p>Conversations inside the app, between the people who have an account here.
@@ -8177,7 +8203,15 @@ let ITEMS=[], ITEM_SHARES=[], DIARY_DONE=false, EDIT_ITEM=null, ITEM_KIND='todo'
 let ROUTINES=[];
 let DIARY_VIEW='list', DIARY_DAY=null;
 let DIARY_SHOWN=null;   // the view last drawn, so drawing it again keeps its place (ML376)
-let DIARY_MONTH=new Date().toISOString().slice(0,7);
+let DIARY_MONTH=monthKeyNow();
+// A month as 'YYYY-MM', worked out from the phone's own calendar, never world
+// time: in New Zealand summer time noon on the 1st is still the day before in
+// world time, so the arrows stuck from September to March (ML522).
+function monthKeyNow(){ const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function monthShift(ym,n){
+  const k=Number(ym.slice(0,4))*12+Number(ym.slice(5,7))-1+Number(n);
+  return Math.floor(k/12)+'-'+String(k%12+1).padStart(2,'0'); }
 try{ DIARY_VIEW=localStorage.getItem('dview')||'list'; }catch(e){}
 
 const REMIND_CHOICES=[
@@ -8784,9 +8818,7 @@ function renderDiary(){
   $('diaryBody').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{
     DIARY_DAY=b.dataset.day; renderDiary(); });
   $('diaryBody').querySelectorAll('[data-mshift]').forEach(b=>b.onclick=()=>{
-    const d=new Date(DIARY_MONTH+'-01T12:00:00');
-    d.setMonth(d.getMonth()+Number(b.dataset.mshift));
-    DIARY_MONTH=d.toISOString().slice(0,7);
+    DIARY_MONTH=monthShift(DIARY_MONTH,b.dataset.mshift);
     DIARY_DAY=null; renderDiary(); });
   const mp=$('mPick'); if(mp) mp.onclick=diaryMonthPick;
   $('diaryBody').querySelectorAll('[data-bdc]').forEach(b=>b.onclick=()=>openDetail(Number(b.dataset.bdc)));
@@ -11658,9 +11690,7 @@ function drawDayPick(){
   document.body.appendChild(box);
   box.onclick=ev=>{ if(ev.target===box) box.remove(); };
   box.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{
-    const d=new Date(PICK_MONTH+'-01T12:00:00');
-    d.setMonth(d.getMonth()+Number(b.dataset.pm));
-    PICK_MONTH=d.toISOString().slice(0,7); drawDayPick(); });
+    PICK_MONTH=monthShift(PICK_MONTH,b.dataset.pm); drawDayPick(); });
   box.querySelectorAll('[data-pickday]').forEach(b=>b.onclick=()=>{
     LOG_DATE=b.dataset.pickday; box.remove(); killMaps(); renderLog(); });
   $('pickClose').onclick=()=>box.remove();
@@ -17549,16 +17579,22 @@ function trvBack(){
   if(!$('travel').classList.contains('hidden')) renderTravel();
 }
 // Who is travelling: "2 people (Alex, Sam)", "1 person", or the names alone.
+// On the journey: "2 people: Alex Smith 40C, Sam Jones 40D" (ML526).
+// With seats and no names, "Seats 32A, 32B" as before.
 function trvWho(l){
-  const who=String(l.who||'').trim(), n=l.people;
-  if(n!=null&&n!=='') return n+(Number(n)===1?' person':' people')+(who?' ('+who+')':'');
-  return who;
+  const ps=trvPaxOf(l), n=ps.length; if(!n) return '';
+  const count=n+(n===1?' person':' people');
+  if(ps.some(p=>p.name))
+    return count+': '+ps.map(p=>[p.name,p.seat].filter(Boolean).join(' ')).filter(Boolean).join(', ');
+  const ss=ps.map(p=>p.seat).filter(Boolean);
+  if(!ss.length) return count;
+  return 'Seat'+(ss.length===1?' ':'s ')+ss.join(', ')+(n>ss.length?' · '+count:'');
 }
 function trvLegRow(l){
   const h=trvHow(l.how), stops=arr(l.stops).map(s=>s&&s.name).filter(Boolean), span=trvSpanSaid(l);
   const when=[l.dep_local?'Leaves '+trvWhen(l.dep_local):'', l.arr_local?(l.dep_local?'arrives ':'Arrives ')+trvWhen(l.arr_local):'']
     .filter(Boolean).join(', ');
-  const more=[stops.length?'via '+stops.join(', '):'', l.service||'', l.seats?'Seats '+l.seats:'', trvWho(l),
+  const more=[stops.length?'via '+stops.join(', '):'', l.service||'', trvWho(l),
     l.booking_ref?'Ref '+l.booking_ref:'', l.cost!=null&&l.cost!==''?trvMoney(l.cost,l.currency):''].filter(Boolean);
   return `<div class="item chkrow trvleg${trvLegOver(l)?' trvdone':''}" data-trvleg="${l.id}" role="button" tabindex="0">
     <span class="trvhow" aria-hidden="true" style="background:${TRV_COLOUR[l.how]||'#5F5F5F'}">${h[1]}</span>
@@ -17742,7 +17778,8 @@ function trvLegForm(l,preset){
   const place=(n,la,ln)=>({name:String(n||''), lat:la??null, lng:ln??null});
   TRV_FORM={how, from:place(p.from_place,p.from_lat,p.from_lng), to:place(p.to_place,p.to_lat,p.to_lng),
     stops:arr(p.stops).filter(s=>s&&s.name).map(s=>({name:s.name, lat:s.lat??null, lng:s.lng??null})),
-    depTz:p.dep_tz||TRV_HERE, arrTz:p.arr_tz||p.dep_tz||TRV_HERE, tzSet:{dep:!!l, arr:!!l}, remindSet:!!l||!!preset};
+    depTz:p.dep_tz||TRV_HERE, arrTz:p.arr_tz||p.dep_tz||TRV_HERE, tzSet:{dep:!!l, arr:!!l}, remindSet:!!l||!!preset,
+    pax:trvPaxOf(p)};
   const remind=l||preset?(p.remind_mins==null?'':String(p.remind_mins)):(how==='plane'?'180':'60');
   const cur=p.currency||lastCur||'GBP';
   const v=k=>esc(p[k]??'');
@@ -17771,12 +17808,11 @@ function trvLegForm(l,preset){
     </fieldset>
     <fieldset><legend>Booking</legend>
       <label>Flight, train or service<input name="service" value="${v('service')}" placeholder="e.g. NZ1, Air New Zealand"></label>
-      <label>Seats<input name="seats" value="${v('seats')}" placeholder="e.g. 32A, 32B"${NOFIX}></label>
-      <div class="rcpnums"><label class="trvppl">People<input name="people" value="${p.people!=null?esc(String(p.people)):''}"
-          inputmode="numeric" placeholder="1" autocomplete="off"></label>
-        <label>Who is travelling<input name="who" value="${v('who')}" placeholder="Names, with a comma between"
-          autocomplete="off" autocapitalize="words"></label></div>
-      <p class="coords trvwhofrom"><button type="button" class="lnkback" id="trvWhoPick">+ Add someone from Contacts</button></p>
+      <div class="trvpaxhd" aria-hidden="true"><span>Who is travelling</span><span>Seat</span></div>
+      <div id="trvPax"></div>
+      <p class="coords trvwhofrom"><button type="button" class="lnkback" id="trvWhoPick">+ Add someone from Contacts</button>
+        <button type="button" class="lnkback" id="trvPaxAdd">+ Add someone else</button></p>
+      <p class="coords trvpaxn" id="trvPaxN" aria-live="polite"></p>
       <label>Booking reference<input name="booking_ref" value="${v('booking_ref')}"${NOFIX}></label>
       <div class="rcpnums"><label>Cost<input name="cost" value="${p.cost!=null&&p.cost!==''?esc(Number(p.cost).toFixed(2)):''}"
           inputmode="decimal" placeholder="0.00"></label>
@@ -17808,8 +17844,10 @@ function trvLegForm(l,preset){
   f.elements.from_place.onchange=()=>trvLook('from');
   f.elements.to_place.onchange=()=>trvLook('to');
   f.elements.stops.onchange=()=>trvLookStops();
-  f.elements.who.onchange=()=>{ const n=f.elements.who.value.split(',').map(x=>x.trim()).filter(Boolean).length;
-    if(n&&!f.elements.people.value.trim()) f.elements.people.value=String(n); };
+  trvPaxPaint();
+  $('trvPaxAdd').onclick=()=>{ if(!TRV_FORM) return;
+    if(TRV_FORM.pax.length>=99){ toast('That is as many people as a journey takes'); return; }
+    TRV_FORM.pax.push({name:'', seat:''}); trvPaxPaint(TRV_FORM.pax.length-1); };
   f.querySelectorAll('[data-trvtz]').forEach(b=>b.onclick=()=>trvPickZone(b.dataset.trvtz));
   f.querySelectorAll('[data-trvpin]').forEach(b=>b.onclick=()=>trvPinOpen(b.dataset.trvpin));
   $('trvWhoPick').onclick=trvWhoPick;
@@ -17896,8 +17934,7 @@ async function trvSaveLeg(){
   if(!g('from_place')&&!g('to_place')){ toast('Say where it goes from or to'); f.elements.to_place.focus(); return; }
   const costS=g('cost').replace(/[£$€,\s]/g,''), cost=costS===''?null:Number(costS);
   if(costS!==''&&!isFinite(cost)){ toast('The cost needs to be a number'); f.elements.cost.focus(); return; }
-  const pplS=g('people'), ppl=pplS===''?null:Number(pplS);
-  if(pplS!==''&&!(Number.isInteger(ppl)&&ppl>=1&&ppl<=99)){ toast('People needs to be a number from 1 to 99'); f.elements.people.focus(); return; }
+  const pax=trvPaxSave(TRV_FORM.pax);
   TRV_SAVING=true; $('trvLegSave').disabled=true;
   try{
     // Anything not found on the map yet is looked for once more.
@@ -17922,7 +17959,9 @@ async function trvSaveLeg(){
     const was=TRV_EDIT;
     // The seats and who is travelling (step 79): sent only when filled in, or
     // when the journey already has them, so a journey saves before step 79 too.
-    [['seats',g('seats')||null],['people',ppl],['who',g('who')||null]].forEach(([k,x])=>{
+    // Since ML526 they come from a row per person, kept as before: the names
+    // and the seats in the same order, so the Calendar entry reads as it did.
+    [['seats',pax.seats],['people',pax.people],['who',pax.who]].forEach(([k,x])=>{
       if(x!=null||(was&&k in was)) row[k]=x; });
     const {error}=was
       ? await sb.from('trip_legs').update(row).eq('id',was.id)
@@ -17974,13 +18013,58 @@ async function trvWhoPick(){
   if(typeof id!=='number'||form!==TRV_FORM||$('trvForm')!==f) return;
   const c=CONTACTS.find(x=>x.id===id); if(!c) return;
   const name=fullName(c).replace(/,/g,'').trim();       // a comma would make two people of one
-  const was=f.elements.who.value.split(',').map(x=>x.trim()).filter(Boolean);
-  if(was.some(x=>x.toLowerCase()===name.toLowerCase())){ toast(name+' is already on it'); return; }
-  const ppl=f.elements.people.value.trim();
-  f.elements.who.value=was.concat(name).join(', ');
-  // People keeps count, unless it was set to something else (someone not in Contacts, say).
-  if(!ppl||ppl===String(was.length)) f.elements.people.value=String(was.length+1);
-  toast('Added '+name);
+  const ps=form.pax;
+  if(ps.some(x=>x.name.trim().toLowerCase()===name.toLowerCase())){ toast(name+' is already on it'); return; }
+  // Into the first row with no name (someone counted but not named), else a new row (ML526).
+  let i=ps.findIndex(x=>!x.name.trim());
+  if(i<0){ if(ps.length>=99){ toast('That is as many people as a journey takes'); return; }
+    ps.push({name:'', seat:''}); i=ps.length-1; }
+  ps[i].name=name;
+  trvPaxPaint(); toast('Added '+name);
+}
+// A row per person travelling, each with their own seat (ML526). Still kept in
+// step 79's three columns: who (the names, comma between), seats (in the same
+// order, '-' for someone with no seat before someone with one) and people.
+function trvSeatSplit(s,known){
+  s=String(s||'').trim(); if(!s) return [];
+  let a;
+  if(known===1) a=[s];                                 // one person: all of it is their seat
+  else if(s.includes(',')) a=s.split(',');
+  else if(/[&\/;+]|\band\b/i.test(s)) a=s.split(/\s*(?:[&\/;+]|\band\b)\s*/i);   // 40C & 40D
+  else { const w=s.split(/\s+/);
+    a=w.length>1&&(!known||w.length===known)&&w.every(x=>/^\d{1,3}[A-Z]$/i.test(x))?w:[s]; }   // 40C 40D
+  a=a.map(x=>x.trim()).map(x=>x==='-'?'':x);
+  while(a.length&&!a[a.length-1]) a.pop();
+  return a;
+}
+function trvPaxOf(l){
+  const names=String(l&&l.who||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const n0=Number(l&&l.people)||0, known=Math.max(names.length,n0);
+  const seats=trvSeatSplit(l&&l.seats,known);
+  const n=Math.min(99,Math.max(known,seats.length));
+  return Array.from({length:n},(_,i)=>({name:names[i]||'', seat:seats[i]||''}));
+}
+function trvPaxSave(ps){
+  const tidy=x=>String(x||'').replace(/,/g,' ').replace(/\s+/g,' ').trim();
+  const all=arr(ps).map(p=>({name:tidy(p.name), seat:tidy(p.seat)}));
+  const order=all.filter(p=>p.name).concat(all.filter(p=>!p.name));   // the named first, so the seats line up
+  const ss=order.map(p=>p.seat); while(ss.length&&!ss[ss.length-1]) ss.pop();
+  return {people:order.length||null, who:order.filter(p=>p.name).map(p=>p.name).join(', ')||null,
+    seats:ss.length?ss.map(x=>x||'-').join(', '):null};
+}
+function trvPaxPaint(focus){
+  const box=$('trvPax'), n=$('trvPaxN'); if(!box||!TRV_FORM) return;
+  const ps=TRV_FORM.pax;
+  box.innerHTML=ps.map((p,i)=>`<div class="trvpax" data-pax="${i}">
+    <input data-paxname="${i}" value="${esc(p.name)}" placeholder="Name" aria-label="Who is travelling, person ${i+1}"
+      autocomplete="off" autocapitalize="words">
+    <input data-paxseat="${i}" value="${esc(p.seat)}" placeholder="Seat" aria-label="Seat for ${esc(p.name||'person '+(i+1))}"${NOFIX}>
+    <button type="button" class="trvpaxx" data-paxdrop="${i}" aria-label="Take ${esc(p.name||'person '+(i+1))} off">&times;</button></div>`).join('');
+  box.querySelectorAll('[data-paxname]').forEach(x=>x.oninput=()=>{ const r=ps[Number(x.dataset.paxname)]; if(r) r.name=x.value; });
+  box.querySelectorAll('[data-paxseat]').forEach(x=>x.oninput=()=>{ const r=ps[Number(x.dataset.paxseat)]; if(r) r.seat=x.value; });
+  box.querySelectorAll('[data-paxdrop]').forEach(b=>b.onclick=()=>{ ps.splice(Number(b.dataset.paxdrop),1); trvPaxPaint(); });
+  if(n) n.textContent=ps.length?ps.length+(ps.length===1?' person':' people'):'Nobody added yet.';
+  if(focus!=null){ const x=box.querySelector(`[data-paxname="${focus}"]`); if(x) x.focus(); }
 }
 
 /* ---------- Picking a place on a map (ML508) ---------- */
@@ -18354,7 +18438,9 @@ function renderClocks(){
   const body=$('clkBody'); if(!body) return;
   clkStop(); CLK_TIMER=setInterval(clkTick,30000);
   body.innerHTML=`<div class="card clkmapcard"><div class="clkmap" id="clkMap"></div>
-      <p class="coords">Night is shaded, fading through dusk and dawn. The yellow dot is where the sun is overhead. Tap + on the map to zoom in.</p></div>
+      <p class="coords">Night is shaded, fading through dusk and dawn. The yellow dot is where the sun is overhead. Tap + on the map to zoom in.</p>
+      <ul class="clkkey" aria-label="The lines on the map">${CLK_LINES.map(x=>
+        `<li><i style="background:${x.c}"></i>${esc(x.k)}</li>`).join('')}<li><i class="grid"></i>Every 15° (an hour of time apart)</li></ul></div>
     <div id="clkListBox"></div>`;
   clkPaintList();
   try{ clkDrawMap(); }catch(e){ console.error('time zone map',e); }
@@ -18401,6 +18487,32 @@ function clkTick(){
 // The whole world, flat, side to side. Still to begin with, so the page
 // scrolls past it. + zooms in, and then it can be moved about and pinched;
 // zoomed back out to the whole world, it is still again (ML513).
+// The lines on the map (ML524): a faint grid every 15 degrees (each 15 of
+// longitude is an hour of time), and the named lines in their own colours,
+// over the night shading and under the places. The map shows exactly -180 to
+// 180, so the date line (taken as 180, though the real one bends round
+// islands) is the left and right edges, drawn thick enough to show.
+const CLK_LINES=[
+  {k:'Equator', c:'#C0392B', lat:[0]},
+  {k:'Tropics of Cancer and Capricorn', c:'#D4A017', lat:[23.44,-23.44]},
+  {k:'Arctic and Antarctic Circles', c:'#2471A3', lat:[66.56,-66.56]},
+  {k:'Greenwich, 0°', c:'#1E8449', lng:[0]},
+  {k:'Date line, about 180° (the edges)', c:'#8E44AD', lng:[-180,180], w:5}];
+function clkLines(m){
+  if(typeof L.polyline!=='function'||typeof L.layerGroup!=='function') return null;
+  const g=L.layerGroup(), top=85.0511;
+  const add=(pts,o)=>L.polyline(pts,Object.assign({interactive:false},o)).addTo(g);
+  const faint={color:'#3C3C3C', opacity:.35, weight:.8};
+  for(let a=-75;a<=75;a+=15) if(a) add([[a,-180],[a,180]],faint);
+  for(let o=-165;o<=165;o+=15) if(o) add([[-top,o],[top,o]],faint);
+  CLK_LINES.forEach(x=>{
+    const o={color:x.c, opacity:.9, weight:x.w||2};
+    (x.lat||[]).forEach(a=>add([[a,-180],[a,180]],o));
+    (x.lng||[]).forEach(n=>add([[-top,n],[top,n]],o));
+  });
+  g.addTo(m);
+  return g;
+}
 function clkDrawMap(){
   const el=$('clkMap'); if(!el||typeof L==='undefined') return;
   const w=el.clientWidth||340;
@@ -18416,6 +18528,7 @@ function clkDrawMap(){
   const home=()=>m.setView([27.6,0],world(),{animate:false});
   home();
   CLK_NIGHT=L.imageOverlay(clkNightUrl(Date.now()),[[-85.0511,-180],[85.0511,180]],{interactive:false}).addTo(m);
+  try{ clkLines(m); }catch(e){ console.error('time zone lines',e); }
   CLK_DOTS=L.layerGroup().addTo(m);
   clkDots();
   let still=true;
@@ -28293,7 +28406,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.10.3';
+const APP_VERSION='2026.12.21.1';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){
@@ -29323,7 +29436,7 @@ function exportContacts(){
       const g=GROUPS.find(x=>x.id===id); return g?g.name:null; }).filter(Boolean).join('; ');
     lines.push(IO_COLS.map(k=>k==='groups'?csvCell(tags):csvCell(c[k])).join(','));
   });
-  const stamp=new Date().toISOString().slice(0,10);
+  const stamp=dayKeyOf(new Date());
   download('contacts-'+stamp+'.csv', lines.join('\n'));
   toast(CONTACTS.length+' contacts saved');
 }
@@ -32580,7 +32693,7 @@ function parseDate(s,fmt){
   if(m=s.match(/^(\d{4})\D(\d{1,2})\D(\d{1,2})/))
     return `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
   const d=new Date(s);
-  return isNaN(d) ? '' : d.toISOString().slice(0,10);
+  return isNaN(d) ? '' : dayKeyOf(d);   // the phone's own date, not world time (ML522)
 }
 function isoFrom(y,mo,da){
   y=String(y); if(y.length===2) y='20'+y;

@@ -1,6 +1,14 @@
 {
-  "version": "2026.12.10.3",
+  "version": "2026.12.21.1",
   "history": [
+    {
+      "version": "2026.12.21.1",
+      "changes": [
+        "Diary: the month arrows work all year. In New Zealand summer time the next-month arrow stuck from September to March. The Daily Log's day picker too.",
+        "Time zones: lines every 15 degrees on the map, with the Equator, Tropics, polar circles, Greenwich and the date line in colour, and a key.",
+        "Travel: each person travelling has a line of their own with their seat beside it, and the journey shows each name with its seat."
+      ]
+    },
     {
       "version": "2026.12.10.3",
       "changes": [

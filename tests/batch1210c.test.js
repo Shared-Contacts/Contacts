@@ -218,7 +218,7 @@ const START = { 24: 2, 13: 5, 8: 3, 6: 5 }, THEIRS = { 1: 2, 12: 5, 17: 3, 19: 5
   ok('the help: the bar and its pip counts, Roll on the board, the ⋮ menu and the pop-up messages; no point numbers', await ev(() => {
     const h = String(openHelp); return h.includes('The bar along the top shows each side&rsquo;s colour with its pip') && h.includes('on the right-hand half of')
       && h.includes('<strong>Show pop-up messages</strong>') && !h.includes('The points are numbered') && h.includes('Tap <strong>+</strong>'); }));
-  ok('version 2026.12.10.3', await ev(() => APP_VERSION) === '2026.12.10.3');
+  ok('version 2026.12.10.3 is in version.json (the page has moved on since)', JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'version.json'), 'utf8')).history.some(h => h.version === '2026.12.10.3'));
 
   // ---------------------------------------------------------------
   console.log('\nTime zones: the names on the map (ML513)');
@@ -257,7 +257,7 @@ const START = { 24: 2, 13: 5, 8: 3, 6: 5 }, THEIRS = { 1: 2, 12: 5, 17: 3, 19: 5
         getTooltip() { const me = this; return { getElement() { return me.el; } }; } }) };
   });
   const placed = () => ev(() => {
-    const M = window.__cm, el = M.el, R = el.getBoundingClientRect(), g = M.layers.find(x => x.kind === 'group');
+    const M = window.__cm, el = M.el, R = el.getBoundingClientRect(), g = M.layers.find(x => x.kind === 'group' && !x.items.some(i => i.kind === 'line'));
     const box = (x, h) => { const q = M.latLngToContainerPoint(x.at); return { l: R.left + q.x - h, r: R.left + q.x + h, t: R.top + q.y - h, b: R.top + q.y + h }; };
     const rr = e => { const q = e.getBoundingClientRect(); return { l: q.left, r: q.right, t: q.top, b: q.bottom }; };
     const hit = (a, c) => a.l < c.r - 0.5 && a.r > c.l + 0.5 && a.t < c.b - 0.5 && a.b > c.t + 0.5;

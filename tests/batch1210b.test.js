@@ -183,28 +183,32 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     const r = q.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === q; }));
   await p.fill('#pkQ', 'Sand'); await p.dispatchEvent('#pkQ', 'input'); await settle(150);
   await p.click('#pkHits [data-pk="2"]'); await settle(200);
-  f = await form();
-  ok('  picking Sandra puts her full name in, and People says 1', f.who === 'Sandra Walsh' && f.people === '1', JSON.stringify([f.who, f.people]));
+  // Since ML526 (2026.12.21.1) each person is a row of their own, with a seat.
+  const pax = () => ev(() => [...document.querySelectorAll('#trvPax .trvpax')].map(r =>
+    r.querySelector('[data-paxname]').value + '|' + r.querySelector('[data-paxseat]').value).join(', '));
+  ok('  picking Sandra puts her full name on a row of her own, and the count says 1 person',
+    await pax() === 'Sandra Walsh|' && await text('#trvPaxN') === '1 person', JSON.stringify([await pax(), await text('#trvPaxN')]));
   ok('  and says so', /Added Sandra Walsh/.test(await toasts()));
   await p.click('#trvWhoPick'); await settle(250); await p.click('#pkHits [data-pk="1"]'); await settle(200);
-  f = await form();
-  ok('a second person goes after a comma, and People counts 2', f.who === 'Sandra Walsh, Dickie Deal' && f.people === '2', JSON.stringify([f.who, f.people]));
+  ok('a second person goes on the next row, and the count says 2 people', await pax() === 'Sandra Walsh|, Dickie Deal|' && await text('#trvPaxN') === '2 people',
+    JSON.stringify([await pax(), await text('#trvPaxN')]));
   await clearToasts();
   await p.click('#trvWhoPick'); await settle(250); await p.click('#pkHits [data-pk="2"]'); await settle(200);
-  f = await form();
-  ok('someone already on it is not put on twice', f.who === 'Sandra Walsh, Dickie Deal' && f.people === '2' && /already on it/.test(await toasts()));
-  await p.fill('#trvForm [name="people"]', '4');
+  ok('someone already on it is not put on twice', await pax() === 'Sandra Walsh|, Dickie Deal|' && /already on it/.test(await toasts()));
+  await p.click('#trvPaxAdd'); await settle(150);
+  ok('Add someone else gives an empty row, ready to type in', await pax() === 'Sandra Walsh|, Dickie Deal|, |'
+    && await ev(() => document.activeElement && document.activeElement.dataset.paxname === '2'));
   await p.click('#trvWhoPick'); await settle(250); await p.click('#pkHits [data-pk="3"]'); await settle(200);
-  f = await form();
-  ok('a People count set by hand is left alone; a comma in a name is taken out, so one person stays one',
-    f.who === 'Sandra Walsh, Dickie Deal, Alex Smith Jr' && f.people === '4', JSON.stringify([f.who, f.people]));
+  ok('someone from Contacts goes into the empty row; a comma in a name is taken out, so one person stays one',
+    await pax() === 'Sandra Walsh|, Dickie Deal|, Alex Smith Jr|' && await text('#trvPaxN') === '3 people', await pax());
   await p.click('#trvWhoPick'); await settle(250); await p.click('#pkCancel'); await settle(200);
-  ok('Cancel changes nothing', (await form()).who === 'Sandra Walsh, Dickie Deal, Alex Smith Jr' && !(await ev(() => !!$('pkQ'))));
+  ok('Cancel changes nothing', await pax() === 'Sandra Walsh|, Dickie Deal|, Alex Smith Jr|' && !(await ev(() => !!$('pkQ'))));
   await type('stops', 'Singapore'); await settle(1500);
   await shot('a-form');
   await p.click('#trvLegSave'); await settle(1500);
   const leg1 = await ev(() => JSON.parse(JSON.stringify(window.__trv.trip_legs[0] || null)));
-  ok('the journey saves with them', leg1 && leg1.who === 'Sandra Walsh, Dickie Deal, Alex Smith Jr' && leg1.people === 4, JSON.stringify(leg1 && [leg1.who, leg1.people]));
+  ok('the journey saves with them', leg1 && leg1.who === 'Sandra Walsh, Dickie Deal, Alex Smith Jr' && leg1.people === 3 && leg1.seats == null,
+    JSON.stringify(leg1 && [leg1.who, leg1.people, leg1.seats]));
 
   console.log('\nML506 and ML510 On the journey and the trip');
   const row1 = await text('#trvLegs [data-trvleg]');
@@ -485,7 +489,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     /UTC\+3 \(guessed\)/.test(await rowOf('Nowhere Island')) && /Its time zone is a guess: tap it under Nowhere Island/.test(await toasts()), (await rowOf('Nowhere Island')) + ' ' + await toasts());
   ok('  and it takes its place in the order of time', await listed() === 'Los Angeles,Nowhere Island,Kathmandu,Auckland', await listed());
   ok('a dot for each place on the map, with its name and time, and one for the sun', await ev(() => {
-    const g = window.__map('clkMap').layers.find(x => x.kind === 'group'); const now = Date.now();
+    const g = window.__map('clkMap').layers.find(x => x.kind === 'group' && !x.items.some(i => i.kind === 'line')); const now = Date.now();   // not the lines (ML524)
     const a = g.items.find(x => x.tip && x.tip.startsWith('Auckland '));
     return g.items.length === 5 && g.items[0].o.fillColor === '#FFD24A' && !!a && a.tip === 'Auckland ' + clkTime('Pacific/Auckland', now)
       && a.tipO.permanent === true; }));

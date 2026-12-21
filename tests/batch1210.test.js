@@ -5,6 +5,8 @@
 //          travelling and who they are; on the journey and (step 79, tested
 //          in step79.test.js) in its Calendar entry. Before step 79 is run,
 //          a journey with them left empty still saves.
+//          Since ML526 (2026.12.21.1) a row per person with their seat,
+//          still saved in the same three columns.
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
 const errors = []; let pass = 0, fail = 0;
@@ -163,7 +165,7 @@ const PLACES = {
   const when = (name, v) => ev(([n, v]) => { const e = $('trvForm').elements[n]; e.value = v; e.dispatchEvent(new Event('change')); }, [name, v]);
 
 
-  console.log('\nML502: Travel, the seats and who is travelling');
+  console.log('\nML502: Travel, the seats and who is travelling (a row per person since ML526, 2026.12.21.1)');
   // Before step 79, the database knows nothing of the three new boxes.
   await ev(() => { const from = sb.from, has = x => x && ['seats', 'people', 'who'].some(k => k in x);
     const E = { code: 'PGRST204', message: "Could not find the 'seats' column of 'trip_legs' in the schema cache" };
@@ -174,83 +176,107 @@ const PLACES = {
       a.insert = r => window.__no79 && [].concat(r).some(has) ? no() : ins(r);
       a.update = x => window.__no79 && has(x) ? no() : upd(x);
       return a; }; });
+  const pax = () => ev(() => [...document.querySelectorAll('#trvPax .trvpax')].map(r =>
+    r.querySelector('[data-paxname]').value + '|' + r.querySelector('[data-paxseat]').value).join(', '));
+  const addPerson = async (name, seat) => { await p.click('#trvPaxAdd'); await settle(100);
+    const i = await ev(() => document.querySelectorAll('#trvPax .trvpax').length - 1);
+    if (name) await p.fill(`[data-paxname="${i}"]`, name);
+    if (seat) await p.fill(`[data-paxseat="${i}"]`, seat); };
+  const dropAll = async () => { while (await ev(() => !!document.querySelector('[data-paxdrop]'))) { await p.click('[data-paxdrop="0"]'); await settle(60); } };
   await ev(() => openTravel()); await settle(300);
   answer = 'New Zealand at Christmas';
   await p.click('#trvAdd'); await settle(600);
-  ok('a journey has Seats, People and Who is travelling, under the flight', await ev(() => {
-    const f = $('trvForm'), n = ['service', 'seats', 'people', 'who'].map(k => f.elements[k]);
-    return n.every(Boolean) && n[0].compareDocumentPosition(n[1]) & 4 && n[1].compareDocumentPosition(n[2]) & 4 && n[2].closest('.rcpnums') === n[3].closest('.rcpnums'); }));
-  ok('  all empty to start with', (await form()).seats === '' && (await form()).people === '' && (await form()).who === '');
+  ok('a journey has Who is travelling and Seat, under the flight', await ev(() => {
+    const f = $('trvForm'), s = f.elements.service, h = document.querySelector('.trvpaxhd');
+    return !!h && /Who is travelling/.test(h.textContent) && /Seat/.test(h.textContent) && s.compareDocumentPosition(h) & 4
+      && !f.elements.seats && !f.elements.people && !f.elements.who; }));
+  ok('  nobody on it to start with', await pax() === '' && await text('#trvPaxN') === 'Nobody added yet.', await text('#trvPaxN'));
   await type('from_place', 'London Heathrow'); await settle(1500);
   await type('to_place', 'Auckland'); await settle(1500);
   await when('dep_local', '2027-12-17T21:30'); await when('arr_local', '2027-12-19T06:10');
-  await type('service', 'NZ1, Air New Zealand'); await type('seats', '32A, 32B');
-  await type('who', 'Alex, Sam'); await settle(100);
-  ok('names typed with no number: the number of names', (await form()).people === '2', JSON.stringify(await form()));
-  await type('people', '0'); await clearToasts();
-  await p.click('#trvLegSave'); await settle(500);
-  ok('People 0: says it needs 1 to 99, and nothing is saved', /People needs to be a number from 1 to 99/.test(await toasts()) && (await store()).trip_legs.length === 0);
-  await type('people', 'two'); await clearToasts();
-  await p.click('#trvLegSave'); await settle(500);
-  ok('  nor words', /People needs to be a number from 1 to 99/.test(await toasts()) && (await store()).trip_legs.length === 0);
-  await type('people', '2');
+  await type('service', 'NZ1, Air New Zealand');
+  await addPerson('Alex', '32A'); await addPerson('Sam', '32B');
+  ok('two rows, each with a name and a seat; the count says 2 people', await pax() === 'Alex|32A, Sam|32B' && await text('#trvPaxN') === '2 people',
+    JSON.stringify([await pax(), await text('#trvPaxN')]));
+  await addPerson('', ''); await settle(100);
+  ok('  a third row counts 3', await text('#trvPaxN') === '3 people');
+  await p.click('[data-paxdrop="2"]'); await settle(100);
+  ok('  and × takes it off again', await pax() === 'Alex|32A, Sam|32B' && await text('#trvPaxN') === '2 people', await pax());
   if (process.env.SHOTS) { await ev(() => $('trvForm').elements.service.scrollIntoView()); await p.screenshot({ path: path.join(process.env.SHOTS, 'b-form.png') }); }
   await p.click('#trvLegSave'); await settle(900);
   if (process.env.SHOTS) { await clearToasts(); await ev(() => $('trvLegs').scrollIntoView()); await p.screenshot({ path: path.join(process.env.SHOTS, 'c-trip.png') }); }
   let s = await store(), L1 = s.trip_legs[0] || {};
-  ok('saved: the seats, 2 people and their names', L1.seats === '32A, 32B' && L1.people === 2 && L1.who === 'Alex, Sam', JSON.stringify(L1));
+  ok('saved as before: the seats in the same order as the names, 2 people', L1.seats === '32A, 32B' && L1.people === 2 && L1.who === 'Alex, Sam', JSON.stringify(L1));
   const row1 = await text('#trvLegs [data-trvleg]');
-  ok('  on the journey: "Seats 32A, 32B · 2 people (Alex, Sam)"', /NZ1, Air New Zealand · Seats 32A, 32B · 2 people \(Alex, Sam\)/.test(row1), row1);
+  ok('  on the journey: "2 people: Alex 32A, Sam 32B"', /NZ1, Air New Zealand · 2 people: Alex 32A, Sam 32B/.test(row1) && !/Seats/.test(row1), row1);
   await p.click('#trvAddLeg'); await settle(500);
-  let fm = await form();
-  ok('the next journey: the same people, its own seats', fm.people === '2' && fm.who === 'Alex, Sam' && fm.seats === '', JSON.stringify(fm));
+  ok('the next journey: the same people, their seats left to fill in', await pax() === 'Alex|, Sam|', await pax());
   await type('to_place', 'Gisborne'); await settle(1500);
-  await type('people', ''); await type('who', 'Alex');
+  await p.click('[data-paxdrop="1"]'); await settle(100);
   await p.click('#trvLegSave'); await settle(900);
   s = await store();
-  ok('  one name, no number: "1 person (Alex)"', s.trip_legs[1] && s.trip_legs[1].people === 1 && /1 person \(Alex\)/.test(await text(`[data-trvleg="${s.trip_legs[1].id}"]`)),
-    await text(`[data-trvleg="${s.trip_legs[1] && s.trip_legs[1].id}"]`));
+  ok('  one name, no seat: "1 person: Alex"', s.trip_legs[1] && s.trip_legs[1].people === 1 && s.trip_legs[1].who === 'Alex'
+    && /1 person: Alex/.test(await text(`[data-trvleg="${s.trip_legs[1].id}"]`)), await text(`[data-trvleg="${s.trip_legs[1] && s.trip_legs[1].id}"]`));
   await p.click(`[data-trvleg="${L1.id}"]`); await settle(400);
-  ok('a journey opened again has them', (await form()).seats === '32A, 32B' && (await form()).people === '2' && (await form()).who === 'Alex, Sam');
+  ok('a journey opened again has each person with their seat', await pax() === 'Alex|32A, Sam|32B', await pax());
   await p.click('#trvWayBack'); await settle(400);
-  fm = await form();
-  ok('Add the way back: the same people, the seats left to fill in', fm.people === '2' && fm.who === 'Alex, Sam' && fm.seats === '', JSON.stringify(fm));
+  ok('Add the way back: the same people, the seats left to fill in', await pax() === 'Alex|, Sam|', await pax());
   await ev(() => trvShutLeg());
   await p.click(`[data-trvleg="${L1.id}"]`); await settle(400);
-  await type('seats', ''); await type('people', ''); await type('who', '');
+  await p.fill('[data-paxseat="0"]', '');
   await p.click('#trvLegSave'); await settle(900);
   s = await store(); L1 = s.trip_legs.find(l => l.id === L1.id);
-  ok('emptied: saved as empty', L1.seats === null && L1.people === null && L1.who === null, JSON.stringify(L1));
-  ok('  and gone from the journey', !/Seats|person|people/.test(await text(`[data-trvleg="${L1.id}"]`)), await text(`[data-trvleg="${L1.id}"]`));
+  ok('the first person with no seat: a dash keeps the second seat with the second name', L1.seats === '-, 32B' && L1.who === 'Alex, Sam', JSON.stringify(L1));
+  ok('  on the journey: "2 people: Alex, Sam 32B"', /2 people: Alex, Sam 32B/.test(await text(`[data-trvleg="${L1.id}"]`)), await text(`[data-trvleg="${L1.id}"]`));
+  await p.click(`[data-trvleg="${L1.id}"]`); await settle(400);
+  ok('  and opened again, still in the right places', await pax() === 'Alex|, Sam|32B', await pax());
+  await p.fill('[data-paxname="0"]', '');
+  await p.fill('[data-paxseat="0"]', '40C');
+  await p.click('#trvLegSave'); await settle(900);
+  s = await store(); L1 = s.trip_legs.find(l => l.id === L1.id);
+  ok('someone with a seat and no name goes after the named, so the seats still line up', L1.who === 'Sam' && L1.seats === '32B, 40C' && L1.people === 2, JSON.stringify(L1));
+  await p.click(`[data-trvleg="${L1.id}"]`); await settle(400);
+  await dropAll();
+  await p.click('#trvLegSave'); await settle(900);
+  s = await store(); L1 = s.trip_legs.find(l => l.id === L1.id);
+  ok('everyone taken off: saved as empty', L1.seats === null && L1.people === null && L1.who === null, JSON.stringify(L1));
+  ok('  and gone from the journey', !/Seat|person|people/.test(await text(`[data-trvleg="${L1.id}"]`)), await text(`[data-trvleg="${L1.id}"]`));
 
   console.log('\nBefore step 79 is run');
   await ev(() => { window.__no79 = true; });
   await p.click('#trvAddLeg'); await settle(500);
-  await type('people', ''); await type('who', ''); await type('to_place', 'Auckland'); await settle(1500);
+  await dropAll(); await type('to_place', 'Auckland'); await settle(1500);
   await clearToasts();
   await p.click('#trvLegSave'); await settle(900);
   s = await store();
-  ok('a journey with the new boxes empty still saves', s.trip_legs.length === 3 && !('seats' in s.trip_legs[2]) && /Saved/.test(await toasts()), await toasts());
+  ok('a journey with nobody on it still saves', s.trip_legs.length === 3 && !('seats' in s.trip_legs[2]) && /Saved/.test(await toasts()), await toasts());
   await p.click('#trvAddLeg'); await settle(500);
-  await type('to_place', 'Auckland'); await settle(1500); await type('seats', '1A'); await clearToasts();
+  await type('to_place', 'Auckland'); await settle(1500); await addPerson('', '1A'); await clearToasts();
   await p.click('#trvLegSave'); await settle(900);
-  ok('  one with seats says step 79 is needed, and keeps what was typed', /Seats and who is travelling need the step 79 file run in Supabase first/.test(await toasts())
-    && (await store()).trip_legs.length === 3 && await top() === 'trvLeg' && (await form()).seats === '1A', await toasts());
+  ok('  one with a seat says step 79 is needed, and keeps what was typed', /Seats and who is travelling need the step 79 file run in Supabase first/.test(await toasts())
+    && (await store()).trip_legs.length === 3 && await top() === 'trvLeg' && await pax() === '|1A', await toasts());
   await ev(() => { window.__no79 = false; trvShutLeg(); });
 
   console.log('\nOn a phone, the help and the version');
   await p.click('#trvAddLeg'); await settle(500);
+  await addPerson('Alexandra Fitzgerald-Montgomery', '32A');
   for (const w of [320, 360, 412]) {
     await p.setViewportSize({ width: w, height: 760 }); await settle(200);
-    const f = await ev(() => { const a = $('trvForm').elements.people.closest('label').getBoundingClientRect(), b2 = $('trvForm').elements.who.closest('label').getBoundingClientRect();
-      return { scroll: $('trvLegBody').scrollWidth - $('trvLegBody').clientWidth, same: Math.abs(a.top - b2.top) < 4, apart: b2.left >= a.right, ppl: Math.round(a.width) }; });
-    ok(`  at ${w} wide: People and Who is travelling side by side, nothing off the side`, f.scroll <= 0 && f.same && f.apart && f.ppl >= 60, JSON.stringify(f));
+    const f = await ev(() => { const r = document.querySelector('#trvPax .trvpax:last-child'), n = r.querySelector('[data-paxname]').getBoundingClientRect(),
+      st = r.querySelector('[data-paxseat]').getBoundingClientRect(), x = r.querySelector('[data-paxdrop]').getBoundingClientRect(),
+      hd = document.querySelector('.trvpaxhd span:last-child').getBoundingClientRect();
+      return { scroll: $('trvLegBody').scrollWidth - $('trvLegBody').clientWidth, line: Math.abs(n.top - st.top) < 4 && Math.abs(st.top - x.top) < 8,
+        order: n.right <= st.left && st.right <= x.left, name: Math.round(n.width), seat: Math.round(st.width), x: Math.round(x.width),
+        head: Math.abs(hd.left - st.left) < 4 }; });
+    ok(`  at ${w} wide: name, seat and × on one line, the Seat heading over the seat, nothing off the side`,
+      f.scroll <= 0 && f.line && f.order && f.name >= 110 && f.seat >= 70 && f.x >= 36 && f.head, JSON.stringify(f));
   }
   await p.setViewportSize({ width: 390, height: 844 });
   await ev(() => trvShutLeg());
   ok('the help says so', await ev(() => { openHelp('travel'); const h = $('helpBody').textContent.replace(/\s+/g, ' ');
     $('help').classList.add('hidden'); lockBackground();
-    return /the seats, how many people are travelling and who/.test(h) && /with the same people/.test(h) && /show in the Calendar entry too/.test(h); }));
+    return /each person travelling on a line of their own, with their seat beside them/.test(h) && /Add someone else/.test(h)
+      && /with the same people \(their seats left to fill in\)/.test(h) && /show on the journey and in its Calendar entry/.test(h); }));
   const vj = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
   const V = vj.history.find(h => h.version === '2026.12.10.1');
   ok('2026.12.10.1 is in version.json, and the page is the newest', !!V && await ev(() => APP_VERSION) === vj.version && vj.history[0].version === vj.version);

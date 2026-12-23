@@ -1,6 +1,14 @@
 {
-  "version": "2026.12.21.2",
+  "version": "2026.12.23.1",
   "history": [
+    {
+      "version": "2026.12.23.1",
+      "changes": [
+        "Travel: Day by day puts a trip in order, with each journey, checking in and out, and your things to do, each with a circle to tick.",
+        "Travel: things to do can have a day, time, place from Contacts, website, booking and cost, or wait as ideas until you pick a day.",
+        "Travel: things to do with a time go in the Calendar with a reminder. The Daily Log shows that day's list, with the same circles."
+      ]
+    },
     {
       "version": "2026.12.21.2",
       "changes": [

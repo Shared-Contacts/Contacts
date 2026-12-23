@@ -163,9 +163,9 @@ const PLACES = {
 
   console.log('\nAfter step 81: the trip');
   await ev(() => trvOpen(1)); await settle(300);
-  ok('"Where we’re staying 0", between the journeys and the totals', await ev(() => {
+  ok('"Where we’re staying 0", after the journeys, then Day by day', await ev(() => {
     const h = [...document.querySelectorAll('#trvTripBody .dsec')].map(x => x.textContent.replace(/\s+/g, ' ').trim());
-    return h[0].startsWith('Journeys') && h[1] === 'Where we’re staying 0' && $('trvStays').nextElementSibling.querySelector('dt').textContent === 'When'; }));
+    return h[0].startsWith('Journeys') && h[1] === 'Where we’re staying 0' && /^Day by day/.test($('trvStays').nextElementSibling.textContent); }));
   ok('  "Nowhere to stay on this trip yet." and + Add somewhere to stay', /Nowhere to stay on this trip yet\./.test(await text('#trvStays'))
     && await text('#trvAddStay') === '+ Add somewhere to stay');
 
@@ -404,13 +404,13 @@ const PLACES = {
   await p.click('#trvTripBody details.logsec summary'); await p.click('#trvDelTrip'); await settle(200);
   ok('Delete this trip names its journey and places to stay', /Delete the trip "New Zealand at Christmas" and the 1 journey and 2 places to stay on it, with their Calendar entries\?/.test(asked[0] || ''), asked[0]);
   sayYes = true;
-  ok('Who can see this trip says they can add places to stay too', /They can add journeys and places to stay and change them, and each one coming up is in their Calendar too\./
+  ok('Who can see this trip says they can add places to stay too', /They can add journeys, places to stay and things to do and change them, and what is in your Calendar from the trip is in theirs too\./
     .test(await text('#trvTripBody')));
 
   console.log('\nHelp, and the backup');
   ok('Help says how', await ev(() => { openHelp('travel'); const h = $('helpBody').textContent.replace(/\s+/g, ' '); $('help').classList.add('hidden');
     return /Where we’re staying, under the journeys, holds each hotel, motel, B&B or anywhere else you stay\./.test(h)
-      && /Places we’ve stayed, on the list of trips, has every stay on every trip/.test(h) && /Where you stay is a larger purple dot\./.test(h); }));
+      && /Places we’ve stayed, on the list of trips, has every stay on every trip/.test(h) && /Where you stay is a larger purple dot, /.test(h); }));
   ok('the backup takes the stays and the reviews', await ev(() => /'trip_stays',[\s\S]*from trip_stays t/.test(BACKUP_SQL_1)
     && /'trip_stay_reviews',[\s\S]*from trip_stay_reviews t/.test(BACKUP_SQL_1)));
 

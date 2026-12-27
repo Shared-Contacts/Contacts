@@ -104,8 +104,9 @@ const ok = (what, cond, extra='') => {
   // tickets, documents and photos (step 80, 10 Dec 2026), and trip_stays
   // and trip_stay_reviews for somewhere to stay (step 81, 21 Dec 2026),
   // and trip_plans for things to do on a trip (step 82, 23 Dec 2026),
+  // and exercise for the Exercise tile (step 83, 24 Dec 2026),
   // matching backup.sql. One row per table, so a missing table shows up here.
-  ok('all 71 tables are in it', one.split('union all').length - 1 === 70,
+  ok('all 72 tables are in it', one.split('union all').length - 1 === 71,
      String(one.split('union all').length - 1) + ' union alls');
   ok('and the slideshows, and who can see whose family tree', /from slideshows t\b/.test(one)
      && /from slideshow_photos t\b/.test(one) && /from tree_shares t\b/.test(one));

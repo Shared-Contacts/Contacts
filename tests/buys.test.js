@@ -65,7 +65,7 @@ const ok = (what, cond, extra='') => {
   console.log('\nThe sections');
   const ids = await ev(() => LOG_SECTIONS.map(s => s.id).join(','));
   ok('five purchase sections after Boat and services, Notes after The day',
-     ids === 'where,bp,medication,body,activity,boat,diesel,coal,pumpout,gas,service,aboard,photos,day,notes', ids);
+     ids === 'where,bp,medication,body,exercise,activity,boat,diesel,coal,pumpout,gas,service,aboard,photos,day,notes', ids);
   const placed = await ev(() => {
     MY_PROFILE.log_sections = [{id:'day',on:true},{id:'where',on:true},{id:'boat',on:false},
       {id:'bp',on:true},{id:'medication',on:true},{id:'body',on:true},{id:'activity',on:true},
@@ -75,7 +75,7 @@ const ok = (what, cond, extra='') => {
     return out;
   });
   ok('in a saved order, new ones go in after their neighbour, not at the bottom',
-     placed === 'day,notes,where,boat-off,diesel,coal,pumpout,gas,service,bp,medication,body,activity,aboard,photos', placed);
+     placed === 'day,notes,where,boat-off,diesel,coal,pumpout,gas,service,bp,medication,body,exercise,activity,aboard,photos', placed);
 
   // ---------------------------------------------------------------
   console.log('\nNotes on their own');

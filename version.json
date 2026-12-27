@@ -1,6 +1,14 @@
 {
-  "version": "2026.12.23.1",
+  "version": "2026.12.28.1",
   "history": [
+    {
+      "version": "2026.12.28.1",
+      "changes": [
+        "Exercise: a new tile for your walks, rides and anything else you do, with how far and how long this week, this month and this year.",
+        "Exercise: tap the round + to add one, with the day, how far, how long and any notes. Tap one in the list to change it.",
+        "Daily Log: each day shows its exercise, just above Activity. Your Walked tick, steps and score are left alone."
+      ]
+    },
     {
       "version": "2026.12.23.1",
       "changes": [

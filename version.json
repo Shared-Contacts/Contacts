@@ -1,6 +1,14 @@
 {
-  "version": "2026.12.28.1",
+  "version": "2026.12.28.2",
   "history": [
+    {
+      "version": "2026.12.28.2",
+      "changes": [
+        "Contacts: a business now has a Staff list. Find someone in your contacts or add a new one, with their role: CEO, manager, tea lady, anything.",
+        "Contacts: tap a name on the Staff list to open their contact, which shows the business and their role under Connections.",
+        "Contacts: Boat and Where we met no longer show on a business. Anything already saved in them is kept."
+      ]
+    },
     {
       "version": "2026.12.28.1",
       "changes": [

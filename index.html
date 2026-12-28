@@ -472,6 +472,9 @@ details#dtFormer .multi{padding:0 12px 12px}
 .linkrow .kind{flex:0 0 38%;color:var(--muted);font-size:15px}
 .linkrow .to{flex:1;font-weight:600;text-align:left}
 .linkrow .del{color:var(--red);font-size:22px;padding:0 6px}
+.linkrow .lrole{display:block;font-weight:400;font-size:15px;color:var(--muted)}
+.staffrow .role{flex:1 0 100%;min-width:0;padding:9px 12px;border:1.5px solid var(--rule);
+  border-radius:8px;background:#fff;font:inherit;color:inherit}
 .addlink{padding:12px 14px;display:grid;gap:8px}
 .addlink select,.addlink input{padding:11px 12px;border:1.5px solid var(--rule);border-radius:8px;background:#fff;width:100%}
 details.buybox{border:1px solid var(--rule);border-radius:var(--radius);background:var(--panel);margin:0 0 16px}
@@ -4344,11 +4347,90 @@ function linksFor(id){
   LINKS.forEach(l=>{
     const k=KINDS.find(x=>x.name===l.kind);
     if(l.from_contact===id)out.push({id:l.id,label:l.kind,other:l.to_contact,
-      owned:true,pinned:l.pinned,on_tile:l.on_tile,kind:l.kind,made:l.created_at,fam:l.family});
-    else if(l.to_contact===id)out.push({id:l.id,label:k?k.inverse_name:l.kind,
-      other:l.from_contact,owned:false,pinned:l.pinned,on_tile:l.on_tile,kind:l.kind,made:l.created_at,fam:l.family});
+      owned:true,pinned:l.pinned,on_tile:l.on_tile,kind:l.kind,made:l.created_at,fam:l.family,role:l.notes});
+    else if(l.to_contact===id)out.push({id:l.id,label:k?k.inverse_name:l.kind===STAFF_KIND?STAFF_BACK:l.kind,
+      other:l.from_contact,owned:false,pinned:l.pinned,on_tile:l.on_tile,kind:l.kind,made:l.created_at,fam:l.family,role:l.notes});
   });
   return out;
+}
+
+/* Staff of a business (ML539). An ordinary connection, "Employs" from the
+   business to the person, so their own card says "Works for" by itself. The
+   role is kept in the connection's notes, which nothing else uses, so this
+   needed no database step. A "Works for" made from the person's card, or an
+   "Employs" made under Connections, counts just the same. */
+const STAFF_KIND='Employs', STAFF_BACK='Works for';
+// The other one works for this contact, or this contact works for the other.
+const isStaffLink = l => l.kind===(l.owned?STAFF_KIND:STAFF_BACK);
+const isJobLink   = l => l.kind===(l.owned?STAFF_BACK:STAFF_KIND);
+const staffHas = (biz,id) => linksFor(biz).some(l=>l.other===id&&isStaffLink(l));
+// A connection can be changed by whoever can change the contact it starts from.
+const contactMayChange = c => !!c&&(c.created_by===ME.id
+  ||SHARES.some(s=>s.contact_id===c.id&&s.user_id===ME.id&&s.can_edit));
+function staffCard(c,staff){
+  const may=contactMayChange(c), who=l=>CONTACTS.find(x=>x.id===l.other);
+  const rows=staff.map(l=>({l, o:who(l), name:who(l)?fullName(who(l)):'(hidden)'}))
+    .sort((a,b)=>a.name.localeCompare(b.name,'en-GB',{sensitivity:'base'}))
+    .map(({l,o,name})=>{
+      const mine=contactMayChange(l.owned?c:o);
+      return `<div class="linkrow staffrow">
+        <button class="to" data-go="${l.other}">${esc(name)}${
+          !mine&&l.role?`<span class="lrole">${esc(l.role)}</span>`:''}</button>
+        ${mine?`<button class="del" data-staffdel="${l.id}" aria-label="Take ${esc(name)} off the staff">&times;</button>
+        <input class="role" data-staffrole="${l.id}" value="${esc(l.role||'')}" maxlength="80"
+          placeholder="Role, e.g. manager" aria-label="Role of ${esc(name)}" autocomplete="off">`:''}</div>`;
+    }).join('');
+  return `<div class="card" id="staffCard"><h3>Staff</h3>
+    ${rows||'<div class="field"><dd>Nobody added yet.</dd></div>'}
+    ${may?`<div class="addlink">
+      <strong style="font-size:15px">Add someone</strong>
+      <input id="staffRole" maxlength="80" autocomplete="off" aria-label="Role of the person you are adding"
+        placeholder="Role: CEO, manager, tea lady&hellip;">
+      <input id="staffSearch" autocomplete="off" aria-label="Find or add a member of staff"
+        placeholder="Then their name, to find or add them">
+      <div class="results hidden" id="staffResults"></div>
+    </div>`:''}</div>`;
+}
+function wireStaff(c){
+  const body=$('detBody');
+  body.querySelectorAll('[data-staffrole]').forEach(i=>{
+    i.onchange=()=>staffRoleSave(Number(i.dataset.staffrole),i);
+    i.onkeydown=ev=>{ if(ev.key==='Enter') i.blur(); };
+  });
+  body.querySelectorAll('[data-staffdel]').forEach(b=>b.onclick=()=>{
+    const id=Number(b.dataset.staffdel), l=LINKS.find(x=>x.id===id); if(!l) return;
+    const o=CONTACTS.find(x=>x.id===(l.from_contact===c.id?l.to_contact:l.from_contact));
+    if(confirm('Take '+(o?fullName(o):'this person')+' off the staff of '+fullName(c)
+      +'?\n\nTheir own contact stays.')) removeLink(id);
+  });
+  const box=$('staffSearch'), res=$('staffResults'); if(!box) return;
+  const role=()=>$('staffRole').value.trim();
+  box.oninput=()=>{
+    const q=box.value.trim();
+    if(q.length<2){ res.classList.add('hidden'); return; }
+    const hits=CONTACTS.filter(x=>x.id!==c.id&&!x.is_organisation&&matches(x,q)).sort(bestFirst(q)).slice(0,12);
+    res.innerHTML=hits.map(x=>`<button data-staffpick="${x.id}">${esc(fullName(x))}${
+        staffHas(c.id,x.id)?' <span style="color:var(--muted)">(already here)</span>':''}</button>`).join('')
+      +`<button data-staffnew style="color:var(--hull);font-weight:700">
+          + Add &ldquo;${esc(q)}&rdquo; as a new contact</button>`;
+    res.classList.remove('hidden');
+    res.querySelectorAll('[data-staffpick]').forEach(b=>b.onclick=()=>staffAdd(c,Number(b.dataset.staffpick),role()));
+    res.querySelector('[data-staffnew]').onclick=()=>newLinkedContact({from:c.id,kind:STAFF_KIND,notes:role()},q);
+  };
+}
+async function staffAdd(c,other,role){
+  if(staffHas(c.id,other)){ toast('Already on the staff here'); return; }
+  if(!await pendingLink({from:c.id,kind:STAFF_KIND,notes:role},other)){ toast('Could not add them'); return; }
+  LINKS=await famEverydayLinks();
+  toast('Added to the staff'); openDetail(c.id,true);
+}
+async function staffRoleSave(id,box){
+  const l=LINKS.find(x=>x.id===id); if(!l) return;
+  const v=box.value.trim(), was=l.notes||'';
+  if(v===was) return;
+  const {data,error}=await sb.from('relationships').update({notes:v||null}).eq('id',id).select();
+  if(error||!data||!data.length){ box.value=was; toast('Could not save the role'); return; }
+  l.notes=v||null; toast('Role saved');
 }
 
 /* Connections in order (ML485). Friends, colleagues, moored near and the
@@ -4494,9 +4576,11 @@ async function openDetail(id, keepPlace){
       shrink them first. Tap one to see it full size.</dd></div>`;
 
   const work=R('Company',esc(c.company))+R('Department',esc(c.department))+R('Job title',esc(c.job_title));
-  const boat=R('Boat name',esc(c.boat_name))+R('Index number',esc(c.boat_number))
+  // A business has no Boat or Where we met (ML539). Anything saved in them
+  // before stays saved, just not shown.
+  const boat=c.is_organisation?'':R('Boat name',esc(c.boat_name))+R('Index number',esc(c.boat_number))
     +R('Notes',c.boat_notes?esc(c.boat_notes).replace(/\n/g,'<br>'):'');
-  const met=R('Where',esc(c.met_where))+R('When',c.met_date?esc(fmtDate(c.met_date)):'')
+  const met=c.is_organisation?'':R('Where',esc(c.met_where))+R('When',c.met_date?esc(fmtDate(c.met_date)):'')
     +R('what3words',c.met_what3words
         ?link(w3wUrl(c.met_what3words),'///'+c.met_what3words.replace(/^\/+/,''))
         :'')
@@ -4505,7 +4589,9 @@ async function openDetail(id, keepPlace){
         +`<div class="field"><dd><button class="addmore" data-maps="${c.met_latitude},${c.met_longitude}">Open in maps app</button></dd></div>`
       : '');
 
-  const myLinks=linksFor(c.id);
+  // The staff of a business have a card of their own.
+  const allLinks=linksFor(c.id), staff=c.is_organisation?allLinks.filter(isStaffLink):[];
+  const myLinks=allLinks.filter(l=>!staff.includes(l));
   // A link to someone in the family tree alone: their names come with the tree.
   if(!FAM_ONLY&&!FAM_LOAD_FAILED&&myLinks.some(l=>!CONTACTS.some(x=>x.id===l.other)))
     famLoad().then(ok=>{ if(ok&&CURRENT&&CURRENT.id===c.id&&!$('detail').classList.contains('hidden')) openDetail(c.id,true); });
@@ -4515,7 +4601,8 @@ async function openDetail(id, keepPlace){
   const links=(linkMove?linkSort(c.id,myLinks):myLinks).map(l=>{
     const o=CONTACTS.find(x=>x.id===l.other)||famFindOwn(l.other);
     const go=`${o&&o.tree_only?'data-famgo':'data-go'}="${l.other}"`,
-      nm=esc(o?(o.tree_only?famName(o,true):fullName(o)):'(hidden)');
+      nm=esc(o?(o.tree_only?famName(o,true):fullName(o)):'(hidden)')
+        +(l.role&&isJobLink(l)?`<span class="lrole">${esc(l.role)}</span>`:'');
     return `<div class="linkrow"${linkMove?` data-hm="clink:${c.id}:${l.id}"`:''}>
       ${linkMove?'<span class="grip" aria-hidden="true">&#10303;</span>':''}<span class="kind">${esc(l.label)}</span>
       ${linkMove?`<div class="to" role="button" tabindex="0" ${go}>${nm}</div>`:`<button class="to" ${go}>${nm}</button>`}
@@ -4566,6 +4653,7 @@ async function openDetail(id, keepPlace){
     ${bdayCard(c)}
     ${c.notes?`<div class="card"><h3>Notes</h3><div class="field"><dd>${esc(c.notes).replace(/\n/g,'<br>')}</dd></div></div>`:''}
     ${touch?`<div class="card"><h3>Getting in touch</h3>${touch}</div>`:''}
+    ${c.is_organisation?staffCard(c,staff):''}
     ${where?`<div class="card"><h3>Where</h3>${where}</div>`:''}
     <div class="card"><h3>Photos</h3>${gallery}</div>
     <div class="card"><h3>Diary</h3>${theirItems}</div>
@@ -4641,8 +4729,9 @@ async function openDetail(id, keepPlace){
       toggleShare(b.dataset.unshare,false);
     });
   wireLinkSearch();
+  if(c.is_organisation) wireStaff(c);
   if(c.latitude&&c.longitude)showMap('detMap',c.latitude,c.longitude,null);
-  if(c.met_latitude&&c.met_longitude)showMap('metMap',c.met_latitude,c.met_longitude,null);
+  if(met&&c.met_latitude&&c.met_longitude)showMap('metMap',c.met_latitude,c.met_longitude,null);
   showSheet('detail');$('detBody').scrollTop=wasAt;lockBackground();
   if(LINKED&&LINKED.has(c.id)) contactUses(c.id).then(u=>{
     const el=$('detUsed'), w=useWords(u);
@@ -4767,7 +4856,12 @@ function wireLinkSearch(){
 function startLinkedContact(q){
   const kind=$('linkKind').value;
   if(!kind){toast('Choose how they are connected first');return;}
-  PENDING={from:CURRENT.id,kind:kind};
+  newLinkedContact({from:CURRENT.id,kind:kind},q);
+}
+// The new contact form for someone about to be connected: link is {from, kind,
+// notes}, made by pendingLink once they are saved.
+function newLinkedContact(link,q){
+  PENDING=link;
   const bits=q.trim().split(/\s+/);
   openEditor(null);
   const f=$('edForm');
@@ -4776,6 +4870,15 @@ function startLinkedContact(q){
 }
 
 const PIN_BY_DEFAULT=/partner|married|engaged|spouse/i;
+// Says whether the two are now connected; already connected counts as yes.
+async function pendingLink(link,to){
+  if(link.kind===STAFF_KIND&&staffHas(link.from,to)) return true;
+  const row={from_contact:link.from, to_contact:to, kind:link.kind, pinned:PIN_BY_DEFAULT.test(link.kind)};
+  if(link.notes) row.notes=link.notes;
+  const {error}=await sb.from('relationships').insert(row);
+  if(error) console.error('link',error);
+  return !error||error.code==='23505';
+}
 
 async function addLink(other){
   const kind=$('linkKind').value;
@@ -4906,12 +5009,12 @@ async function openEditor(c){
       <div id="homeMap" class="map"></div>
       <p class="coords" id="homeCoords"></p>
     </fieldset>
-    <fieldset><legend>Boat</legend>
+    <fieldset id="fsBoat"><legend>Boat</legend>
       <div class="two">${F('Boat name','boat_name')}
         <label>Index number<input name="boat_number" inputmode="numeric" pattern="[0-9]*"></label></div>
       <label>Boat notes<textarea name="boat_notes" rows="3"></textarea></label>
     </fieldset>
-    <fieldset><legend>Where we met</legend>
+    <fieldset id="fsMet"><legend>Where we met</legend>
       ${F('Where we met','met_where')}${F('When we met','met_date','date')}
       <label>what3words<input name="met_what3words" placeholder="///filled.count.soap"${NOFIX}></label>
       <div class="geo"><input id="metQ" placeholder="Find the spot"><button type="button" id="metGo">Find</button></div>
@@ -4956,8 +5059,11 @@ async function openEditor(c){
     $('fsPerson').style.display    = org?'none':'';
     $('orgName').style.display     = org?'':'none';
     $('fsWork').style.display      = org?'none':'';
+    $('fsBoat').style.display      = org?'none':'';
+    $('fsMet').style.display       = org?'none':'';
   };
-  orgBox.addEventListener('change',applyOrg);
+  // A map drawn while its section was hidden has no size until it is told.
+  orgBox.addEventListener('change',()=>{ applyOrg(); MAPS.forEach(m=>{ try{ m.invalidateSize(); }catch(e){} }); });
 
   // The partner's name only means something when Married, Partner or Engaged;
   // the line under it shows how the name will read at the top of the card.
@@ -5120,6 +5226,11 @@ async function saveContact(existing){
     data.status_id=null;
     if('partner_name' in data) data.partner_name=null;
     data.former_names=[];
+    // Boat and Where we met are hidden for a business (ML539). One already
+    // saved keeps whatever it had; a new one is not given something typed
+    // before Business was ticked, which nobody would see.
+    if(!existing) ['boat_name','boat_number','boat_notes','met_where','met_date','met_what3words',
+      'met_latitude','met_longitude'].forEach(k=>data[k]=null);
   }
   if(!data.first_name&&!data.last_name&&!data.company){
     toast(data.is_organisation?'Give the business a name':'Give them a name, or tick "business"');return;}
@@ -5168,25 +5279,21 @@ async function saveContact(existing){
     await sb.from('contact_groups')
       .insert(chosen.map(g=>({contact_id:id,group_id:g,user_id:ME.id})));
   }
-  if(PENDING&&!existing){
-    await sb.from('relationships').insert({from_contact:PENDING.from,to_contact:id,
-      kind:PENDING.kind, pinned:PIN_BY_DEFAULT.test(PENDING.kind)});
-  }
+  const linked = PENDING&&!existing ? await pendingLink(PENDING,id) : true;
   const back = PENDING&&!existing ? PENDING.from : id;
   PENDING=null;
   const handBack = !existing && AFTER_NEW_CONTACT;
   $('edSave').disabled=false;killMaps();$('editor').classList.add('hidden');lockBackground();
-  await loadAll();toast('Saved');
+  await loadAll();toast(linked?'Saved':'Saved, but not connected. Try adding them again.');
   if(handBack) handBack(id); else openDetail(back);
 }
 
 // The one already there stands in for the new one wherever it was wanted.
 async function useExistingContact(v){
   const handBack=AFTER_NEW_CONTACT, link=PENDING; PENDING=null;
-  if(link) await sb.from('relationships').insert({from_contact:link.from,to_contact:v,
-    kind:link.kind, pinned:PIN_BY_DEFAULT.test(link.kind)});
+  const linked = link ? await pendingLink(link,v) : true;
   killMaps();$('editor').classList.add('hidden');lockBackground();
-  await loadAll();toast('Using the one already in Contacts');
+  await loadAll();toast(linked?'Using the one already in Contacts':'Could not connect them. Try adding them again.');
   if(handBack) handBack(v); else openDetail(link?link.from:v);
 }
 
@@ -7862,9 +7969,9 @@ function openHelp(where){
   group before it will save &mdash; a contact with no group is visible only to
   whoever created it, and would never reach the other person.</p>
   <p>For a marina, boatyard or shop, tick <strong>This is a business or
-  organisation</strong> at the top. The personal fields disappear and the
-  business name becomes the record's name. That tick only appears when adding;
-  afterwards there is a Change link if you got it wrong.</p>
+  organisation</strong> at the top. The personal fields, Boat and Where we met
+  disappear and the business name becomes the record's name. That tick only
+  appears when adding; afterwards there is a Change link if you got it wrong.</p>
   <p><strong>Partner&rsquo;s name.</strong> Set the relationship status to
   Married, Partner or Engaged and a <em>Partner&rsquo;s name</em> box appears.
   Fill it in and the name at the top of their card takes them in:
@@ -7921,6 +8028,15 @@ function openHelp(where){
   switch this on themselves. <strong>On the list</strong> shows it on their line
   in the main list, and is always your own choice, so the list stays readable.
   Two is about the most that fits.</p>
+
+  <h4 id="h-staff">Staff of a business</h4>
+  <p>A business has a <strong>Staff</strong> card. Type their role first (CEO,
+  manager, tea lady, anything you like, or leave it empty), then their name.
+  Tap them if they are already in your contacts, or tap <strong>Add &hellip; as a
+  new contact</strong> and they join the staff when you save.</p>
+  <p>Tap a name to open their contact, which shows <strong>Works for</strong>, the
+  business and their role under Connections. Type over a role to change it. The
+  &times; takes someone off the staff; their own contact stays.</p>
 
   <h4 id="h-bdaymsg">Birthday messages</h4>
   <p>On someone&rsquo;s birthday, Today shows a green <strong>Send Happy
@@ -29867,7 +29983,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.28.1';
+const APP_VERSION='2026.12.28.2';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){

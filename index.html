@@ -1397,6 +1397,21 @@ body:has(#lkPlay:not(.hidden)) #verBar,body:has(#bgPlay:not(.hidden)) #verBar{di
 .bgdie.used{opacity:.32}
 .bgdie.past{opacity:.6}
 .bghit{fill:transparent;pointer-events:all;cursor:pointer}
+/* The figures at the end of a game, and under Results (ML547) */
+.bgrec{border-collapse:collapse;margin:6px 0 10px;font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums}
+.bgrec th,.bgrec td{padding:2px 9px;text-align:right;border-top:1px solid var(--rule)}
+.bgrec thead tr:first-child th{border-top:0}
+.bgrec th:first-child{text-align:left;padding-left:0;font-weight:400}
+.bgrec thead th{font-weight:700}
+.bgrec .bgall{border-left:2px solid var(--rule)}
+.bgrecbox{padding:4px 14px 8px;overflow-x:auto}
+.bgrecnote{margin:0;font-size:14px;color:var(--muted)}
+.bgover p{margin:4px 0}
+.bghist{margin:0;padding:0;list-style:none}
+.bghist li{padding:9px 14px;border-top:1px solid var(--rule);font-size:15px}
+.bghist small{display:block;color:var(--muted);font-size:14px}
+#bglOf{margin-bottom:12px}
+.gmnm{font-weight:700}
 .bgcubeq{display:flex;gap:10px;align-items:center;padding:12px 4px 2px;font-size:16px}
 .bgcubeq input{width:20px;height:20px}
 /* Hold a row (or the grip) and slide it, instead of up and down arrows */
@@ -2174,6 +2189,33 @@ label.rcping input{display:inline-block;width:22px;height:22px;margin:1px 0 0;fl
 .detstayhd{margin-bottom:0}
 .detstay{display:block;text-align:left;font-weight:400;margin:0 0 2px}
 .trvicons{font-size:14px;white-space:nowrap}
+/* Travel: the names on the map, Completed, today, and who it is for (ML542 to ML545) */
+.leaflet-tooltip.trvlab{padding:1px 6px;font-size:12px;line-height:1.35;font-weight:600;color:var(--ink);white-space:nowrap;
+  background:rgba(255,255,255,.92);border:1px solid var(--rule);border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.2);
+  pointer-events:auto;cursor:pointer}
+.leaflet-tooltip.trvlab::before{display:none}
+.trvpop b{display:block;font-size:14px}
+.trvpop a{display:inline-block;padding:4px 0 8px;font-size:14px;font-weight:600}
+.trvmapgo{display:block;margin:0 0 10px;padding:4px 2px;color:var(--hull);font-weight:600;font-size:15px;text-decoration:underline}
+#trvAllMap .trvmapgo{margin:0 16px 12px}
+.trvcomp{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin:6px 0 0;padding:4px 14px 4px 8px;border:1.5px solid var(--rule);
+  border-radius:9px;background:#fff;color:var(--ink);font-size:15px;font-weight:600;width:fit-content;align-self:flex-start}
+.trvcomp i{width:22px;height:22px;border:2px solid #8A8A84;border-radius:5px;display:flex;align-items:center;justify-content:center;
+  font-style:normal;font-size:15px;line-height:1;color:#fff}
+.trvcomp.on{border-color:#2E7D4F;background:#EEF6F0;color:#2E7D4F}
+.trvcomp.on i{background:#2E7D4F;border-color:#2E7D4F}
+.trvcompd{color:#2E7D4F;font-weight:700}
+.trvtoday{background:#FFF1C2;box-shadow:inset 4px 0 0 #E0B21B}
+.trvtoday .item{background:transparent}
+.trvtoday .trvday span b{color:#7A5600}
+.trvforn{display:inline-block;padding:0 9px;border-radius:999px;font-size:14px;font-weight:700;line-height:1.5;white-space:nowrap}
+.trvface{flex:0 0 auto;width:44px;height:44px;padding:0;border:2px solid #fff;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px var(--rule);
+  display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
+.trvface img{width:100%;height:100%;object-fit:cover;display:block}
+.trvwho{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.trvwho .trvforn{display:inline-flex;align-items:center;font-size:15px;padding:3px 4px 3px 12px}
+.trvwho .trvforn.plain{padding-right:12px}
+.trvwho .trvforn button{min-width:36px;min-height:36px;border:0;background:none;color:inherit;font-size:20px;line-height:1}
 /* Travel: things to do, day by day (ML528) */
 .trvday{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 14px 5px;
   font-size:15px;font-weight:700;color:var(--hull);border-top:1px solid var(--rule)}
@@ -4053,12 +4095,11 @@ async function removePhoto(path, isAvatar){
   $('detBody').scrollTop=at; toast('Photo removed');
 }
 
-function openInMaps(lat,lng){
-  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent);
-  const url = ios ? `https://maps.apple.com/?q=${lat},${lng}`
-                  : `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-  window.open(url,'_blank','noopener');
-}
+const mapsOnApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent);
+const mapsName = () => mapsOnApple()?'Maps':'Google Maps';
+const mapsHref = (lat,lng) => mapsOnApple() ? `https://maps.apple.com/?q=${lat},${lng}`
+  : `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+function openInMaps(lat,lng){ window.open(mapsHref(lat,lng),'_blank','noopener'); }
 
 /* A pin you can tap to open that exact spot in your maps app, rather
    than every tap on the map opening whichever place it was centred on. */
@@ -6935,10 +6976,19 @@ function openHelp(where){
   journey and in its Calendar entry.</p>
   <p>The map at the top of a trip draws each journey from place to place, through its
   stops: straight lines, curved for flights. They don&rsquo;t follow the real roads,
-  railways or canals. Where you stay is a larger purple dot, and things to do are orange. Tap + or &minus; on the map
-  to move about in it.
+  railways or canals. Where you stay is a larger purple dot, and things to do are orange. Each place has its name beside
+  it; where names would overlap some wait until you zoom in. Tap a dot or a name to open that place in
+  your maps app, or <strong>Open this map in Google Maps</strong> underneath for the whole
+  area. Tap + or &minus; on the map to move about in it.
   <strong>All your journeys on a map</strong>, at the bottom of the list of trips,
   shows every trip at once.</p>
+  <p><strong>Who is going</strong>, under the map: add the people the trip is for from
+  Contacts. Their first name then shows on the trip&rsquo;s rows in the Daily Log, on a light
+  colour of their own with their photo to tap, and on its Calendar entries and
+  notifications. A journey with its own names under Who is travelling uses those.</p>
+  <p><strong>Completed</strong> is a box on each journey and place to stay once it has
+  begun. Tick it and its Calendar entry is completed too, so it no longer shows as overdue.
+  Ticking the Calendar entry does the same the other way round.</p>
   <p>Each journey shows how long it takes and roughly how far it is, in straight lines
   through its stops, so a drive or a train is further in fact. The box under the
   journeys adds them up for the whole trip, with the cost.</p>
@@ -6959,7 +7009,7 @@ function openHelp(where){
   every trip, newest first, with a search box; a hotel&rsquo;s contact card says when you
   stayed there.</p>
   <p><strong>Day by day</strong>, under that, puts the whole trip in order: each journey,
-  checking in and out, and your things to do. Tap <strong>Add something to do</strong> and
+  checking in and out, and your things to do. Today is picked out in yellow. Tap <strong>Add something to do</strong> and
   say what it is. The rest is up to you: which day, the time there, where it is (from
   Contacts or typed in), a website, whether it is booked, the cost and any notes. With no
   day it waits under <strong>Ideas, no day yet</strong>; open it and tap a day once you
@@ -7746,6 +7796,15 @@ function openHelp(where){
   works with no signal, and Backgammon&rsquo;s Results keeps a running score of your
   games against it. One game at a time: while one is going on, the button takes you back
   to it.</p>
+  <p><strong>Best of 3, 5, 7 or 11</strong> against the app: choose it before Easy or Hard.
+  The first to win most of the games wins the match, with <strong>Next game</strong> until
+  then.</p>
+  <p><strong>The record:</strong> at the end of each game a table shows this game beside all
+  your games: points scored, doubles rolled, pieces hit, and the points the loser still had to
+  go (the pip count). Backgammon&rsquo;s Results keeps it, with each finished game.
+  <strong>Reset against the app</strong> clears the record on this phone;
+  <strong>Reset all Backgammon games</strong> deletes the finished ones with other people, for them
+  too. Loxx, Pounds and Cargo have the same reset under their Results.</p>
   <p><strong>With someone:</strong> <strong>With someone</strong> under Backgammon,
   pick who, then a match to 3, 5 or 7 points. Each of you plays on your own phone.
   Only one of you starts it: it appears on the other&rsquo;s phone under Games
@@ -17577,7 +17636,7 @@ const TRV_COLOUR={plane:'#B03A2E', train:'#2E6DA4', boat:'#1E7F73', ferry:'#1E7F
 const TRV_CURS=['GBP','NZD','EUR','USD','AUD','CAD','CHF','SGD','HKD','JPY','AED','THB'];
 const TRV_REMIND=[['','No reminder'],['30','30 minutes before'],['60','1 hour before'],['120','2 hours before'],
   ['180','3 hours before'],['1440','The day before']];
-const TRV_MAP_SAYS='Straight lines from place to place, curved for flights: they don&rsquo;t follow the real roads, railways or canals.';
+const TRV_MAP_SAYS='Tap a place to open it in your maps app. Straight lines from place to place, curved for flights: they don&rsquo;t follow the real roads, railways or canals.';
 
 /* ---------- Times, as on the ticket ---------- */
 const TRV_HERE=(()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/London'; }
@@ -17709,8 +17768,96 @@ async function trvLoad(){
   const pe=r[6].error;
   if(pe){ if(!trvMissing(pe)) console.error(pe); TRV_PLANS_WHY=trvMissing(pe)?'notset':'error'; }
   else { TRV_PLANS_WHY=''; TRV_PLANS=r[6].data||[]; }
+  // The faces of whoever a trip is for (ML545).
+  try{ await signPaths([...TRV_TRIPS.flatMap(t=>trvPeople(t.id)),...TRV_LEGS.flatMap(l=>trvPeople(l.trip_id,l.who))]
+    .map(p=>p.c&&p.c.avatar_path).filter(Boolean)); }catch(e){ console.error(e); }
   return true;
 }
+
+/* ---------- Who it is for (ML545, step 84) ----------
+   A trip says who is going (trips.who, each {id, name}: the contact, and the
+   name as it was). A journey with its own names under Who is travelling uses
+   those. Each has a light colour of their own, and their face or initial,
+   which opens their contact. Nothing is said of a trip that is only yours. */
+const TRV_WASH=[['#FCE8EF','#8E2450'],['#E5F0FC','#1D4F86'],['#EEE7FA','#5B3A91'],['#FFF0D2','#7A5200'],['#E3F4EA','#1F6240'],['#FDE9DB','#8A3F12']];
+const trvWash = name => { let n=0; for(const ch of String(name||'').toLowerCase()) n=(n*31+ch.charCodeAt(0))>>>0; return TRV_WASH[n%TRV_WASH.length]; };
+function trvPeople(tid,legWho){
+  const own=String(legWho||'').split(',').map(x=>x.trim()).filter(Boolean), t=TRV_TRIPS.find(x=>x.id===tid);
+  const list=own.length?own.map(name=>({name})):arr(t&&t.who).filter(x=>x&&x.name);
+  const me=MY_PROFILE&&MY_PROFILE.my_contact_id;
+  const ps=list.map(x=>{
+    const n=String(x.name).trim().toLowerCase();
+    const c=(x.id!=null&&CONTACTS.find(y=>y.id===Number(x.id)))||CONTACTS.find(y=>fullName(y).replace(/,/g,'').trim().toLowerCase()===n)||null;
+    return {name:String(x.name).trim(), first:String(x.name).trim().split(/\s+/)[0], c, me:!!(c&&me&&c.id===me)};
+  });
+  return ps.every(p=>p.me)?[]:ps;
+}
+const trvForSaid = ps => ps.length?` <span class="trvforn" style="background:#fff;color:${trvWash((ps.find(p=>!p.me)||ps[0]).name)[1]}">${
+  esc(lkAnd(ps.map(p=>p.first)))}</span>`:'';
+const trvForWash = ps => ps.length?` style="background:${trvWash((ps.find(p=>!p.me)||ps[0]).name)[0]}"`:'';
+const trvFaces = ps => ps.filter(p=>!p.me).slice(0,2).map(p=>{
+  const w=trvWash(p.name), pic=p.c&&p.c.avatar_path&&SIGNED[p.c.avatar_path];
+  const inner=pic?`<img src="${esc(pic)}" alt="">`:esc(p.first.charAt(0).toUpperCase());
+  return p.c?`<button type="button" class="trvface" data-trvface="${p.c.id}" style="background:#fff;color:${w[1]}" aria-label="Open ${esc(p.name)}">${inner}</button>`
+    :`<span class="trvface" style="background:#fff;color:${w[1]}" aria-hidden="true">${inner}</span>`; }).join('');
+function trvWhoHtml(t){
+  const mine=t.owner_id===ME.id, list=arr(t.who).filter(x=>x&&x.name);
+  if(!mine&&!list.length) return '';
+  return `<p class="dsec">Who is going</p><div class="card" id="trvWhoBox"><div class="field"><dd class="trvwho">${list.map((x,i)=>{
+      const w=trvWash(x.name);
+      return `<span class="trvforn${mine?'':' plain'}" style="background:${w[0]};color:${w[1]}">${esc(x.name)}${
+        mine?`<button type="button" data-trvwhox="${i}" aria-label="Take ${esc(x.name)} off">&times;</button>`:''}</span>`; }).join('')
+      ||'<span style="color:var(--muted);font-size:15px">Nobody chosen yet. Their name then shows in the Daily Log, on the Calendar and in the notifications.</span>'}</dd></div>
+    ${mine?'<div class="setadd"><button class="btn" id="trvWhoAdd" style="border:1.5px solid var(--rule)">+ Add someone from Contacts</button></div>':''}</div>`;
+}
+const trv84 = (e,other) => /PGRST204|42703|schema cache|does not exist/i.test(String((e&&e.code)||'')+' '+String((e&&e.message)||''))
+  ?'This needs the step 84 file run in Supabase first':other;
+async function trvWhoSave(t,list){
+  const {error}=await sb.from('trips').update({who:list}).eq('id',t.id);
+  if(error){ console.error(error); toast(trv84(error,'Could not save who is going')); return; }
+  const y=$('trvTripBody').scrollTop;
+  await trvLoad(); renderTrvTrip(); $('trvTripBody').scrollTop=y; trvCalendarAgain();
+}
+function trvWhoWire(t){
+  const box=$('trvWhoBox'); if(!box) return;
+  const list=arr(t.who).filter(x=>x&&x.name);
+  box.querySelectorAll('[data-trvwhox]').forEach(b=>b.onclick=()=>trvWhoSave(t,list.filter((_,i)=>i!==Number(b.dataset.trvwhox))));
+  if($('trvWhoAdd')) $('trvWhoAdd').onclick=async()=>{
+    const id=await pickContact('Who is going?', null, false);
+    const c=typeof id==='number'&&CONTACTS.find(x=>x.id===id); if(!c) return;
+    const name=fullName(c).replace(/,/g,'').trim();
+    if(list.some(x=>Number(x.id)===c.id)){ toast(name+' is already on it'); return; }
+    trvWhoSave(t,list.concat({id:c.id,name}));
+  };
+}
+
+/* ---------- Completed (ML542, step 84) ----------
+   On a journey or a stay once it has begun. The database completes its
+   Calendar entry as well, so it is no longer overdue, and the other way
+   round. */
+const trvBegun = x => { const t=x.starts_at||x.ends_at; return !!t&&new Date(t).getTime()<Date.now(); };
+const trvCompHtml = (table,x) => x.done||trvBegun(x)?`<button type="button" class="trvcomp${x.done?' on':''}" data-trvcomp="${table}:${x.id}"
+  aria-pressed="${!!x.done}"><i aria-hidden="true">${x.done?'&#10003;':''}</i>Completed</button>`:'';
+async function trvComplete(key){
+  const [table,n]=String(key).split(':'), id=Number(n);
+  const x=(table==='trip_stays'?TRV_STAYS:TRV_LEGS).find(y=>y.id===id); if(!x||TRV_TICKING.has(key)) return;
+  const want=!x.done; TRV_TICKING.add(key);
+  try{
+    const {error}=await sb.from(table).update({done:want}).eq('id',id);
+    if(error){ console.error(error); toast(trv84(error,'Could not change that')); return; }
+    x.done=want;
+    if(!$('trvTrip').classList.contains('hidden')){ const y=$('trvTripBody').scrollTop; renderTrvTrip(); $('trvTripBody').scrollTop=y; }
+    if(x.item_id) trvCalendarAgain();
+  }finally{ TRV_TICKING.delete(key); }
+}
+// Both sit inside a row that opens something when tapped, so they are caught
+// on the way down, and the row never sees it.
+['click','keydown'].forEach(type=>document.addEventListener(type,ev=>{
+  const b=ev.target.closest&&ev.target.closest('[data-trvcomp],[data-trvface]'); if(!b) return;
+  if(type==='keydown'){ if(ev.key==='Enter'||ev.key===' ') ev.stopPropagation(); return; }
+  ev.preventDefault(); ev.stopPropagation();
+  if(b.dataset.trvcomp) trvComplete(b.dataset.trvcomp); else openDetail(Number(b.dataset.trvface));
+},true));
 function trvWhyHtml(){
   return `<div class="card"><div class="field"><dd style="color:${
     TRV_WHY==='notset'?'var(--muted)':'var(--red)'}">${TRV_WHY==='notset'
@@ -17817,8 +17964,8 @@ function trvRow(t){
   const bits=[esc(trvDates(t.id)), ls.length?ls.length+' '+(ls.length===1?'journey':'journeys'):ss.length||np?'':'No journeys yet',
     ss.length?ss.length+' '+(ss.length===1?'place to stay':'places to stay'):'', np?trvPlansSaid(np):'',
     mine?(shared?'shared':''):esc(whoWrote(t.owner_id))+'’s'].filter(Boolean);
-  return `<div class="item chkrow" data-trvopen="${t.id}" role="button" tabindex="0">
-    <div class="mid"><span class="t">${esc(t.name)}${icons?` <span class="trvicons">${icons}</span>`:''}</span>
+  return `<div class="item chkrow" data-trvopen="${t.id}" role="button" tabindex="0"${trvForWash(trvPeople(t.id))}>
+    <div class="mid"><span class="t">${esc(t.name)}${trvForSaid(trvPeople(t.id))}${icons?` <span class="trvicons">${icons}</span>`:''}</span>
       <span class="w">${bits.join(' &middot; ')}</span></div>
     <span class="chkchev" aria-hidden="true">&rsaquo;</span></div>`;
 }
@@ -17840,7 +17987,7 @@ function renderTravel(){
       <div class="card rtlist" id="trvPast">${past.map(trvRow).join('')}</div>`:''}
     ${trvStayedHtml()}
     ${TRV_LEGS.some(trvHasMap)||[...TRV_STAYS,...TRV_PLANS].some(trvStayOnMap)?`<details class="card logsec" id="trvAllMap"><summary>All your journeys on a map</summary>
-      <div class="trvmap" id="trvMapAll"></div><p class="coords">${TRV_MAP_SAYS}</p></details>`:''}`;
+      <div class="trvmap" id="trvMapAll"></div><p class="coords">${TRV_MAP_SAYS}</p><a class="trvmapgo" id="trvMapAllGo" target="_blank" rel="noopener" hidden>Open this map in ${mapsName()}</a></details>`:''}`;
   body.querySelectorAll('[data-trvopen]').forEach(b=>{
     b.onclick=()=>trvOpen(Number(b.dataset.trvopen));
     b.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); b.click(); } };
@@ -17883,7 +18030,7 @@ function trvLegRow(l){
       ${when?`<span class="w">${esc(when)}</span>`:''}
       ${span?`<span class="w trvspan">${esc(span)}</span>`:''}
       ${more.length?`<span class="w">${esc(more.join(' · '))}</span>`:''}
-      ${l.notes?`<span class="w trvnote">${esc(l.notes)}</span>`:''}</div>
+      ${l.notes?`<span class="w trvnote">${esc(l.notes)}</span>`:''}${trvCompHtml('trip_legs',l)}</div>
     <span class="chkchev" aria-hidden="true">&rsaquo;</span></div>`;
 }
 function renderTrvTrip(){
@@ -17898,7 +18045,8 @@ function renderTrvTrip(){
   $('trvTripName').hidden=!mine;
   let html='';
   if(ls.some(trvHasMap)||[...ss,...ps].some(trvStayOnMap)) html+=`<div class="card trvmapcard"><div class="trvmap" id="trvMap"></div>
-    <p class="coords">${TRV_MAP_SAYS}</p></div>`;
+    <p class="coords">${TRV_MAP_SAYS}</p><a class="trvmapgo" id="trvMapGo" target="_blank" rel="noopener" hidden>Open this map in ${mapsName()}</a></div>`;
+  html+=trvWhoHtml(t);
   html+=`<p class="dsec">Journeys <span class="lcount">${ls.length}</span></p>
     <div class="card rtlist" id="trvLegs">${ls.length?ls.map(trvLegRow).join('')
       :'<div class="field"><dd>No journeys on this trip yet.</dd></div>'}
@@ -17930,6 +18078,7 @@ function renderTrvTrip(){
   }
   body.innerHTML=html;
   $('trvAddLeg').onclick=()=>trvLegForm(null);
+  trvWhoWire(t);
   if($('trvAddStay')) $('trvAddStay').onclick=()=>trvStayForm(null);
   trvDaysWire();
   body.querySelectorAll('[data-trvstay]').forEach(b=>{
@@ -18021,6 +18170,60 @@ function trvArc(a,b){
     out.push([u*u*a.lat+2*u*t*cy+t*t*b.lat, u*u*a.lng+2*u*t*cx+t*t*b.lng]); }
   return out;
 }
+/* The names on the map, and opening a place in the maps app (ML544). A name
+   goes whichever side of its dot is clear, stays first, then journeys, then
+   things to do; one with no room is left off until you zoom in. Tapping a dot
+   or a name lists the places there, each with a link. */
+const trvLng = x => Number((((Number(x)+540)%360+360)%360-180).toFixed(6));
+function trvLabels(m,elId,spots){
+  if(!m.latLngToContainerPoint||!spots.length) return;
+  const at=s=>m.latLngToContainerPoint([s.lat,s.lng]);
+  const popFor=s=>{
+    const o=at(s), seen=new Set(), near=spots.filter(t=>{ const p=at(t), k=t.name.toLowerCase();
+      if(Math.hypot(p.x-o.x,p.y-o.y)>18||seen.has(k)) return false; seen.add(k); return true; });
+    return `<div class="trvpop">${near.slice(0,6).map(t=>`<b>${esc(t.name||'This place')}</b><a href="${
+      esc(mapsHref(t.lat,trvLng(t.lng)))}" target="_blank" rel="noopener">Open in ${mapsName()}</a>`).join('')}</div>`;
+  };
+  spots.forEach(s=>{
+    const pop=()=>popFor(s);
+    s.x.bindPopup(pop,{maxHeight:150});
+    // A dot is small for a thumb: a clear circle round it takes the tap too.
+    L.circleMarker([s.lat,s.lng],{radius:16, stroke:false, fillOpacity:0}).bindPopup(pop,{maxHeight:150}).addTo(m);
+    s.x.unbindTooltip();
+    if(s.name) s.x.bindTooltip(esc(s.name.length>24?s.name.slice(0,23)+'…':s.name),
+      {permanent:true, interactive:true, direction:'right', offset:[8,0], className:'trvlab'});
+  });
+  const order=spots.filter(s=>s.name).sort((a,b)=>a.first-b.first), go=$(elId+'Go');
+  const DIRS=[['right',[8,0]],['left',[-8,0]],['top',[0,-8]],['bottom',[0,8]]];
+  const tidy=()=>{
+    const size=m.getSize(); if(!size.x) return;
+    const taken=[{x0:0,y0:0,x1:50,y1:84}], names=[];         // the + and - buttons
+    const dots=spots.map(s=>{ const p=at(s); return {s, x:p.x, y:p.y}; });
+    order.forEach(s=>{
+      const tt=s.x.getTooltip(), el=tt&&tt.getElement(); if(!el) return;
+      el.style.display='';
+      const p=at(s), w=el.offsetWidth, h=el.offsetHeight, k=s.name.toLowerCase();
+      const fits=names.some(n=>n.k===k&&Math.hypot(n.x-p.x,n.y-p.y)<40)?null:DIRS.find(([d])=>{
+        const x0=d==='right'?p.x+8:d==='left'?p.x-8-w:p.x-w/2, y0=d==='top'?p.y-8-h:d==='bottom'?p.y+8:p.y-h/2;
+        const b={x0, y0, x1:x0+w, y1:y0+h};
+        if(b.x0<2||b.y0<2||b.x1>size.x-2||b.y1>size.y-18) return false;
+        if(taken.some(t=>b.x0<t.x1&&t.x0<b.x1&&b.y0<t.y1&&t.y0<b.y1)) return false;
+        if(dots.some(q=>Math.hypot(q.x-p.x,q.y-p.y)>3&&q.x>b.x0-4&&q.x<b.x1+4&&q.y>b.y0-4&&q.y<b.y1+4)) return false;
+        taken.push(b); names.push({k, x:p.x, y:p.y}); return true; });
+      if(!fits){ el.style.display='none'; return; }
+      tt.options.direction=fits[0]; tt.options.offset=L.point(fits[1][0],fits[1][1]); tt.update();
+    });
+  };
+  const again=()=>{
+    try{
+      tidy();
+      const c=m.getCenter(), z=Math.max(1,Math.round(m.getZoom())), ll=c.lat.toFixed(5)+','+trvLng(c.lng).toFixed(5);
+      if(go){ go.href=mapsOnApple()?`https://maps.apple.com/?ll=${ll}&z=${z}`
+        :`https://www.google.com/maps/@?api=1&map_action=map&center=${encodeURIComponent(ll)}&zoom=${z}`; go.hidden=false; }
+    }catch(e){ console.error('travel map names',e); }
+  };
+  m.on('zoomend moveend resize',again);
+}
 // A map that cannot be drawn leaves the rest of the screen as it is.
 function trvMapSafe(elId,legs,stays,plans){ try{ return trvDrawMap(elId,legs,stays,plans); }catch(e){ console.error('travel map',e); return null; } }
 function trvDrawMap(elId,legs,stays,plans){
@@ -18031,7 +18234,12 @@ function trvDrawMap(elId,legs,stays,plans){
   TRV_MAPS.push(m);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     {maxZoom:19, attribution:'&copy; OpenStreetMap contributors'}).addTo(m);
-  const all=[];
+  const all=[], spots=[];
+  // A dot, with its name, that can be tapped to open it in the maps app (ML544).
+  const dot=(lat,lng,o,tip,name,first)=>{
+    const x=L.circleMarker([lat,lng],Object.assign({color:'#FFFFFF', weight:2, fillOpacity:1},o)).bindTooltip(esc(tip)).addTo(m);
+    spots.push({x, lat, lng, name:String(name||'').trim(), first});
+  };
   legs.forEach(l=>{
     const p=trvPts(l); if(!p.length) return;
     const c=TRV_COLOUR[l.how]||'#5F5F5F';
@@ -18041,17 +18249,15 @@ function trvDrawMap(elId,legs,stays,plans){
       line.forEach(x=>all.push(x));
     }
     p.forEach(x=>{ all.push([x.lat,x.lng]);
-      L.circleMarker([x.lat,x.lng],{radius:5, color:'#FFFFFF', weight:2, fillColor:c, fillOpacity:1})
-        .bindTooltip(esc(x.name||'')).addTo(m); });
+      dot(x.lat,x.lng,{radius:5, fillColor:c},x.name||'',x.name,1); });
   });
   // Where you stay: a larger dot in its own colour (ML527).
   (stays||[]).filter(trvStayOnMap).forEach(s=>{ all.push([+s.lat,+s.lng]);
-    L.circleMarker([+s.lat,+s.lng],{radius:8, color:'#FFFFFF', weight:2, fillColor:TRV_STAY_COLOUR, fillOpacity:1})
-      .bindTooltip(esc(trvKind(s.kind)[1]+' '+(s.place||trvKind(s.kind)[2]))).addTo(m); });
+    dot(+s.lat,+s.lng,{radius:8, fillColor:TRV_STAY_COLOUR},trvKind(s.kind)[1]+' '+(s.place||trvKind(s.kind)[2]),s.place||trvKind(s.kind)[2],0); });
   // Things to do: an orange dot (ML528).
   (plans||[]).filter(trvStayOnMap).forEach(p=>{ all.push([+p.lat,+p.lng]);
-    L.circleMarker([+p.lat,+p.lng],{radius:6, color:'#FFFFFF', weight:2, fillColor:TRV_PLAN_COLOUR, fillOpacity:1})
-      .bindTooltip(esc('📍 '+p.what)).addTo(m); });
+    dot(+p.lat,+p.lng,{radius:6, fillColor:TRV_PLAN_COLOUR},'📍 '+p.what,p.what,2); });
+  trvLabels(m,elId,spots);
   const fit=()=>{ m._trvFit=true;
     try{
       const one=all.length&&all.every(x=>x[0]===all[0][0]&&x[1]===all[0][1]);
@@ -18653,7 +18859,7 @@ function trvStayRow(s,inList){
       ${when?`<span class="w">${esc(when)}</span>`:''}
       ${more.length?`<span class="w">${esc(more.join(' · '))}</span>`:''}
       ${revs?`<span class="w trvrevs">${esc(revs)}</span>`:''}
-      ${s.notes&&!inList?`<span class="w trvnote">${esc(s.notes)}</span>`:''}</div>
+      ${s.notes&&!inList?`<span class="w trvnote">${esc(s.notes)}</span>`:''}${inList?'':trvCompHtml('trip_stays',s)}</div>
     <span class="chkchev" aria-hidden="true">&rsaquo;</span></div>`;
 }
 function trvStaysHtml(t){
@@ -19037,11 +19243,11 @@ function trvLogStayRow(s,day){
   const time=x=>String(x||'').length>10?' '+String(x).slice(11,16):'';
   const when=day===a?'Check in'+(time(s.in_local)||' today'):day===b?'Check out'+(time(s.out_local)||' today')
     :n?'Night '+(trvDayGap(a,day)+1)+' of '+n:'';
-  const said=[when, t?t.name:''].filter(Boolean).join(' · ');
-  return `<div class="item chkrow trvleg trvstay" role="button" tabindex="0" data-trvgo="${s.trip_id}">
+  const said=[when, t?t.name:''].filter(Boolean).join(' · '), ps=trvPeople(s.trip_id);
+  return `<div class="item chkrow trvleg trvstay" role="button" tabindex="0" data-trvgo="${s.trip_id}"${trvForWash(ps)}>
     <span class="trvhow" aria-hidden="true" style="background:${TRV_STAY_COLOUR}">${k[1]}</span>
-    <div class="mid"><span class="t">${esc((s.place?'Staying at '+s.place:'Somewhere to stay')+(s.room?', room '+s.room:''))}</span>${
-      said?`<span class="w">${esc(said)}</span>`:''}</div>
+    <div class="mid"><span class="t">${esc((s.place?'Staying at '+s.place:'Somewhere to stay')+(s.room?', room '+s.room:''))}${trvForSaid(ps)}</span>${
+      said?`<span class="w">${esc(said)}</span>`:''}</div>${trvFaces(ps)}
     <span class="chkchev" aria-hidden="true">&rsaquo;</span></div>`;
 }
 
@@ -19064,11 +19270,14 @@ function trvToday(){ const d=new Date(), z=n=>String(n).padStart(2,'0'); return 
 
 // The journeys and the checking in and out, each on its own day.
 function trvDayEvents(tid){
+  let fin=false;                       // the one being added is Completed (ML542)
   const ev=[], add=(k,icon,t,w,at)=>{ if(k) ev.push({day:trvDayOf(k), time:trvTimeOf(k), html:
     `<div class="item chkrow trvdrow trvauto" ${at} role="button" tabindex="0"><span class="trvtm">${trvTimeOf(k)}</span>
-      <div class="mid"><span class="t">${icon} ${esc(t)}</span>${w?`<span class="w">${esc(w)}</span>`:''}</div>
+      <div class="mid"><span class="t">${icon} ${esc(t)}</span>${w?`<span class="w">${esc(w)}</span>`:''}${
+        fin?'<span class="w trvcompd">&#10003; Completed</span>':''}</div>
       <span class="chkchev" aria-hidden="true">&rsaquo;</span></div>`}); };
   trvLegsOf(tid).forEach(l=>{
+    fin=!!l.done;
     const h=trvHow(l.how), at=`data-trvdleg="${l.id}"`, from=String(l.from_place||'').trim(), to=String(l.to_place||'').trim();
     if(l.dep_local&&l.arr_local&&trvDayOf(l.dep_local)===trvDayOf(l.arr_local))
       add(l.dep_local, h[1], trvRoute(l)||h[2], [trvTimeOf(l.arr_local)?'Arrives '+trvTimeOf(l.arr_local):'', l.service||''].filter(Boolean).join(' · '), at);
@@ -19078,6 +19287,7 @@ function trvDayEvents(tid){
     }
   });
   trvStaysOf(tid).forEach(s=>{
+    fin=!!s.done;
     const k=trvKind(s.kind), at=`data-trvdstay="${s.id}"`, nm=s.place||k[2];
     add(s.in_local, k[1], 'Check in, '+nm, s.room?'Room '+s.room:'', at);
     add(s.out_local, k[1], 'Check out, '+nm, '', at);
@@ -19104,12 +19314,21 @@ function trvDaysHtml(t){
   const ev=trvDayEvents(t.id).concat(ps.filter(p=>p.day).map(p=>({day:p.day, time:p.from_time||'', html:trvPlanRow(p)})))
     .map((e,i)=>({...e, i})).sort((a,b)=>a.day.localeCompare(b.day)||(a.time||'99').localeCompare(b.time||'99')||a.i-b.i);
   const ideas=ps.filter(p=>!p.day), first=ev.length?ev[0].day:'', now=trvToday();
+  // Today picked out (ML543), with a line of its own when nothing is on it.
+  if(ev.length&&ev[0].day<now&&now<ev[ev.length-1].day&&!ev.some(e=>e.day===now)){
+    const st=trvStaysOf(t.id).filter(s=>s.in_local&&trvDayOf(s.in_local)<=now&&now<=trvDayOf(s.out_local||s.in_local)).pop();
+    const k=ev.findIndex(e=>e.day>now);
+    ev.splice(k,0,{day:now, html:`<div class="item trvdrow"><span class="trvtm"></span><div class="mid"><span class="w">Nothing planned today${
+      st&&st.place?'. Staying at '+esc(st.place):''}</span></div></div>`});
+  }
   let html='', day='';
   ev.forEach(e=>{
-    if(e.day!==day){ day=e.day;
-      html+=`<div class="trvday">${esc(trvWhen(day))}<span>Day ${trvDayGap(first,day)+1}${day===now?' &middot; today':''}</span></div>`; }
+    if(e.day!==day){ if(day===now) html+='</div>'; day=e.day;
+      if(day===now) html+='<div class="trvtoday" aria-current="date">';
+      html+=`<div class="trvday">${esc(trvWhen(day))}<span>Day ${trvDayGap(first,day)+1}${day===now?' &middot; <b>today</b>':''}</span></div>`; }
     html+=e.html;
   });
+  if(day===now&&ev.length) html+='</div>';
   if(ideas.length) html+=`<div class="trvday">Ideas, no day yet<span>${ideas.length}</span></div>${ideas.map(trvPlanRow).join('')}`;
   return head+`<div class="card rtlist" id="trvDays">${html||'<div class="field"><dd>Nothing planned on this trip yet.</dd></div>'}
     <div class="setadd"><button class="btn primary" id="trvAddPlan">+ Add something to do</button></div></div>`;
@@ -19345,11 +19564,11 @@ async function trvDelPlan(){
 function trvLogPlans(day){ return TRV_PLANS.filter(p=>p.day===day).sort(trvPlanBy); }
 function trvLogPlanRow(p){
   const t=TRV_TRIPS.find(x=>x.id===p.trip_id);
-  const said=[p.from_time?p.from_time+(p.to_time?' to '+p.to_time:''):'', p.place||'', t?t.name:''].filter(Boolean).join(' · ');
-  return `<div class="item chkit trvleg trvplan">
+  const said=[p.from_time?p.from_time+(p.to_time?' to '+p.to_time:''):'', p.place||'', t?t.name:''].filter(Boolean).join(' · '), ps=trvPeople(p.trip_id);
+  return `<div class="item chkit trvleg trvplan"${trvForWash(ps)}>
     <span class="trvhow" aria-hidden="true" style="background:${TRV_PLAN_COLOUR}">📍</span>
-    <div class="mid" role="button" tabindex="0" data-trvgo="${p.trip_id}"><span class="t${p.done?' done':''}">${esc(p.what)}</span>${
-      said?`<span class="w">${esc(said)}</span>`:''}</div>
+    <div class="mid" role="button" tabindex="0" data-trvgo="${p.trip_id}"><span class="t${p.done?' done':''}">${esc(p.what)}</span>${trvForSaid(ps)}${
+      said?`<span class="w">${esc(said)}</span>`:''}</div>${trvFaces(ps)}
     ${trvTickHtml(p)}</div>`;
 }
 // Its trip opened from a contact's card.
@@ -19383,10 +19602,10 @@ function trvLogHtml(day){
     const t=TRV_TRIPS.find(x=>x.id===l.trip_id), h=trvHow(l.how);
     const times=[on(l.dep_local)&&String(l.dep_local).length>10?'leaves '+String(l.dep_local).slice(11,16):'',
       on(l.arr_local)&&String(l.arr_local).length>10?'arrives '+String(l.arr_local).slice(11,16):''].filter(Boolean).join(', ');
-    const said=[times.charAt(0).toUpperCase()+times.slice(1), t?t.name:''].filter(Boolean).join(' · ');
-    return `<div class="item chkrow trvleg" role="button" tabindex="0" data-trvgo="${l.trip_id}">
+    const said=[times.charAt(0).toUpperCase()+times.slice(1), t?t.name:''].filter(Boolean).join(' · '), who=trvPeople(l.trip_id,l.who);
+    return `<div class="item chkrow trvleg" role="button" tabindex="0" data-trvgo="${l.trip_id}"${trvForWash(who)}>
       <span class="trvhow" aria-hidden="true" style="background:${TRV_COLOUR[l.how]||'#5F5F5F'}">${h[1]}</span>
-      <div class="mid"><span class="t">${esc(trvRoute(l)||h[2])}</span>${said?`<span class="w">${esc(said)}</span>`:''}</div>
+      <div class="mid"><span class="t">${esc(trvRoute(l)||h[2])}${trvForSaid(who)}</span>${said?`<span class="w">${esc(said)}</span>`:''}</div>${trvFaces(who)}
       <span class="chkchev" aria-hidden="true">&rsaquo;</span></div>`; }).join('')}${ss.map(x=>trvLogStayRow(x,day)).join('')}${ps.map(trvLogPlanRow).join('')}</div>`;
 }
 function trvLogWire(){
@@ -20465,6 +20684,15 @@ function lkWho(uid){
   const u=USERS.find(x=>x.id===uid);
   return u?personName(u):'Someone';
 }
+// Each player's name in a colour of their own on the lists of games (ML546),
+// the same colour in every game; yours is the app's own green.
+const GM_INK=['#B3261E','#1B5FAA','#7B3FA0','#9A5200','#B0286F','#00707A','#5B4636','#4F5BD5'];
+function gmInk(uid){
+  if(uid===ME.id) return '#1B7A43';
+  const i=USERS.map(u=>u.id).sort().indexOf(uid); return GM_INK[(i<0?6:i)%GM_INK.length];
+}
+const gmTint = (uid,words) => `<span class="gmnm" style="color:${gmInk(uid)}">${esc(words)}</span>`;
+const gmNm = uid => gmTint(uid,lkWho(uid));
 function lkAnd(list){
   return list.length<2 ? (list[0]||'') : list.slice(0,-1).join(', ')+' and '+list[list.length-1];
 }
@@ -20698,14 +20926,14 @@ function lkGameLine(g){
   if(cgIs(g)) return cgGameLine(g);
   if(bgIs(g)) return bgGameLine(g);
   const ps=lkPlayers(g.id), me=lkMe(g.id); if(!me) return '';
-  const others=lkAnd(ps.filter(p=>p.user_id!==ME.id).map(p=>lkWho(p.user_id)));
+  const others=lkAnd(ps.filter(p=>p.user_id!==ME.id).map(p=>gmNm(p.user_id)));
   let sub;
   if(g.status==='playing'){
     const r=lkRoller(g), done=lkDoneThisRoll(g,me);
     sub = r===ME.id
-      ? (done?'Your roll · waiting for the others':'<b>Your roll</b>')
-      : (done?esc(lkWho(r))+' is rolling · you have finished with it'
-             :'<b>'+esc(lkWho(r))+' is rolling</b> · the white dice are yours too');
+      ? (done?gmTint(r,'Your roll')+' · waiting for the others':gmTint(r,'Your roll'))
+      : (done?gmTint(r,lkWho(r)+' is rolling')+' · you have finished with it'
+             :gmTint(r,lkWho(r)+' is rolling')+' · the white dice are yours too');
     sub+=gmGameNo(g);
   } else {
     const res=lkResults(g);
@@ -20713,23 +20941,23 @@ function lkGameLine(g){
       .toLocaleDateString('en-GB',{day:'numeric',month:'short'}));
   }
   return `<button class="pplrow lkgrow" data-lkgame="${esc(g.id)}">
-    <span class="pplwho"><b>Loxx with ${esc(others)}</b><small>${sub}</small></span>
+    <span class="pplwho"><b>Loxx with ${others}</b><small>${sub}</small></span>
     <span class="lkpts">${lkScore(lkSheet(me.sheet),lkLocksOf(g,me)).total}</span><span aria-hidden="true">&rsaquo;</span></button>`;
 }
 function pdGameLine(g){
   const ps=lkPlayers(g.id), me=lkMe(g.id); if(!me) return '';
-  const others=lkAnd(ps.filter(p=>p.user_id!==ME.id).map(p=>lkWho(p.user_id)));
+  const others=lkAnd(ps.filter(p=>p.user_id!==ME.id).map(p=>gmNm(p.user_id)));
   let sub;
   if(g.status==='playing'){
     const r=lkRoller(g), rp=ps.find(p=>p.user_id===r);
     const round=' · round '+Math.min(13,(rp?pdFilled(pdSheet(rp.sheet)):0)+1)+' of 13';
-    sub=(r===ME.id?(ps.length>1?'<b>Your turn</b>':'Your turn'):'<b>'+esc(lkWho(r))+'’s turn</b>')+round+gmGameNo(g);
+    sub=(r===ME.id?(ps.length>1?gmTint(r,'Your turn'):'Your turn'):gmTint(r,lkWho(r)+'’s turn'))+round+gmGameNo(g);
   } else {
     sub=esc(pdResults(g).line)+' · '+esc(new Date(g.ended_at||g.created_at)
       .toLocaleDateString('en-GB',{day:'numeric',month:'short'}));
   }
   return `<button class="pplrow lkgrow" data-lkgame="${esc(g.id)}" data-pounds="1">
-    <span class="pplwho"><b>${others?'Pounds with '+esc(others):'Pounds on your own'}</b><small>${sub}</small></span>
+    <span class="pplwho"><b>${others?'Pounds with '+others:'Pounds on your own'}</b><small>${sub}</small></span>
     <span class="lkpts">${pdTotals(pdSheet(me.sheet)).total}</span><span aria-hidden="true">&rsaquo;</span></button>`;
 }
 
@@ -20829,7 +21057,7 @@ function gmScore(m,wins,won){
   return a+(m.kind==='backgammon'?' point':' game')+(a===1?'':'s')+' to '+b;
 }
 function gmMatchHtml(m){
-  const others=lkAnd(m.ids.filter(u=>u!==ME.id).map(u=>lkWho(u)));
+  const others=lkAnd(m.ids.filter(u=>u!==ME.id).map(u=>gmNm(u)));
   const tally=gmTally(m,m.wins), list=esc(gmList(m,m.wins));
   const sub=m.won
     ? (m.won===ME.id?'You won':esc(lkWho(m.won))+' won')
@@ -20839,7 +21067,7 @@ function gmMatchHtml(m){
   const span=gmSpan(gmWhen(m.games[0]), gmWhen(m.games[m.games.length-1]));
   const k=String(m.id), open=GM_OPEN.has(k)?GM_OPEN.get(k):!m.won, kind=gmKind(m.games[0]);
   return `<button type="button" class="pplrow gmmatch${m.won?'':' gmnot'}" data-gmmatch="${esc(k)}" aria-expanded="${open}">
-      ${m.won?'':'<span class="gmdot" aria-hidden="true"></span>'}<span class="pplwho"><b>${gmOfWords(m)} with ${esc(others)}</b><small>${sub} · ${esc(span)} · ${n} game${n===1?'':'s'}</small></span>
+      ${m.won?'':'<span class="gmdot" aria-hidden="true"></span>'}<span class="pplwho"><b>${gmOfWords(m)} with ${others}</b><small>${sub} · ${esc(span)} · ${n} game${n===1?'':'s'}</small></span>
       <span class="gmchev" aria-hidden="true">${open?'&#9662;':'&#9656;'}</span></button>
     ${open?`<div class="gmgames">${m.won?'':`<div class="gmnext"><button type="button" class="btn primary" data-gmnext="${esc(k)}"
         data-kind="${kind}">${m.live?'Back to the game':'Next game'}</button><small>${m.kind==='backgammon'?'The first to '+m.need+' points wins':'The first to win '+m.need+' games wins'}</small></div>`}${
@@ -21273,16 +21501,27 @@ function gmResPaint(){
   const solo=kind==='pounds'?done.filter(g=>lkPlayers(g.id).length===1):[];
   const tally=kind==='backgammon'?bgTallyLine():'';
   let h='';
-  if(tally) h+=`<p class="dsec">Against the app</p><div class="card"><div class="setadd"><p style="margin:0">${esc(tally)}</p></div></div>`;
+  const edge='style="border:1.5px solid var(--rule)"';
+  if(tally) h+=`<p class="dsec">Against the app</p><div class="card"><div class="setadd"><p style="margin:0">${esc(tally)}</p></div>
+    <div class="bgrecbox">${bgRecHtml('App',bgAppRec())}</div>
+    <div class="setadd"><button class="btn" id="bgAppReset" ${edge}>Reset against the app</button></div></div>${bgHistHtml()}`;
+  if(kind==='backgammon') [...new Set(done.filter(g=>bgBoard(g).win).map(gmKey))].forEach(key=>{
+    const uid=key.split(',').find(u=>u!==ME.id);
+    h+=`<p class="dsec">All games with ${esc(lkWho(uid))}</p><div class="card"><div class="bgrecbox">${bgRecHtml(lkWho(uid).split(/\s+/)[0],bgPairRec(key))}</div></div>`; });
   if(list.length) h+=`<p class="dsec">${kind==='backgammon'?'With someone':'Matches'}</p><div class="card">${list.map(gmMatchHtml).join('')}</div>`;
   if(solo.length) h+=`<p class="dsec">On your own</p><div class="card">${solo.map(lkGameLine).join('')}</div>`;
-  if(done.length) h+=`<div class="setadd lkbtns gmbtns"><button class="btn" id="gmSelect" style="border:1.5px solid var(--rule)">Select games to delete</button></div>`;
+  if(done.length) h+=`<div class="setadd lkbtns gmbtns"><button class="btn" id="gmSelect" ${edge}>Select games to delete</button>
+    <button class="btn" id="gmReset" ${edge}>Reset all ${esc(name)} games</button></div>`;
   if(GAMES_FAILED) h=`<div class="card"><div class="field"><dd style="color:var(--red)">Could not
       fetch the games just now. Nothing is lost: try the refresh button.</dd></div></div>`+h;
   else if(!h) h=`<p class="empty">No finished games of ${esc(name)} yet.</p>`;
   b.innerHTML=h;
   gmWireList(b, ()=>{ const y=b.scrollTop; gmResPaint(); b.scrollTop=y; });
   if($('gmSelect')) $('gmSelect').onclick=()=>{ GM_SEL=new Set(); gmResPaint(); };
+  // Every finished game of this kind (ML547), after the same question as ticking them all.
+  if($('gmReset')) $('gmReset').onclick=async()=>{ GM_SEL=new Set(gmDone(kind).map(g=>Number(g.id)));
+    await gmDelete(); if(GM_SEL){ GM_SEL=null; gmResPaint(); } };
+  if($('bgAppReset')) $('bgAppReset').onclick=bgAppReset;
 }
 async function gmDelete(){
   const ids=[...(GM_SEL||[])]; if(!ids.length) return;
@@ -23080,17 +23319,17 @@ const CG_LOGO=`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" wid
   stroke-width="2.4" stroke-linecap="round"/></svg>`;
 function cgGameLine(g){
   const ps=lkPlayers(g.id), me=lkMe(g.id); if(!me) return '';
-  const others=lkAnd(ps.filter(p=>p.user_id!==ME.id).map(p=>lkWho(p.user_id)));
+  const others=lkAnd(ps.filter(p=>p.user_id!==ME.id).map(p=>gmNm(p.user_id)));
   let sub;
   if(g.status==='playing'){
     const r=lkRoller(g), n=cgBoard(g).bag;
-    sub=(r===ME.id?'<b>Your turn</b>':'<b>'+esc(lkWho(r))+'’s turn</b>')+' · '+n+' in the bag'+gmGameNo(g);
+    sub=(r===ME.id?gmTint(r,'Your turn'):gmTint(r,lkWho(r)+'’s turn'))+' · '+n+' in the bag'+gmGameNo(g);
   } else {
     sub=esc(cgResults(g).line)+' · '+esc(new Date(g.ended_at||g.created_at)
       .toLocaleDateString('en-GB',{day:'numeric',month:'short'}));
   }
   return `<button class="pplrow lkgrow" data-lkgame="${esc(g.id)}" data-cargo="1">
-    <span class="pplwho"><b>Cargo with ${esc(others)}</b><small>${sub}</small></span>
+    <span class="pplwho"><b>Cargo with ${others}</b><small>${sub}</small></span>
     <span class="lkpts">${cgSheet(me.sheet).score}</span><span aria-hidden="true">&rsaquo;</span></button>`;
 }
 
@@ -23682,6 +23921,8 @@ function bgTidy(raw){
     open:Array.isArray(b.open)&&b.open.length===2?b.open.map(Number):null,
     cube:[1,2,4,8,16,32,64].includes(Number(b.cube))?Number(b.cube):1, owner:seat(b.owner), offer:seat(b.offer),
     cubeon:b.cubeon!==false, crawford:!!b.crawford,
+    // Doubles rolled and counters hit, each side's (step 84); null when not counted.
+    stats:b.stats&&Array.isArray(b.stats.dbl)&&Array.isArray(b.stats.hit)?b.stats:null,
     last:b.last&&typeof b.last==='object'?b.last:null, win:b.win&&typeof b.win==='object'?b.win:null};
 }
 const bgBoard = g => bgTidy(g&&g.board);
@@ -23703,10 +23944,97 @@ function bgTally(){
   try{ const t=JSON.parse(localStorage.getItem(bgTallyKey())||'null'); if(t&&t.you&&t.app) return t; }catch(e){}
   return {you:{games:0,pts:0}, app:{games:0,pts:0}};
 }
-function bgAppNew(level,cubeon){
+/* The record against the app (ML547): the running totals (bgTally: games,
+   points, doubles, hits, points left when beaten, matches) and each finished
+   game (bgHist), on this phone. A match is best of 3, 5, 7 or 11 games: the
+   game says which it is in (match: id, of, won), and its wins are counted
+   from the finished games. */
+const BG_OF=[1,3,5,7,11], BG_HIST_MAX=400;
+const bgHistKey = () => 'bgAppHist:'+(ME&&ME.id);
+function bgHist(){
+  try{ const l=JSON.parse(localStorage.getItem(bgHistKey())||'null'); if(Array.isArray(l)) return l; }catch(e){}
+  return [];
+}
+function bgAppWins(m){ const w=[0,0]; if(m) bgHist().forEach(h=>{ if(h.m===m.id) w[h.win]++; }); return w; }
+// The match between games: started, not won, and no game of it going on.
+const bgAppMatch = s => s&&s.match&&s.match.won==null&&s.status!=='playing'?s.match:null;
+const bgAppScore = m => { const w=bgAppWins(m); return 'you '+w[0]+', the app '+w[1]; };
+const bgAppGameNo = s => { if(!s.match) return ''; const w=bgAppWins(s.match);
+  return ' · best of '+s.match.of+', game '+(w[0]+w[1]+(s.status==='playing'?1:0)); };
+function bgAppRecord(s,seat,pts,kind){
+  const t=bgTally(), old=t.you.games+t.app.games, sides=[t.you,t.app], add=(o,k,n)=>{ o[k]=(o[k]||0)+n; };
+  if(t.from==null){ t.from=new Date().toISOString(); t.before=old; }
+  const left=bgPips(bgSide(s.board,1-seat).a);
+  sides[seat].games++; sides[seat].pts+=pts; add(sides[1-seat],'left',left);
+  if(s.stats) sides.forEach((x,i)=>{ add(x,'dbl',s.stats.dbl[i]); add(x,'hit',s.stats.hit[i]); });
+  const l=bgHist();
+  l.push({at:s.ended_at, level:s.level, m:s.match?s.match.id:null, of:s.match?s.match.of:null, win:seat, pts, kind,
+    cube:s.board.cube, dbl:s.stats?s.stats.dbl:null, hit:s.stats?s.stats.hit:null, left});
+  try{ localStorage.setItem(bgHistKey(),JSON.stringify(l.slice(-BG_HIST_MAX))); }catch(e){}
+  if(s.match&&s.match.won==null&&bgAppWins(s.match)[seat]>=gmNeed(s.match.of)){ s.match.won=seat; add(sides[seat],'matches',1); }
+  try{ localStorage.setItem(bgTallyKey(),JSON.stringify(t)); }catch(e){}
+}
+function bgAppReset(){
+  if(!confirm('Reset your record against the app on this phone? Every score, match and finished game against it goes, and can’t be brought back.'
+    +' A game going on is kept.')) return;
+  try{ localStorage.removeItem(bgTallyKey()); localStorage.removeItem(bgHistKey()); }catch(e){}
+  const s=bgAppLoad(); if(s&&s.status!=='playing'&&s.match){ s.match=null; bgAppSave(s); }
+  gmResPaint(); if(!$('games').classList.contains('hidden')) renderGames();
+  toast('Record against the app reset');
+}
+
+/* The figures, for one game or many: [you, them] for each. */
+function bgGameRec(bd,seat,stats){
+  const w=bd.win, st=stats||null, two=x=>x?[x[seat]||0,x[1-seat]||0]:null, r={games:[0,0], pts:[0,0], left:[0,0]};
+  if(w){ const i=w.seat===seat?0:1; r.games[i]=1; r.pts[i]=Number(w.pts)||0; r.left[1-i]=bgPips(bgSide(bd,1-w.seat).a); }
+  r.dbl=st?two(st.dbl):null; r.hit=st?two(st.hit):null;
+  return r;
+}
+function bgAppRec(){
+  const t=bgTally(), two=k=>[t.you[k]||0,t.app[k]||0];
+  return {games:two('games'), matches:two('matches'), pts:two('pts'), dbl:two('dbl'), hit:two('hit'), left:two('left'),
+    note:t.before?'Doubles, hits and points left are counted from '+new Date(t.from).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+'.':''};
+}
+// Every finished game with these players.
+function bgPairRec(key){
+  const r={games:[0,0], matches:[0,0], pts:[0,0], dbl:[0,0], hit:[0,0], left:[0,0], note:''}; let not=0;
+  GAMES.filter(g=>bgIs(g)&&g.status!=='playing'&&lkMe(g.id)&&gmKey(g)===key).forEach(g=>{
+    const bd=bgBoard(g); if(!bd.win) return;
+    const x=bgGameRec(bd,lkMe(g.id).seat,bd.stats);
+    ['games','pts','dbl','hit','left'].forEach(k=>{ if(x[k]){ r[k][0]+=x[k][0]; r[k][1]+=x[k][1]; } });
+    if(!x.dbl) not++;
+  });
+  gmMatches('backgammon').filter(m=>m.key===key&&m.won).forEach(m=>{ r.matches[m.won===ME.id?0:1]++; });
+  if(not) r.note='Doubles and hits were not counted in '+(not===1?'1 earlier game':not+' earlier games')+'.';
+  return r;
+}
+// The table: this game (if given) beside all games.
+function bgRecHtml(them,all,one){
+  const cell=(x,i,cls)=>`<td${cls?' class="'+cls+'"':''}>${x?x[i]:'&ndash;'}</td>`;
+  const rows=[['Games won','games',true],['Matches won','matches',true],['Points scored','pts'],['Doubles rolled','dbl'],
+    ['Pieces hit','hit'],['Points left when beaten','left']].filter(r=>!(r[1]==='matches'&&!all.matches[0]&&!all.matches[1]));
+  const who=cls=>`<th scope="col"${cls?' class="'+cls+'"':''}>You</th><th scope="col">${esc(them)}</th>`;
+  return `<table class="bgrec"><thead>${one?'<tr><th></th><th colspan="2" scope="colgroup">This game</th><th colspan="2" scope="colgroup" class="bgall">All games</th></tr>':''}
+    <tr><th></th>${one?who():''}${who(one?'bgall':'')}</tr></thead><tbody>${rows.map(([label,k,sum])=>`<tr><th scope="row">${label}</th>${
+      one?(sum?'<td></td><td></td>':cell(one[k],0)+cell(one[k],1)):''}${cell(all[k],0,one?'bgall':'')}${cell(all[k],1)}</tr>`).join('')}</tbody></table>${
+    all.note?`<p class="bgrecnote">${esc(all.note)}</p>`:''}`;
+}
+// "doubles 3–2, hits 4–1, 37 points left"
+const bgRecSaid = (dbl,hit,left) => [dbl?'doubles '+dbl[0]+'–'+dbl[1]:'', hit?'hits '+hit[0]+'–'+hit[1]:'', left+(left===1?' point':' points')+' left'].filter(Boolean).join(', ');
+function bgHistHtml(){
+  const l=bgHist().slice().reverse(); if(!l.length) return '';
+  const shown=l.slice(0,100);
+  return `<details class="card logsec" id="bgHistBox"><summary>Games against the app <span class="lcount">${l.length}</span></summary><ul class="bghist">${shown.map(h=>{
+    const how=['a double dropped','','a gammon','a backgammon'][h.kind]||'';
+    return `<li><b>${h.win===0?'You won':'The app won'}</b>, ${h.pts}${h.pts===1?' point':' points'}${how?' ('+how+')':''}
+      <small>${esc(new Date(h.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))} · ${h.level==='easy'?'Easy':'Hard'}${
+        h.of?' · best of '+h.of:''}</small><small>You–app: ${esc(bgRecSaid(h.dbl,h.hit,h.left))}</small></li>`; }).join('')}</ul></details>`;
+}
+function bgAppNew(level,cubeon,match){
   let d0, d1; do{ d0=bgDie(); d1=bgDie(); }while(d0===d1);
   const s={v:1, level:level==='easy'?'easy':'hard', status:'playing', turn:d0>d1?0:1, n:1,
-    started:new Date().toISOString(), board:bgTidy({pts:BG_START_PTS, dice:[d0,d1], open:[d0,d1], cubeon})};
+    started:new Date().toISOString(), stats:{dbl:[0,0], hit:[0,0]}, match:match||null,
+    board:bgTidy({pts:BG_START_PTS, dice:[d0,d1], open:[d0,d1], cubeon})};
   bgAppSave(s);
   return s;
 }
@@ -23715,6 +24043,7 @@ function bgLocalMove(s,seat,steps){
   const bd=s.board; let {a,b}=bgSide(bd,seat); const done=[];
   for(const [f,d] of steps){ const r=bgStep(a,b,f,d); if(!r) return false; done.push([f,r.to,r.hit]); a=r.a; b=r.b; }
   Object.assign(bd,bgJoin(a,b,seat));
+  if(s.stats){ if(bd.dice&&bd.dice[0]===bd.dice[1]) s.stats.dbl[seat]++; s.stats.hit[seat]+=done.filter(x=>x[2]).length; }
   bd.last={k:'move', seat, d:bd.dice, m:done}; bd.dice=null; s.n++;
   if(a[0]===15){ const kind=bgWinKind(a,b); bgLocalEnd(s,seat,kind*bd.cube,kind); }
   else s.turn=1-seat;
@@ -23723,8 +24052,7 @@ function bgLocalMove(s,seat,steps){
 function bgLocalEnd(s,seat,pts,kind){
   const bd=s.board; bd.win={seat, pts, kind}; bd.dice=null; bd.offer=null;
   s.status='ended'; s.ended_at=new Date().toISOString();
-  const t=bgTally(), w=seat===0?t.you:t.app; w.games++; w.pts+=pts;
-  try{ localStorage.setItem(bgTallyKey(),JSON.stringify(t)); }catch(e){}
+  bgAppRecord(s,seat,pts,kind);
 }
 const bgCanDouble = (bd,seat) => bd.cubeon&&!bd.crawford&&!bd.dice&&bd.offer==null&&(bd.owner==null||bd.owner===seat)&&bd.cube<64;
 
@@ -24110,7 +24438,7 @@ async function bgNewGame(same,_unused,next){
 // Against the app: Easy or Hard, with the cube or not. A game going on is
 // carried on first.
 async function bgAppStart(again){
-  const s=bgAppLoad();
+  const s=bgAppLoad(), open=bgAppMatch(s);
   if(s&&s.status==='playing'&&!again){ bgOpen(BG_APP); return; }
   const pick=await new Promise(resolve=>{
     const box=document.createElement('div');
@@ -24119,6 +24447,10 @@ async function bgAppStart(again){
       <p class="dsec" style="padding-top:0">Against the app</p>
       <p class="coords" style="margin:0 0 10px">On this phone only, so it works with no signal.
         You have the light counters.</p>
+      ${open?`<button class="pplrow gmnot" id="bglCont"><span class="gmdot" aria-hidden="true"></span><span class="pplwho"><b>Carry on the best of ${open.of}</b><small>${
+        esc(trvCap(bgAppScore(open)))}</small></span><span aria-hidden="true">&rsaquo;</span></button><p class="dsec">Or start again</p>`:''}
+      <p class="coords" style="margin:0">How many games? The first to win most of them wins the match.</p>
+      <div class="pickrow" id="bglOf">${BG_OF.map(n=>`<button type="button" data-bgof="${n}" aria-pressed="${n===1}">${n===1?'One game':'Best of '+n}</button>`).join('')}</div>
       <button class="pplrow" data-bglevel="easy"><span class="pplwho"><b>Easy</b><small>It makes mistakes</small></span><span aria-hidden="true">&rsaquo;</span></button>
       <button class="pplrow" data-bglevel="hard"><span class="pplwho"><b>Hard</b><small>It plays its best</small></span><span aria-hidden="true">&rsaquo;</span></button>
       <label class="bgcubeq"><input type="checkbox" id="bglCube"> With the doubling cube</label>
@@ -24127,12 +24459,23 @@ async function bgAppStart(again){
     const done=v=>{ box.remove(); resolve(v); };
     box.onclick=ev=>{ if(ev.target===box) done(null); };
     box.querySelector('#bglCancel').onclick=()=>done(null);
-    box.querySelectorAll('[data-bglevel]').forEach(b=>b.onclick=()=>done({level:b.dataset.bglevel, cube:box.querySelector('#bglCube').checked}));
+    let of=1;
+    box.querySelectorAll('[data-bgof]').forEach(b=>b.onclick=()=>{ of=Number(b.dataset.bgof);
+      box.querySelectorAll('[data-bgof]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); });
+    if(open) box.querySelector('#bglCont').onclick=()=>done({level:s.level, cube:s.board.cubeon, match:open});
+    box.querySelectorAll('[data-bglevel]').forEach(b=>b.onclick=()=>done({level:b.dataset.bglevel, cube:box.querySelector('#bglCube').checked,
+      match:of>1?{id:Date.now(), of, won:null}:null}));
   });
   if(!pick) return;
-  bgAppNew(pick.level,pick.cube);
+  bgAppNew(pick.level,pick.cube,pick.match);
   BG_T=null; BG_SEL=null;
   bgOpen(BG_APP);
+}
+
+// The next game of the match against the app (ML547).
+function bgAppNextGame(){
+  const s=bgAppLoad(), m=bgAppMatch(s); if(!m) return;
+  bgAppNew(s.level,s.board.cubeon,m); BG_T=null; BG_SEL=null; bgOpen(BG_APP);
 }
 
 /* ---------- the list of games ---------- */
@@ -24152,27 +24495,30 @@ function bgResults(g){
 const gmPts = g => bgIs(g)?bgResults(g).best:1;
 function bgGameLine(g){
   const ps=lkPlayers(g.id), me=lkMe(g.id); if(!me) return '';
-  const other=ps.find(p=>p.seat!==me.seat), them=other?lkWho(other.user_id):'';
+  const other=ps.find(p=>p.seat!==me.seat), them=other?gmNm(other.user_id):'';
   let sub;
   if(g.status==='playing'){
     const bd=bgBoard(g), r=lkRoller(g);
-    sub=(r===ME.id?(bd.offer!=null?'<b>'+esc(them)+' has doubled</b>':'<b>Your turn</b>'):'<b>'+esc(them)+'’s turn</b>')
+    sub=(r===ME.id?(bd.offer!=null?gmTint(other&&other.user_id,lkWho(other&&other.user_id)+' has doubled'):gmTint(r,'Your turn')):gmTint(r,lkWho(r)+'’s turn'))
       +(bd.cube>1?' · the cube at '+bd.cube:'')+gmGameNo(g);
   } else {
     sub=esc(bgResults(g).line)+' · '+esc(new Date(g.ended_at||g.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'}));
+    const bd=bgBoard(g);
+    if(bd.win){ const x=bgGameRec(bd,me.seat,bd.stats); sub+='<br>You–them: '+esc(bgRecSaid(x.dbl,x.hit,x.left[0]+x.left[1])); }
   }
   return `<button class="pplrow lkgrow" data-lkgame="${esc(g.id)}" data-backgammon="1">
-    <span class="pplwho"><b>Backgammon with ${esc(them)}</b><small>${sub}</small></span>
+    <span class="pplwho"><b>Backgammon with ${them}</b><small>${sub}</small></span>
     <span class="lkpts">${g.status==='playing'?'':bgResults(g).list.find(x=>x.id===ME.id).total}</span><span aria-hidden="true">&rsaquo;</span></button>`;
 }
 // The game against the app, in Going on.
 function bgAppLine(){
-  const s=bgAppLoad(); if(!s||s.status!=='playing') return '';
-  const bd=s.board, you=s.turn===0;
-  const sub=(you?(bd.offer===1?'<b>The app has doubled</b>':'<b>Your turn</b>'):'The app’s turn')
-    +' · '+(s.level==='easy'?'Easy':'Hard')+(bd.cube>1?' · the cube at '+bd.cube:'');
+  const s=bgAppLoad(), m=bgAppMatch(s); if(!s||(s.status!=='playing'&&!m)) return '';
+  const bd=s.board, you=s.turn===0, app=w=>`<span class="gmnm" style="color:#5B4636">${w}</span>`;
+  const sub=m?'Best of '+m.of+': '+esc(bgAppScore(m))+' · <b>next game</b>'
+    :(you?(bd.offer===1?app('The app has doubled'):gmTint(ME.id,'Your turn')):app('The app’s turn'))
+    +' · '+(s.level==='easy'?'Easy':'Hard')+bgAppGameNo(s)+(bd.cube>1?' · the cube at '+bd.cube:'');
   return `<button class="pplrow lkgrow" id="bgAppGo">
-    <span class="pplwho"><b>Backgammon against the app</b><small>${sub}</small></span>
+    <span class="pplwho"><b>Backgammon against ${app('the app')}</b><small>${sub}</small></span>
     <span class="lkpts"></span><span aria-hidden="true">&rsaquo;</span></button>`;
 }
 function bgTallyLine(){
@@ -24383,7 +24729,7 @@ function bgPaint(){
   const lit=!v.playing&&!BG_SHOW?null:BG_SHOW?BG_SHOW.seat:bd.offer!=null?1-bd.offer:v.turn;
   const chip=(seat,who,pips)=>`<span class="bgpl${lit===seat?' on':''}" data-bgpl="${seat===v.seat?'me':'them'}"${
     lit===seat?' aria-current="true"':''}><i class="bgchip ${seat===0?'l':'d'}" aria-hidden="true"></i>${esc(who)} <b>${pips}</b></span>`;
-  const level=v.app?(v.level==='easy'?'Easy':'Hard'):v.g?gmGameNo(v.g).replace(/^ · /,''):'';
+  const level=v.app?(v.level==='easy'?'Easy':'Hard')+bgAppGameNo(v.s):v.g?gmGameNo(v.g).replace(/^ · /,''):'';
   // Only what needs saying: a double to answer, no move, the opening roll.
   let msg='';
   if(v.playing&&!BG_SHOW){
@@ -24459,6 +24805,7 @@ function bgPaint(){
   on('bgAuto',()=>bgAutoSet(!auto));
   on('bgOverBack',bgBackToList); on('bgClear',()=>bgClearAway(v.id));
   on('bgAgain',()=>v.app?bgAppStart(true):bgNewGame([lkPlayers(v.id).find(p=>p.user_id!==ME.id).user_id]));
+  on('bgAppGo2',bgAppNextGame);
   on('bgNext',()=>gmNext(Number($('bgNext').dataset.gm),'backgammon'));
   if(!v.playing&&auto) BG_AUTO=null;
   bgAutoTick();
@@ -24491,12 +24838,19 @@ function bgOverHtml(v){
   const title=!w?'The game was stopped':winner+(winner==='You'?' win':' wins')+', '+w.pts+(w.pts===1?' point':' points');
   const more=!w?'It counts for nobody.':w.kind===0?(w.seat===v.seat?(v.app?'The app':v.them)+' dropped your double.':'You dropped the double.')
     :how.charAt(0).toUpperCase()+how.slice(1)+(bd.cube>1?', with the cube at '+bd.cube:'')+'.';
-  if(v.app) return `<div class="lkover bgover" role="dialog" aria-label="The result"><h3>${esc(title)}</h3>
-    <p class="coords">${esc(more)}</p><p>${esc(bgTallyLine())}</p>
-    <div class="lkoverbtns"><button class="lkdone" id="bgAgain">Play again</button><button class="lkback" id="bgOverBack">Back to games</button></div></div>`;
+  const st=v.app?v.s.stats:bd.stats, one=w?bgGameRec(bd,v.seat,st):null;
+  if(v.app){
+    const m=v.s.match, open=bgAppMatch(v.s), mw=bgAppWins(m);
+    const win=w&&m&&m.won!=null?`<p class="gmwin" role="status"><span aria-hidden="true">&#127942;</span> <b>${m.won===0?'You win the match!':'The app wins the match!'}</b> Best of ${
+      m.of}, ${mw[m.won]} ${mw[m.won]===1?'game':'games'} to ${mw[1-m.won]}.</p>`:'';
+    return `<div class="lkover bgover" role="dialog" aria-label="The result">${win}<h3>${esc(title)}</h3>
+    <p class="coords">${esc(more)}</p>${open?`<p class="gmline">Best of ${open.of}, the first to ${gmNeed(open.of)} wins: ${esc(bgAppScore(open))}.</p>`:''}
+    ${one?bgRecHtml('App',bgAppRec(),one):`<p>${esc(bgTallyLine())}</p>`}
+    <div class="lkoverbtns">${open?'<button class="lkdone" id="bgAppGo2">Next game</button>':'<button class="lkdone" id="bgAgain">Play again</button>'}<button class="lkback" id="bgOverBack">Back to games</button></div></div>`;
+  }
   const mt=gmOverInfo(v.g);
   return `<div class="lkover bgover" role="dialog" aria-label="The result">${mt.win}<h3>${esc(title)}</h3>
-    <p class="coords">${esc(more)}</p>${mt.line}
+    <p class="coords">${esc(more)}</p>${mt.line}${one?bgRecHtml(String(v.them).split(/\s+/)[0],bgPairRec(gmKey(v.g)),one):''}
     <div class="lkoverbtns">${gmCheerHtml(v.g,'lkback')}${mt.next?`<button class="lkdone" id="bgNext" data-gm="${mt.next.id}">Next game</button>`
       :'<button class="lkdone" id="bgAgain">Play again</button>'}
       <button class="lkback" id="bgOverBack">Back to games</button>
@@ -29983,7 +30337,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.28.2';
+const APP_VERSION='2026.12.29.1';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){

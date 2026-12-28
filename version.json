@@ -1,6 +1,15 @@
 {
-  "version": "2026.12.28.2",
+  "version": "2026.12.29.1",
   "history": [
+    {
+      "version": "2026.12.29.1",
+      "changes": [
+        "Travel: tick Completed on a journey or place to stay once it has begun, and it stops showing as overdue. Today is picked out in yellow.",
+        "Travel: names on the map, and tap a place to open it in your maps app. Say who is going, and their name shows in the Daily Log, Calendar and notifications.",
+        "Games: each player's name has its own colour under Going on, so you can see whose turn it is.",
+        "Backgammon: best of 3, 5, 7 or 11 against the app, and a record of points, doubles, pieces hit and points left, with a reset."
+      ]
+    },
     {
       "version": "2026.12.28.2",
       "changes": [

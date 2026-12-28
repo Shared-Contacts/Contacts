@@ -66,8 +66,9 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_FAILED|Se
     return all.join() === CONTACTS.filter(pickable).sort(bestFirst('')).slice(0, 40).map(c => c.id).join(); }));
   const src = require('fs').readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   ok('the other contact searches put names first as well',
-    // five since 20 Nov 2026: Send to someone… has its own Contacts search (ML346)
-    (src.match(/\.sort\(bestFirst\(q\)\)/g) || []).length === 5
+    // five since 20 Nov 2026: Send to someone… has its own Contacts search (ML346);
+    // six since 28 Dec 2026: the Staff list of a business has its own as well (ML539)
+    (src.match(/\.sort\(bestFirst\(q\)\)/g) || []).length === 6
     && !/matches\(c,q\)\)?(\.filter\(pickable\))?\s*\.sort\(byName\)/.test(src));
 
   console.log('\nThe Contacts screen search');

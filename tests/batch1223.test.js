@@ -176,7 +176,7 @@ const PLACES = {
   console.log('\nDay by day, before anything is added');
   let d = await days();
   ok('after Where we’re staying, before the totals', await ev(() => {
-    const h = [...document.querySelectorAll('#trvTripBody .dsec')].map(x => x.textContent.replace(/\s+/g, ' ').trim());
+    const h = [...document.querySelectorAll('#trvTripBody .dsec')].map(x => x.textContent.replace(/\s+/g, ' ').trim()).filter(x => x !== 'Who is going');   // under the map since 29 Dec 2026
     return h[0].startsWith('Journeys') && h[1].startsWith('Where we’re staying') && h[2] === 'Day by day'
       && $('trvDays').nextElementSibling.querySelector('dt').textContent === 'When'; }));
   ok('the flight leaves on Day 1 and arrives on Day 3; days are counted from the first', d[0] === 'Sun 17 Jan Day 1' && /^21:30 ✈️ Leave London Heathrow For Auckland · NZ1/.test(d[1])

@@ -258,7 +258,7 @@ const game = (bd, more = {}) => ({ v: 1, level: 'hard', status: 'playing', turn:
   ok('Done: you win a gammon, 2 points (the app has none off)', s.status === 'ended' && s.board.win && s.board.win.seat === 0
     && s.board.win.kind === 2 && s.board.win.pts === 2);
   ok('  the end box says so', /You win, 2 points/.test(await text('.bgover')) && /A gammon/.test(await text('.bgover')), await text('.bgover'));
-  ok('  with the running score', /Against the app so far: you 1 game \(2 points\), the app 0 games \(0 points\)/.test(await text('.bgover')));
+  ok('  with the running score', /^Games won\s*1\s*0$/.test(await text('.bgover .bgrec tbody tr:nth-child(1)')) && /^Points scored\s*2\s*0\s*2\s*0$/.test(await text('.bgover .bgrec tbody tr:nth-child(2)')));
   ok('  and Play again', await btn('bgAgain'));
   await ev(() => bgBackToList()); await settle(300);
   ok('  Backgammon results shows the running score, not the Games screen (ML472)', !/Against the app so far/.test(await text('#gamesBody'))
@@ -342,7 +342,7 @@ const game = (bd, more = {}) => ({ v: 1, level: 'hard', status: 'playing', turn:
   ok('Drop (after asking): the app wins 1 point', asked.some(m => /Drop, and lose this game, 1 point to the app/.test(m))
     && s.status === 'ended' && s.board.win.seat === 1 && s.board.win.pts === 1, asked.join(' | '));
   ok('  the end box: you dropped the double; the score counts it', /The app wins, 1 point/.test(await text('.bgover'))
-    && /You dropped the double/.test(await text('.bgover')) && /the app 1 game \(1 point\)/.test(await text('.bgover')), await text('.bgover'));
+    && /You dropped the double/.test(await text('.bgover')) && /^Games won\s*\d+\s*1$/.test(await text('.bgover .bgrec tbody tr:nth-child(1)')), await text('.bgover'));
 
   console.log('\nEasy, and no cube');
   await ev(() => localStorage.removeItem('bgApp:' + ME.id));

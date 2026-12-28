@@ -164,7 +164,7 @@ const PLACES = {
   console.log('\nAfter step 81: the trip');
   await ev(() => trvOpen(1)); await settle(300);
   ok('"Where we’re staying 0", after the journeys, then Day by day', await ev(() => {
-    const h = [...document.querySelectorAll('#trvTripBody .dsec')].map(x => x.textContent.replace(/\s+/g, ' ').trim());
+    const h = [...document.querySelectorAll('#trvTripBody .dsec')].map(x => x.textContent.replace(/\s+/g, ' ').trim()).filter(x => x !== 'Who is going');   // under the map since 29 Dec 2026
     return h[0].startsWith('Journeys') && h[1] === 'Where we’re staying 0' && /^Day by day/.test($('trvStays').nextElementSibling.textContent); }));
   ok('  "Nowhere to stay on this trip yet." and + Add somewhere to stay', /Nowhere to stay on this trip yet\./.test(await text('#trvStays'))
     && await text('#trvAddStay') === '+ Add somewhere to stay');

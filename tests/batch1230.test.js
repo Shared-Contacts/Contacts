@@ -231,10 +231,10 @@ const PLACES = {
       if (n === 'delete_game') return { data: null, error: null };
       return window.__wasRpc.call(sb, n, x); };
     showSheet('games'); renderGames(); });
-  await ev(() => { $('fcNew').scrollIntoView({ block: 'center' }); }); await shot('games');
+  await ev(() => { gmSheetsOpen(); $('fcNew').scrollIntoView({ block: 'center' }); }); await shot('games');
   await p.click('#fcNew'); await settle();
   ok('you are on it first', /You deals first/.test(await text('#fcList')), await text('#fcList'));
-  await p.click('#fcUsers [data-fcu="sandra"]'); await p.fill('#fcName', 'Robin'); await p.click('#fcNameAdd'); await settle();
+  await p.selectOption('#fcUsers', 'sandra'); await p.fill('#fcName', 'Robin'); await p.click('#fcNameAdd'); await settle();
   await p.fill('#fcName', 'robin'); await clearToasts(); await p.click('#fcNameAdd'); await settle();
   ok('the same name twice is not taken', /already playing/.test(await toasts()));
   await p.fill('#fcName', ''); await p.fill('#fcPlace', 'The boat'); await shot('fc-pick');
@@ -253,7 +253,7 @@ const PLACES = {
   await ev(() => { fcBackToList(); }); await settle();
   ok('it is under Going on, in plain words', /Five Crowns with Sam and Robin/.test(await text('#gamesBody')) && !/<span|&lt;/.test(await text('#gamesBody')), (await text('#gamesBody')).slice(0, 200));
   ok('  and never counted as waiting for you', await ev(() => lkWaitingCount()) === 0 && await ev(() => gmWaitingOn(GAMES[0]).length) === 0);
-  await p.click('[data-crowns]'); await settle();
+  await p.click('#gmSheetsBody [data-crowns]'); await settle();
   ok('  opened again: the numbers are still there', await p.inputValue('#fcI1') === '7' && !(await p.isDisabled('#fcSave')));
   await ev(() => { window.__noSignal = false; }); await p.click('#fcSave'); await settle();
   ok('saved: in the table, and on to Fours, Sam dealing', /Fours/.test(await text('#fcForm h3')) && /Sam deals/.test(await text('#fcForm')) && /Threes 0 7 0/.test(await text('.fctab tbody')), await text('#fcBody'));
@@ -269,8 +269,8 @@ const PLACES = {
   ok('Results: a line for each person', /You 1 1 4 4 10/.test(await text('#fcRec')) && /Robin 1 0 60 60 0/.test(await text('#fcRec')) && /Sam 1 0 98 98 1/.test(await text('#fcRec')), await text('#fcRec'));
   ok('  and the game', /You won with 4 points/.test(await text('#gmResBody')) && /The boat/.test(await text('#gmResBody')));
   await shot('fc-results');
-  await ev(() => { window.__noStep = true; showSheet('games'); renderGames(); }); await p.click('#fcNew'); await settle();
-  await p.click('#fcUsers [data-fcu="sandra"]'); await clearToasts(); await p.click('#fcwGo'); await settle();
+  await ev(() => { window.__noStep = true; showSheet('games'); renderGames(); gmSheetsOpen(); }); await p.click('#fcNew'); await settle();
+  await p.selectOption('#fcUsers', 'sandra'); await clearToasts(); await p.click('#fcwGo'); await settle();
   ok('before step 85 it says so', /needs the step 85 file/.test(await toasts()), await toasts());
   await ev(() => { document.querySelectorAll('.daypick').forEach(x => x.remove()); window.__noStep = false; sb.rpc = window.__wasRpc; lkReload = window.__realReload; GAMES = []; GAME_PLAYERS = []; });
 

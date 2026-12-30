@@ -153,10 +153,10 @@ function PTS(barry, sandra) {
   console.log('\nBarry starts a match with Sandra, to 5 points');
   await B.evaluate(() => openGames()); await wait(B, 500);
   await B.click('#bgNew'); await wait(B, 300);
-  ok('With someone: who, and the doubling cube, unticked to start with (ML475)', await has(B, '#bgWho [data-bgwho="sandra"]') && await B.evaluate(() => !$('bgwCube').checked));
+  ok('With someone: who, and the doubling cube, unticked to start with (ML475)', await has(B, '#bgwWho option[value="sandra"]') && await B.evaluate(() => !$('bgwCube').checked));
   await B.evaluate(() => { $('bgwCube').checked = true; });
   await dice(5, 2);
-  await B.click('#bgWho [data-bgwho="sandra"]');
+  await B.selectOption('#bgwWho', 'sandra'); await B.click('#bgwGo');
   await B.waitForSelector('#gmPick', { timeout: 4000 }).catch(() => {});
   ok('then a match to how many points: 3, 5 or 7', /A match to how many points\?/.test(await txt(B, '#gmPick'))
     && /Match to 5 points/.test(await txt(B, '#gmPick')) && /gammon 2/.test(await txt(B, '#gmPick')), await txt(B, '#gmPick'));

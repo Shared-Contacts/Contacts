@@ -119,12 +119,12 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|
     const la = f.filter(flat).map(lat).sort((a, b) => a - b), ln = f.filter(x => !flat(x)).map(lng).sort((a, b) => a - b);
     return la.length === 10 && la[0] === -75 && la[9] === 75 && !la.includes(0) && la.every(a => a % 15 === 0)
       && ln.length === 22 && ln[0] === -165 && ln[21] === 165 && !ln.includes(0) && ln.every(a => a % 15 === 0)
-      && f.every(x => x.op < 0.5 && x.w < 1.5); })());
+      && f.every(x => x.op < 0.5 && x.w <= 0.5); })());
   ok('the Equator in red', of(flat, '#C0392B').map(lat).join() === '0');
   ok('the Tropics of Cancer and Capricorn in gold, at 23.44 degrees', of(flat, '#D4A017').map(lat).join() === '23.44,-23.44');
   ok('the Arctic and Antarctic Circles in blue, at 66.56 degrees', of(flat, '#2471A3').map(lat).join() === '66.56,-66.56');
   ok('the Greenwich line in green, at 0', of(x => !flat(x), '#1E8449').map(lng).join() === '0');
-  ok('the date line in purple, thick, at both edges', of(x => !flat(x), '#8E44AD').map(lng).join() === '-180,180' && of(x => !flat(x), '#8E44AD').every(x => x.w >= 4));
+  ok('the date line in purple, thicker, at both edges', of(x => !flat(x), '#8E44AD').map(lng).join() === '-180,180' && of(x => !flat(x), '#8E44AD').every(x => x.w >= 2));
   ok('each line runs right across the map, edge to edge or pole to pole', map.all.every(x => flat(x)
     ? x.pts[0][1] === -180 && x.pts[1][1] === 180 : x.pts[0][0] < -85 && x.pts[1][0] > 85));
   ok('  and none can be tapped, so the map and the places still can', map.all.every(x => x.i === false));

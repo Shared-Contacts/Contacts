@@ -74,13 +74,14 @@ const PLACES = {
   await settle();
   const put = async v => { for (let i = 0; i < v.length; i++) await p.fill('#fcI' + i, String(v[i])); };
   const save = async () => { await p.click('#fcSave'); await settle(120); };
-  const start = async (kind, others) => { await ev(() => { document.querySelectorAll('.daypick').forEach(x => x.remove()); if (FC_CUR != null) fcShut(); showSheet('games'); renderGames(); });
-    await p.click(`[data-fcnew="${kind}"]`); await settle(); await p.click('#fcUsers [data-fcu="sandra"]');
+  const start = async (kind, others) => { await ev(() => { document.querySelectorAll('.daypick').forEach(x => x.remove()); if (FC_CUR != null) fcShut(); showSheet('games'); renderGames(); gmSheetsOpen(); });
+    await p.click(`[data-fcnew="${kind}"]`); await settle(); await p.selectOption('#fcUsers', 'sandra');
     for (const o of others) { await p.fill('#fcName', o); await p.click('#fcNameAdd'); } };
   const hint = () => text('#fcHint');
 
   console.log('\nGames');
-  ok('a card for each, under Score sheets', await ev(() => [...document.querySelectorAll('#gamesBody h2')].map(x => x.textContent).slice(4).join()) === 'Five Crowns,Phase 10,Six Handed Rummy,Rummy Sevens');
+  await ev(() => gmSheetsOpen());   // on their own page since ML562
+  ok('a card for each, under Score sheets', await ev(() => [...document.querySelectorAll('#gmSheetsBody h2')].map(x => x.textContent).join()) === 'Five Crowns,Phase 10,Six Handed Rummy,Rummy Sevens');
   await ev(() => document.querySelector('[data-fcnew="phase10"]').scrollIntoView({ block: 'center' })); await shot('c-games');
 
   console.log('\nSix Handed Rummy');
@@ -127,7 +128,7 @@ const PLACES = {
   await ev(() => { fcBackToList(); }); await settle();
   ok('under Going on, with the phase you are on', /Phase 10 with Sam and Robin Round 1 · you are on Phase 1/.test(await text('#gamesBody')) && !/<span|&lt;/.test(await text('#gamesBody')), (await text('#gamesBody')).slice(-200));
   ok('  not waiting for you', await ev(() => lkWaitingCount()) === 0);
-  await p.click('[data-crowns]'); await settle();
+  await p.click('#gmSheetsBody [data-crowns]'); await settle();
   ok('  opened again: the score and the tick are still there', await p.inputValue('#fcI1') === '15' && await p.getAttribute('[data-fcdid="0"]', 'aria-pressed') === 'true');
   await ev(() => { window.__noSignal = false; }); await save();
   ok('saved: you are on Phase 2, the others still on 1', await ev(() => JSON.stringify([window.__last[1].done, window.__last[1].dealer])) === '[[true,false,false],0]' && /Phase 2 1 1/.test(await text('.fctab tfoot')) && /You Phase 2: 1 set of 3/.test(await text('#fcForm')) && /Sam Phase 1/.test(await text('#fcForm')), await text('#fcBody'));

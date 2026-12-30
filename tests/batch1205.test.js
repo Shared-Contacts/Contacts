@@ -155,26 +155,26 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|
   const id = async t => (await store()).checklist_items.find(x => x.text === t).id;
   await p.click(`[data-chktick="${await id('Phone charger')}"]`); await settle(250);
   await p.click(`[data-chktick="${await id('Sun cream')}"]`); await settle(250);
-  ok('a ticked line drops to Ticked at the bottom', JSON.stringify(await lines('#chkTodo')) === JSON.stringify(['Passport', 'Toothbrush', 'Reading glasses'])
-    && await ev(() => [...document.querySelectorAll('#chkListBody .chkit .t.done')].map(e => e.textContent).join('|')) === 'Phone charger|Sun cream');
+  ok('a ticked line stays where it is, its button filled in (ML564)', JSON.stringify(await lines('#chkTodo')) === JSON.stringify(['Passport', 'Phone charger', 'Toothbrush', 'Sun cream', 'Reading glasses'])
+    && await ev(() => [...document.querySelectorAll('#chkTodo .chkit')].filter(e => e.querySelector('.tick.on')).map(e => e.querySelector('.t').textContent).join('|')) === 'Phone charger|Sun cream');
   ok('  saved as ticked, with when', (await store()).checklist_items.filter(x => x.done && x.done_at).map(x => x.text).sort().join('|') === 'Phone charger|Sun cream');
-  ok('  the counts: 3 to do, 2 ticked', await ev(() => [...document.querySelectorAll('#chkListBody .dsec .lcount')].map(e => e.textContent).join('|')) === '3|2');
-  ok('  a ticked line can\'t be held and moved, a line to do can, with a grip to hold', await ev(() =>
-    !document.querySelector('#chkListBody .t.done').closest('[data-hm]') && document.querySelectorAll('#chkTodo [data-hm^="chki:"] > .grip').length === 3));
+  ok('  the counts: 5 on the list, 2 ticked', await ev(() => [...document.querySelectorAll('#chkListBody .dsec .lcount')].map(e => e.textContent).join('|')) === '5|2');
+  ok('  every line can be held and moved, ticked or not, with a grip to hold', await ev(() =>
+    document.querySelectorAll('#chkTodo [data-hm^="chki:"] > .grip').length === 5));
 
   console.log('\nHold and slide a line');
   await ev(() => { window.__writes.length = 0; });
   await holdSlide(p, `[data-hm="chki:${await id('Reading glasses')}"]`, `[data-hm="chki:${await id('Passport')}"]`, { below: false });
-  ok('Reading glasses moved to the top of the list', JSON.stringify(await lines('#chkTodo')) === JSON.stringify(['Reading glasses', 'Passport', 'Toothbrush']),
+  ok('Reading glasses moved to the top of the list', JSON.stringify(await lines('#chkTodo')) === JSON.stringify(['Reading glasses', 'Passport', 'Phone charger', 'Toothbrush', 'Sun cream']),
     JSON.stringify(await lines('#chkTodo')));
   ok('  and saved', (await writes('checklist_items', 'update')).some(w => 'sort_order' in w.patch));
   await clearToasts();
   await p.click('#chkUntick'); await settle(400);
-  ok('Untick all asks, then brings every line back', asked.some(q => /Untick everything on "Things to pack travelling"/.test(q))
+  ok('Untick all asks, then unticks every line', asked.some(q => /Untick everything on "Things to pack travelling"/.test(q))
     && !(await store()).checklist_items.some(x => x.done) && /All unticked/.test(await toasts()));
-  ok('  the ticked ones back where they were among the rest', JSON.stringify(await lines('#chkTodo'))
+  ok('  each still in its place', JSON.stringify(await lines('#chkTodo'))
     === JSON.stringify(['Reading glasses', 'Passport', 'Phone charger', 'Toothbrush', 'Sun cream']), JSON.stringify(await lines('#chkTodo')));
-  ok('  no Ticked section left', await ev(() => !$('chkUntick') && !/Ticked/.test($('chkListBody').textContent)));
+  ok('  nothing said of ticked ones', await ev(() => !$('chkUntick') && !/ ticked /.test($('chkListBody').textContent)));
   await holdSlide(p, `[data-hm="chki:${await id('Sun cream')}"] .mid`, `[data-hm="chki:${await id('Passport')}"]`, { below: false });
   ok('Holding the words (not the grip) lifts a line too', (await lines('#chkTodo')).indexOf('Sun cream') < 4, JSON.stringify(await lines('#chkTodo')));
   await clearToasts();

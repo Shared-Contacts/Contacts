@@ -1,6 +1,17 @@
 {
-  "version": "2026.12.30.2",
+  "version": "2026.12.31.1",
   "history": [
+    {
+      "version": "2026.12.31.1",
+      "changes": [
+        "Games: what is going on comes first, and the score sheets have a page of their own, from the button at the top.",
+        "Score sheets and Backgammon: choose who is playing from a drop-down, so Cancel and Start are always on show.",
+        "Lists: a ticked line stays where it is, with its button filled in.",
+        "Time zones: the map goes right to the edges, with thinner lines, and shows where the moon is.",
+        "Books: let the others look at your reading list and your stars, and see theirs. Yours stays hidden until you show it.",
+        "Home screen: somebody new starts with just a few tiles, and adds the rest as they want them."
+      ]
+    },
     {
       "version": "2026.12.30.2",
       "changes": [

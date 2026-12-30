@@ -261,6 +261,10 @@ ul.list{padding-bottom:calc(var(--tray) + 70px + env(safe-area-inset-bottom,0px)
   flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .tileadd span{font-size:30px;line-height:1}
 .homenote{color:var(--muted);font-size:15px;margin:16px 2px 0}
+.tilemore{display:flex;gap:8px;margin:16px 0 0}
+.tilemore button{min-height:48px;border:1.5px dashed var(--muted);border-radius:12px;background:#fff;color:var(--ink);font-size:16px;font-weight:600}
+.tilemore button:first-child{flex:1}
+.tilemore button:last-child{flex:0 0 48px;font-size:24px}
 /* A word about what has changed, until it has been read and put away */
 .notice{position:relative;background:#F6E7C9;border:1.5px solid var(--brass);
   border-radius:12px;padding:14px 40px 14px 15px;margin:0 0 16px;font-size:15px;
@@ -1460,6 +1464,16 @@ body:has(#lkPlay:not(.hidden)) #verBar,body:has(#bgPlay:not(.hidden)) #verBar{di
 .fcname{display:flex;gap:8px;margin:10px 0;align-items:center}
 .fcname input{flex:1 1 auto;min-width:0;margin:0;padding:11px 12px;border:1.5px solid var(--rule);border-radius:8px;background:#fff}
 .fcname .btn{flex:0 0 auto;width:auto;margin:0}
+/* Who is playing: the middle scrolls, so Cancel and Start are always on show,
+   and nothing is squeezed together when the keyboard comes up (ML562). */
+.daypick.pplbox .inner>.fcscroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:10px}
+.fcadd{display:block;width:100%;min-height:48px;padding:11px 12px;font:inherit;color:var(--ink);
+  border:1.5px solid var(--rule);border-radius:8px;background:#fff}
+.gmsheetsbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0 0 14px;padding:10px 14px;text-align:left;
+  border:1.5px solid var(--rule);border-radius:12px;background:#fff;color:var(--ink)}
+.gmsheetsbtn span:first-child{flex:1;min-width:0}
+.gmsheetsbtn b{display:block;font-size:17px}
+.gmsheetsbtn small{display:block;color:var(--muted);font-size:14px}
 /* Wishlist priorities (ML552) */
 .wpri{display:inline-block;margin-left:6px;padding:0 9px;border-radius:999px;font-size:13px;font-weight:700;line-height:1.6;vertical-align:1px}
 .wpri.p1{background:#F9DEDA;color:#8C1D13}
@@ -2362,12 +2376,18 @@ label.rcping input{display:inline-block;width:22px;height:22px;margin:1px 0 0;fl
 .trvdoc .del,.clkrow .del{flex:0 0 40px;width:40px;height:40px;font-size:24px;color:var(--red)}
 .trvfilebtns{margin-top:6px}
 /* Time zones (ML505) */
-.clkmapcard{padding:10px 10px 2px}
-.clkmap{border-radius:10px;overflow:hidden;background:#AAD3DF;margin:0 0 6px;height:190px}
-.clkmapcard .coords{margin:2px 2px 8px}
-.clkkey{list-style:none;margin:0 2px 8px;padding:0;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--muted)}
+/* The map goes right to the edges of the screen (ML565); on a laptop, as wide
+   as the page allows, with the list under it the usual width. */
+#clkBody{max-width:1000px;padding-top:8px}
+.clkmapcard{margin:0 -16px 14px;padding:0 0 2px;border-left:0;border-right:0;border-top:0;border-radius:0}
+.clkmap{overflow:hidden;background:#AAD3DF;margin:0 0 8px;height:190px}
+.clkmapcard .coords{margin:2px auto 8px;padding:0 16px;max-width:640px}
+#clkListBox{max-width:608px;margin:0 auto}
+.clkmoon{display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;border-radius:50%;
+  background:rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(20,30,60,.55)}
+.clkkey{list-style:none;margin:0 auto 8px;padding:0 16px;max-width:640px;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--muted)}
 .clkkey li{display:flex;align-items:center;gap:6px}
-.clkkey i{display:inline-block;width:18px;height:3px;border-radius:2px;flex:0 0 auto}
+.clkkey i{display:inline-block;width:18px;height:2px;border-radius:1px;flex:0 0 auto}
 .clkkey i.grid{height:1px;background:#3C3C3C;opacity:.5}
 .clkrow{align-items:center;gap:10px}
 .clkrow .mid .w{display:block}
@@ -2777,6 +2797,12 @@ input.tmlkname{width:0;flex:1 1 auto;padding:9px 10px;border:1.5px solid var(--r
   <div class="sheetbar"><button class="bt" data-home="games" aria-label="Home screen" title="Home screen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.4 4.2 2.6 12l7.8 7.8 1.9-1.9-4.6-4.6H21v-2.6H7.7l4.6-4.6z"/></svg></button><button class="bt" id="gamesMenu" data-menu="games" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <span class="title">MY Games</span><span class="bartools"><button class="bt" data-barref="1" aria-label="Refresh Data and Images" title="Refresh Data and Images"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5V9H15"/></svg></button></span></div>
   <div class="sheetbody" id="gamesBody"></div>
+</div>
+
+<div id="gmSheets" class="sheet hidden" aria-label="Score sheets">
+  <div class="sheetbar"><button id="gmSheetsBack">Back</button>
+    <span class="title">Score sheets</span></div>
+  <div class="sheetbody" id="gmSheetsBody"></div>
 </div>
 
 <div id="gmRes" class="sheet hidden" aria-label="Results">
@@ -3239,7 +3265,7 @@ const arr = v => Array.isArray(v) ? v : [];
 const SHEET_IDS=['detail','editor','settings','menu','help','verSheet','brief','invite','diary','itemEd','rtEd','log',
   'logEd','where','wish','links','music','pods','podEps','recipes','recipe','recipeEd','ideas','cook','weekMenu',
   'shop','lists','chkList','travel','trvTrip','trvLeg','trvStay','trvPlan','clocks','exercise','exEd','exImp','io','offers','chats','chat',
-  'money','moneyEd','recon','moneyImp','pairs','reports','jig','jigPlay','games','gmRes','lkPlay','pdPlay','cgPlay','bgPlay','fcPlay','stuff','stuffView','stuffEd',
+  'money','moneyEd','recon','moneyImp','pairs','reports','jig','jigPlay','games','gmSheets','gmRes','lkPlay','pdPlay','cgPlay','bgPlay','fcPlay','stuff','stuffView','stuffEd',
   'books','bookView','bookEd','tv','tvShow','tvEd','tml','tmlEd','tmlKeys','sld','sldTheme','fam','famPerson','famImp'];
 function sheetsOpen(){
   return SHEET_IDS.some(id=>$(id)&&!$(id).classList.contains('hidden'));
@@ -3391,7 +3417,7 @@ async function loadAll(){
     // Everything still waiting, plus what has happened to the ones you sent,
     // so you can be told who took them.
     sb.from('contact_offers').select('*').or('decided_at.is.null,from_user.eq.'+ME.id),
-    sb.from('app_owners').select('user_id'),    // step 56; missing before it
+    sb.from('app_owners').select('*'),          // step 56; missing before it
     // Birthday messages, yours alone (step 66; missing before it)
     sb.from('bday_wordings').select('*').eq('created_by',ME.id),
     sb.from('bday_sends').select('*').eq('created_by',ME.id)
@@ -3408,6 +3434,9 @@ async function loadAll(){
   // The owners, from step 56. Not there yet, or nobody in it: the old rule (isOwner).
   OWNERS=(ow&&!ow.error&&arr(ow.data).length)?ow.data.map(x=>x.user_id):null;
   PEOPLE_READY=!!(ow&&!ow.error);
+  // The tiles a new person starts with, once step 87 has made the place for them.
+  const st=OWNERS&&ow.data.filter(x=>'start_tiles' in x);
+  START_TILES=st&&st.length?arr((st.find(x=>arr(x.start_tiles).length)||{}).start_tiles):null;
   MY_PROFILE=(u.data||[]).find(p=>p.id===ME.id)||null;
   if(MY_PROFILE&&MY_PROFILE.theme) applyTheme(MY_PROFILE.theme);
   bdayLoaded(bw,bs);
@@ -6299,6 +6328,7 @@ async function openSettings(goTo){
         one, change its colour, or add a tile for a screen you use a lot.</dd></div>
       <div class="setadd"><button class="btn" id="goArrange"
         style="border:1.5px solid var(--rule)">Take me there</button></div>
+      ${startTilesHtml()}
       <div class="field"><dd style="color:var(--muted);font-size:15px">
         What sits behind them. All of these are light on purpose &mdash; the
         tiles are deep colours with pale lettering, and they need something
@@ -6507,6 +6537,7 @@ async function openSettings(goTo){
       .filter(x=>x.checked).map(x=>x.value);
     lsSet(id,{hidden:hid});
   });
+  if($('startTilesSave')) $('startTilesSave').onclick=startTilesSave;
   const bs=$('bskySave');
   if(bs) bs.onclick=async()=>{
     const raw=$('bskyName').value, h=bskyClean(raw);
@@ -6564,7 +6595,7 @@ const SCREEN_ORDER=[['invite','settings'],['brief','home'],['chat','chats'],['ch
   ['logEd','log'],['log','log'],['itemEd','diary'],['rtEd','diary'],['diary','diary'],
   ['editor','contacts'],['detail','contacts'],['shop','shop'],['chkList','lists'],['lists','lists'],['trvPlan','travel'],['trvStay','travel'],['trvLeg','travel'],['trvTrip','travel'],['travel','travel'],['clocks','clocks'],['exImp','exercise'],['exEd','exercise'],['exercise','exercise'],['where','where'],
   ['wish','wish'],['cook','recipes'],['recipeEd','recipes'],['ideas','recipes'],['weekMenu','recipes'],['recipe','recipes'],
-  ['recipes','recipes'],['links','links'],['music','music'],['podEps','pods'],['pods','pods'],['jigPlay','jig'],['jig','jig'],['bgPlay','games'],['fcPlay','games'],['cgPlay','games'],['pdPlay','games'],['lkPlay','games'],['gmRes','games'],['games','games'],
+  ['recipes','recipes'],['links','links'],['music','music'],['podEps','pods'],['pods','pods'],['jigPlay','jig'],['jig','jig'],['bgPlay','games'],['fcPlay','games'],['cgPlay','games'],['pdPlay','games'],['lkPlay','games'],['gmRes','games'],['gmSheets','games'],['games','games'],
   ['stuffEd','stuff'],['stuffView','stuff'],['stuff','stuff'],
   ['bookEd','books'],['bookView','books'],['books','books'],['tvEd','tv'],['tvShow','tv'],['tv','tv'],['famImp','fam'],['famPerson','fam'],['fam','fam'],['tmlKeys','tml'],['tmlEd','tml'],['tml','tml'],['sldTheme','sld'],['sld','sld'],['io','io'],['settings','settings'],['menu','menu'],['home','home']];
 function currentScreen(){
@@ -6656,6 +6687,8 @@ function openHelp(where){
   takes it off — nothing is deleted, and you can add it back from the dashed
   square at the end. Each screen takes its tile's colour, so changing a tile
   changes the bar at the top of that screen too. Your arrangement is yours alone.</p>
+  <p>Somebody new starts with just a few tiles, and <strong>+ Add more tiles</strong> under them for the
+  rest. Barry and Sandra choose which few under <strong>Settings &rsaquo; Home screen</strong>.</p>
   <p><strong>What each screen is for.</strong> Every screen a tile opens starts
   with a short note saying what it is for, and a <strong>How this screen
   works</strong> button that opens this help at the right place.
@@ -7122,7 +7155,7 @@ function openHelp(where){
   are kept with you, so they are the same on every phone and computer you use.</p>
   <p>The map shows the whole world with the night shaded as it is now, fading through
   dusk and dawn, and it moves on as the minutes pass. The yellow dot is where the sun
-  is overhead, and each of your places is marked with its time. Tap <strong>+</strong>
+  is overhead, the moon is drawn where it is overhead, as it looks today, and each of your places is marked with its time. Tap <strong>+</strong>
   on the map to zoom in; then it can be moved about. <strong>&minus;</strong> takes it
   back out to the whole world. Your places are listed in order of their time, the
   earliest first.</p>
@@ -7385,7 +7418,13 @@ function openHelp(where){
   <p>On a book's own screen, one tap moves it on: <em>I'm reading it now</em>,
   <em>I've finished it</em> (today becomes the day you finished) or <em>It's come
   back</em> for a book you lent.</p>
-  <p><strong>Who sees it.</strong> Your books are yours alone unless you tick people
+  <p><strong>Showing your reading list.</strong> <em>Who can see your books</em>, at the bottom of
+  the list, lets everyone who signs in look at your books, or hides them again: what you are
+  reading, what you have read and what you want to read next, with your stars. They never see your
+  notes, the price or who you lent it to. Each book has its own tick under <em>Edit</em>,
+  <em>Everyone can look at it</em>. Other people&rsquo;s books show under yours, a group for each
+  person; tap a name to fold it away.</p>
+  <p><strong>Sharing the whole book.</strong> Otherwise your books are yours alone unless you tick people
   under <em>Share with</em>. They can see the book and add their own stars and a few
   words under <em>What you thought</em>, which you and everyone else it's shared
   with can see. Only you can change the book itself.</p>
@@ -7953,8 +7992,8 @@ function openHelp(where){
 
   <h4 id="h-fivecrowns">MY Games: Five Crowns</h4>
   <p>The score sheet for the card game, for 2 to 7 players with real cards. Games &rsaquo;
-  <strong>New game</strong> under Five Crowns, then add everyone in the order you sit. Tap anyone who has a
-  sign-in; type the name of anyone who hasn&rsquo;t. Only one of you starts it, and it appears on the
+  <strong>Score sheets</strong> &rsaquo; <strong>New game</strong> under Five Crowns, then add everyone in the order
+  you sit. Choose anyone who has a sign-in from the drop-down; type the name of anyone who hasn&rsquo;t. Only one of you starts it, and it appears on the
   others&rsquo; phones under Going on.</p>
   <p>There are 11 rounds, from Threes (3 cards each, threes wild) to Kings (13 cards, kings wild). After each
   round put in everyone&rsquo;s points. Whoever went out scores 0; with more than one 0, tap
@@ -17503,8 +17542,8 @@ function editShopItem(x){
    Lists (ML484, step 76): your own tick lists, such as things to pack
    when travelling or people to visit in NZ. A list is yours; tick who else
    may use it and they can add lines and tick them off, as with a shared
-   shopping list. Ticked lines drop to the bottom and stay ticked until
-   Untick all, so a packing list is ready for the next trip. The order of
+   shopping list. A ticked line stays where it is, its button filled in (ML564),
+   until Untick all, so a packing list is ready for the next trip. The order of
    the lists themselves is yours alone, kept with the home screen settings.
    ============================================================ */
 let CHK_LISTS=[], CHK_ITEMS=[], CHK_SHARES=[], CHK_CUR=null, CHK_LOADED=false, CHK_WHY='', CHK_ORDER=[];
@@ -17602,25 +17641,23 @@ function renderChkList(){
   $('chkListTitle').textContent=l.name;
   $('chkListName').hidden=!mine;
   const items=CHK_ITEMS.filter(x=>x.list_id===l.id);
-  const todo=items.filter(x=>!x.done), done=items.filter(x=>x.done);
-  const row=x=>`<div class="item chkit"${x.done?'':` data-hm="chki:${x.id}"`}>
-    ${!x.done&&todo.length>1?'<span class="grip" aria-hidden="true">&#10303;</span>':''}<button class="tick ${x.done?'on':''}" data-chktick="${x.id}"
-      aria-label="${x.done?'Untick it':'Tick it'}">${x.done?'&#10003;':''}</button>
-    <div class="mid" role="button" tabindex="0" data-chkedit="${x.id}"><span class="t ${x.done?'done':''}">${esc(x.text)}</span>
-      ${x.created_by&&x.created_by!==ME.id&&!x.done?`<span class="w">added by ${esc(whoWrote(x.created_by))}</span>`:''}</div>
+  const done=items.filter(x=>x.done);
+  const row=x=>`<div class="item chkit" data-hm="chki:${x.id}">
+    ${items.length>1?'<span class="grip" aria-hidden="true">&#10303;</span>':''}<button class="tick ${x.done?'on':''}" data-chktick="${x.id}"
+      aria-pressed="${x.done}" aria-label="${x.done?'Untick it':'Tick it'}">${x.done?'&#10003;':''}</button>
+    <div class="mid" role="button" tabindex="0" data-chkedit="${x.id}"><span class="t">${esc(x.text)}</span>
+      ${x.created_by&&x.created_by!==ME.id?`<span class="w">added by ${esc(whoWrote(x.created_by))}</span>`:''}</div>
     <button class="del" data-chkdel="${x.id}" aria-label="Take it off the list">&times;</button></div>`;
 
   let html=`<div class="card"><div class="setadd">
       <input id="chkNew" placeholder="Add a line, e.g. Passport" autocomplete="off" enterkeyhint="done">
       <button class="btn primary" id="chkAdd">Add it</button></div></div>
-    <p class="dsec">To do <span class="lcount">${todo.length}</span></p>
-    <div class="card rtlist" id="chkTodo">${todo.length?todo.map(row).join('')
-      :`<div class="field"><dd>${items.length?'Everything is ticked.':'Nothing on this list yet.'}</dd></div>`}</div>
-    ${todo.length>1?'<p class="coords">Hold a line for a moment and slide it to move it. Tap the words to change them.</p>':''}
-    ${done.length?`<p class="dsec">Ticked <span class="lcount">${done.length}</span></p>
-      <div class="card rtlist">${done.map(row).join('')}
-        <div class="setadd"><button class="btn" id="chkUntick"
-          style="border:1.5px solid var(--rule)">Untick all</button></div></div>`:''}`;
+    <p class="dsec">On the list <span class="lcount">${items.length}</span>${done.length?` &middot; ticked <span class="lcount">${done.length}</span>`:''}</p>
+    <div class="card rtlist" id="chkTodo">${items.length?items.map(row).join('')
+      :'<div class="field"><dd>Nothing on this list yet.</dd></div>'}
+      ${done.length?`<div class="setadd"><button class="btn" id="chkUntick"
+          style="border:1.5px solid var(--rule)">Untick all</button></div>`:''}</div>
+    ${items.length>1?'<p class="coords">Hold a line for a moment and slide it to move it. Tap the words to change them.</p>':''}`;
 
   if(mine){
     const shared=CHK_SHARES.filter(x=>x.list_id===l.id).map(x=>x.user_id);
@@ -17661,7 +17698,7 @@ function renderChkList(){
     const want=!x.done, at=want?new Date().toISOString():null;
     const {error}=await sb.from('checklist_items').update({done:want, done_at:at}).eq('id',x.id);
     if(error){ toast('Could not change that'); console.error(error); return; }
-    x.done=want; x.done_at=at; renderChkList();
+    const y=body.scrollTop; x.done=want; x.done_at=at; renderChkList(); body.scrollTop=y;
   });
   body.querySelectorAll('[data-chkedit]').forEach(b=>{
     b.onclick=async()=>{
@@ -17708,8 +17745,7 @@ function renderChkList(){
   };
   holdMove(body);
 }
-// A line moved among those still to do. Each ticked one keeps its place
-// after the line it followed, so after Untick all it is back beside it.
+// A line moved up or down, ticked or not.
 HM_SAVE.chki=async keys=>{
   const items=CHK_ITEMS.filter(x=>x.list_id===CHK_CUR).sort(chkBy);
   const full=famMerge(keys,items.map(x=>String(x.id))), ups=[];
@@ -20395,6 +20431,23 @@ function clkSun(ms){
   let lng=(ra-gmst)%360; if(lng<-180) lng+=360; if(lng>180) lng-=360;
   return {lat:dec, lng};
 }
+// Where the moon is overhead (ML565), to about half a degree, and how far
+// round it is from the sun: 0 new, 90 first quarter, 180 full, 270 last.
+function clkMoon(ms){
+  const r=Math.PI/180, d=ms/86400000-10957.5, sin=x=>Math.sin(x*r);
+  const L=218.316+13.176396*d, M=134.963+13.064993*d, F=93.272+13.229350*d, D=297.850+12.190749*d, S=357.529+0.98560028*d;
+  const lon=L+6.289*sin(M)+1.274*sin(2*D-M)+0.658*sin(2*D)+0.214*sin(2*M)-0.186*sin(S)-0.114*sin(2*F);
+  const lat=5.128*sin(F)+0.281*sin(M+F)+0.278*sin(M-F)+0.173*sin(2*D-F);
+  const e=(23.439-0.00000036*d)*r, l=lon*r, b=lat*r;
+  const ra=Math.atan2(Math.sin(l)*Math.cos(e)-Math.tan(b)*Math.sin(e),Math.cos(l))/r;
+  const dec=Math.asin(Math.sin(b)*Math.cos(e)+Math.cos(b)*Math.sin(e)*Math.sin(l))/r;
+  let lng=(ra-(280.46061837+360.98564736629*d))%360; if(lng<-180) lng+=360; if(lng>180) lng-=360;
+  const sun=280.459+0.98564736*d+1.915*sin(S)+0.020*sin(2*S);
+  return {lat:dec, lng, age:(((lon-sun)%360)+360)%360};
+}
+const CLK_MOONS=[['🌑','new moon'],['🌒','a waxing crescent'],['🌓','the first quarter'],['🌔','nearly full, and growing'],
+  ['🌕','full moon'],['🌖','just past full'],['🌗','the last quarter'],['🌘','a waning crescent']];
+const clkPhase = age => CLK_MOONS[Math.round(age/45)%8];
 // How high the sun is in the sky at a place, in degrees: below 0 it has set.
 function clkHigh(sun,lat,lng){
   const r=Math.PI/180;
@@ -20476,7 +20529,7 @@ function renderClocks(){
   const body=$('clkBody'); if(!body) return;
   clkStop(); CLK_TIMER=setInterval(clkTick,30000);
   body.innerHTML=`<div class="card clkmapcard"><div class="clkmap" id="clkMap"></div>
-      <p class="coords">Night is shaded, fading through dusk and dawn. The yellow dot is where the sun is overhead. Tap + on the map to zoom in.</p>
+      <p class="coords">Night is shaded, fading through dusk and dawn. The yellow dot is where the sun is overhead, and the moon is drawn where it is overhead (today: <span id="clkMoonSaid">${clkPhase(clkMoon(Date.now()).age)[1]}</span>). Tap + on the map to zoom in.</p>
       <ul class="clkkey" aria-label="The lines on the map">${CLK_LINES.map(x=>
         `<li><i style="background:${x.c}"></i>${esc(x.k)}</li>`).join('')}<li><i class="grid"></i>Every 15° (an hour of time apart)</li></ul></div>
     <div id="clkListBox"></div>`;
@@ -20535,16 +20588,16 @@ const CLK_LINES=[
   {k:'Tropics of Cancer and Capricorn', c:'#D4A017', lat:[23.44,-23.44]},
   {k:'Arctic and Antarctic Circles', c:'#2471A3', lat:[66.56,-66.56]},
   {k:'Greenwich, 0°', c:'#1E8449', lng:[0]},
-  {k:'Date line, about 180° (the edges)', c:'#8E44AD', lng:[-180,180], w:5}];
+  {k:'Date line, about 180° (the edges)', c:'#8E44AD', lng:[-180,180], w:2.5}];
 function clkLines(m){
   if(typeof L.polyline!=='function'||typeof L.layerGroup!=='function') return null;
   const g=L.layerGroup(), top=85.0511;
   const add=(pts,o)=>L.polyline(pts,Object.assign({interactive:false},o)).addTo(g);
-  const faint={color:'#3C3C3C', opacity:.35, weight:.8};
+  const faint={color:'#3C3C3C', opacity:.35, weight:.5};
   for(let a=-75;a<=75;a+=15) if(a) add([[a,-180],[a,180]],faint);
   for(let o=-165;o<=165;o+=15) if(o) add([[-top,o],[top,o]],faint);
   CLK_LINES.forEach(x=>{
-    const o={color:x.c, opacity:.9, weight:x.w||2};
+    const o={color:x.c, opacity:.9, weight:x.w||1};
     (x.lat||[]).forEach(a=>add([[a,-180],[a,180]],o));
     (x.lng||[]).forEach(n=>add([[-top,n],[top,n]],o));
   });
@@ -20597,6 +20650,12 @@ function clkDots(){
     pane='clkSun'; }catch(e){}
   L.circleMarker([sun.lat,sun.lng],Object.assign({radius:7, color:'#9A6B00', weight:2, fillColor:'#FFD24A', fillOpacity:1,
     interactive:false},pane?{pane}:{})).addTo(CLK_DOTS);
+  // The moon, drawn as it looks tonight, in the same place above the names.
+  const moon=clkMoon(now), ph=clkPhase(moon.age);
+  try{ if(typeof L.divIcon==='function'&&typeof L.marker==='function')
+      L.marker([moon.lat,moon.lng],Object.assign({interactive:false, keyboard:false,
+        icon:L.divIcon({className:'clkmoon', html:ph[0], iconSize:[20,20]})},pane?{pane}:{})).addTo(CLK_DOTS);
+    if($('clkMoonSaid')) $('clkMoonSaid').textContent=ph[1]; }catch(e){ console.error('the moon',e); }
   let at=null, inside=()=>true;
   const taken=[];
   try{ const el=m.getContainer(), r=el.getBoundingClientRect();
@@ -20607,7 +20666,7 @@ function clkDots(){
       if(q.width) taken.push({l:q.left, r:q.right, t:q.top, b:q.bottom}); }); }catch(e){ at=null; }
   const box=(p,h)=>({l:p.x-h, r:p.x+h, t:p.y-h, b:p.y+h});
   const hit=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t;
-  if(at){ try{ taken.push(box(at([sun.lat,sun.lng]),9)); }catch(e){ at=null; } }
+  if(at){ try{ taken.push(box(at([sun.lat,sun.lng]),9), box(at([moon.lat,moon.lng]),11)); }catch(e){ at=null; } }
   const places=clkOrder(now).map(i=>CLK[i]).filter(c=>c.lat!=null&&c.lng!=null);
   const dots=places.map(c=>{ try{ return at?box(at([c.lat,c.lng]),6):null; }catch(e){ return null; } });
   places.forEach((c,k)=>{
@@ -21159,6 +21218,7 @@ const LK_GATES=(shut)=>`<svg viewBox="0 0 40 30" aria-hidden="true" fill="none" 
 async function openGames(){
   // Opened afresh: a game's Results left open underneath goes (ML472).
   if(!$('gmRes').classList.contains('hidden')){ GM_RES=null; GM_SEL=null; $('gmRes').classList.add('hidden'); }
+  $('gmSheets').classList.add('hidden');
   showSheet('games'); $('gamesBody').scrollTop=0; lockBackground();
   if(!GAMES.length) $('gamesBody').innerHTML='<p class="empty">Just a moment…</p>';
   await lkReload();
@@ -21417,9 +21477,14 @@ function renderGames(){
   // Finished games are under each game's Results (ML472). A match between
   // games is still going on, so it stays here, with Next game.
   const between=GM_KINDS.flatMap(k=>gmMatches(k).filter(m=>!m.won&&!m.live&&m.games.some(g=>g.status!=='playing')));
-  const res=k=>`<button class="btn" id="${k}Res" style="border:1.5px solid var(--rule)">Results</button>`;
-  const how='style="border:1.5px solid var(--rule)"';
-  b.innerHTML=`<div class="card lkintro">
+  const res=gmResBtn, how=GM_EDGE;
+  // Going on comes first, under the way to the score sheets (ML562).
+  b.innerHTML=`<button type="button" class="gmsheetsbtn" id="gmSheetsGo"><span><b>Score sheets</b>
+      <small>For real cards: Five Crowns, Phase 10 and the rummies</small></span><span aria-hidden="true">&rsaquo;</span></button>
+    ${gmFailedHtml()}
+    ${going.length||appLine||between.length?`<p class="dsec">Going on</p><div class="card">${appLine}${going.map(gmGoingLine).join('')}${between.map(gmMatchHtml).join('')}</div>
+    <p class="dsec">Start a game</p>`:''}
+    <div class="card lkintro">
       <div class="lkhead"><span class="lklogo">${LK_GATES(true)}</span>
         <div><h2>Loxx</h2><p>A dice game for 2 to 5 players: real dice or the
         phone's, and a phone each to mark your sheet. Red and yellow climb the flight, green and blue
@@ -21450,7 +21515,44 @@ function renderGames(){
       <div class="setadd lkbtns bgbtnrow"><button class="btn primary" id="bgVsApp">Against the app</button>
         <button class="btn" id="bgNew" ${how}>With someone</button>
         <button class="btn" id="bgHow" ${how}>How to play</button>${res('bg')}</div></div>
-    <p class="dsec">Score sheets, for real cards</p>
+    ${!GAMES_READY||GAMES_FAILED?'':!mine.length&&!appLine?'<p class="empty">No games yet. New game starts one.</p>'
+      :!going.length&&!appLine&&!between.length?'<p class="empty">No games going on. Each game&rsquo;s Results has its finished ones.</p>':''}`;
+  $('gmSheetsGo').onclick=gmSheetsOpen;
+  $('lkNew').onclick=()=>lkNewGame();
+  $('lkHow').onclick=()=>openHelp('games');
+  $('pdNew').onclick=()=>pdNewGame();
+  $('pdHow').onclick=()=>openHelp('pounds');
+  $('cgNew').onclick=()=>cgNewGame();
+  $('cgHow').onclick=()=>openHelp('cargo');
+  $('bgVsApp').onclick=()=>bgAppStart();
+  $('bgNew').onclick=()=>bgNewGame();
+  $('bgHow').onclick=()=>openHelp('backgammon');
+  [['lk','lockkeeper'],['pd','pounds'],['cg','cargo'],['bg','backgammon']].forEach(([k,kind])=>{ $(k+'Res').onclick=()=>gmOpenRes(kind); });
+  if($('bgAppGo')) $('bgAppGo').onclick=()=>bgOpen(BG_APP);
+  gmWireList(b, ()=>{ const y=b.scrollTop; renderGames(); b.scrollTop=y; });
+  gmSheetsPaint(); gmResPaint();
+}
+const GM_EDGE='style="border:1.5px solid var(--rule)"';
+const gmResBtn = k => `<button class="btn" id="${k}Res" ${GM_EDGE}>Results</button>`;
+const gmFailedHtml = () => GAMES_FAILED?`<div class="card"><div class="field"><dd style="color:var(--red)">Could not
+      fetch the games just now. Nothing is lost: try the refresh button.</dd></div></div>`:'';
+
+/* ---------- the score sheets (ML562) ----------
+   Five Crowns, Phase 10 and the rummies, on a page of their own opened from
+   the top of Games. Ones going on show here and under Games, Going on. */
+function gmSheetsOpen(){
+  showSheet('gmSheets'); $('gmSheetsBody').scrollTop=0; lockBackground(); gmSheetsPaint();
+}
+function gmSheetsShut(){
+  $('gmSheets').classList.add('hidden'); lockBackground();
+  if(!$('games').classList.contains('hidden')) renderGames(); else openGames();
+}
+$('gmSheetsBack').onclick=gmSheetsShut;
+function gmSheetsPaint(){
+  const b=$('gmSheetsBody'); if(!b||$('gmSheets').classList.contains('hidden')) return;
+  const y=b.scrollTop, how=GM_EDGE, res=gmResBtn, going=GAMES.filter(g=>fcIs(g)&&lkMe(g.id)&&g.status==='playing');
+  b.innerHTML=`${gmFailedHtml()}
+    ${going.length?`<p class="dsec">Going on</p><div class="card">${going.map(gmGoingLine).join('')}</div><p class="dsec">Start a score sheet</p>`:''}
     <div class="card lkintro">
       <div class="lkhead"><span class="lklogo fclogo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 13l8 8 7-13 7 13 8-8-4 19H9z" fill="none"
         stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M11 36h18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
@@ -21465,29 +21567,14 @@ function renderGames(){
         stroke="currentColor" stroke-width="3"/><text x="20" y="26" text-anchor="middle" font-size="${no==='10'?15:18}" font-weight="700" fill="currentColor">${no}</text></svg></span>
         <div><h2>${GM_NAMES[kind]}</h2><p>${said}</p></div></div>
       <div class="setadd lkbtns gmbtns"><button class="btn primary" id="${k}New" data-fcnew="${kind}">New game</button>
-        <button class="btn" data-fchow="${kind}" ${how}>How to score</button>${res(k)}</div></div>`).join('')}
-    ${GAMES_FAILED?`<div class="card"><div class="field"><dd style="color:var(--red)">Could not
-      fetch the games just now. Nothing is lost: try the refresh button.</dd></div></div>`:''}
-    ${going.length||appLine||between.length?`<p class="dsec">Going on</p><div class="card">${appLine}${going.map(gmGoingLine).join('')}${between.map(gmMatchHtml).join('')}</div>`:''}
-    ${!GAMES_READY||GAMES_FAILED?'':!mine.length&&!appLine?'<p class="empty">No games yet. New game starts one.</p>'
-      :!going.length&&!appLine&&!between.length?'<p class="empty">No games going on. Each game&rsquo;s Results has its finished ones.</p>':''}`;
-  $('lkNew').onclick=()=>lkNewGame();
-  $('lkHow').onclick=()=>openHelp('games');
-  $('pdNew').onclick=()=>pdNewGame();
-  $('pdHow').onclick=()=>openHelp('pounds');
-  $('cgNew').onclick=()=>cgNewGame();
-  $('cgHow').onclick=()=>openHelp('cargo');
-  $('bgVsApp').onclick=()=>bgAppStart();
-  $('bgNew').onclick=()=>bgNewGame();
-  $('bgHow').onclick=()=>openHelp('backgammon');
+        <button class="btn" data-fchow="${kind}" ${how}>How to score</button>${res(k)}</div></div>`).join('')}`;
   $('fcNew').onclick=()=>fcNewGame('fivecrowns');
+  $('fcHow').onclick=()=>openHelp('fivecrowns');
   b.querySelectorAll('[data-fcnew]').forEach(x=>x.onclick=()=>fcNewGame(x.dataset.fcnew));
   b.querySelectorAll('[data-fchow]').forEach(x=>x.onclick=()=>openHelp(x.dataset.fchow));
-  $('fcHow').onclick=()=>openHelp('fivecrowns');
-  [['lk','lockkeeper'],['pd','pounds'],['cg','cargo'],['bg','backgammon'],['fc','fivecrowns'],['p10','phase10'],['sr6','sixrummy'],['rs7','rummysevens']].forEach(([k,kind])=>{ $(k+'Res').onclick=()=>gmOpenRes(kind); });
-  if($('bgAppGo')) $('bgAppGo').onclick=()=>bgOpen(BG_APP);
-  gmWireList(b, ()=>{ const y=b.scrollTop; renderGames(); b.scrollTop=y; });
-  gmResPaint();
+  [['fc','fivecrowns'],['p10','phase10'],['sr6','sixrummy'],['rs7','rummysevens']].forEach(([k,kind])=>{ $(k+'Res').onclick=()=>gmOpenRes(kind); });
+  gmWireList(b, gmSheetsPaint);
+  b.scrollTop=y;
 }
 // A list of games and matches: a game opens, a match opens or closes, and
 // Next game carries one on. On Games and on Results.
@@ -23960,7 +24047,7 @@ function fcResHtml(done,kind){
 
 /* ---------- starting one ---------- */
 // Everyone in the order they sit: the first deals Threes, then the deal goes
-// round. Anyone with a sign-in is a tap; anyone else is typed.
+// round. Anyone with a sign-in is in the drop-down; anyone else is typed.
 const FC_NAMES='fcNames';
 function fcNames(){
   const l=new Set(); try{ arr(JSON.parse(localStorage.getItem(FC_NAMES)||'[]')).forEach(x=>l.add(String(x))); }catch(e){}
@@ -23974,13 +24061,13 @@ function fcPick(kind,was){
     const box=document.createElement('div');
     box.className='daypick pplbox'; box.id='fcWho';
     box.innerHTML=`<div class="inner"><p class="dsec" style="padding-top:0">${m.name}: who is playing?</p>
-      <p class="coords" style="margin:0 0 8px">2 to ${m.most} players, in the order you sit. The first deals the first
+      <div class="fcscroll"><p class="coords" style="margin:0 0 8px">2 to ${m.most} players, in the order you sit. The first deals the first
         round. Only one of you starts the game: it appears on the others&rsquo; phones.</p>
-      <div id="fcList"></div><p class="dsec">Add</p><div class="pickrow" id="fcUsers"></div>
+      <div id="fcList"></div><p class="dsec">Add a player</p><select class="fcadd" id="fcUsers" aria-label="Add someone who has a sign-in"></select>
       <div class="fcname"><input id="fcName" list="fcNamesList" maxlength="60" autocomplete="off" placeholder="Someone without a sign-in"
         aria-label="The name of someone without a sign-in"><datalist id="fcNamesList">${fcNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
         <button type="button" class="btn" id="fcNameAdd" style="border:1.5px solid var(--rule)">Add</button></div>
-      <label>Where (optional)<input id="fcPlace" maxlength="60" autocomplete="off"></label>
+      <label>Where (optional)<input id="fcPlace" maxlength="60" autocomplete="off"></label></div>
       <div class="pfoot"><button id="fcwCancel">Cancel</button><button id="fcwGo" class="go">Start</button></div></div>`;
     gmPopHost().appendChild(box);
     const done=v=>{ box.remove(); resolve(v); }, q=s=>box.querySelector(s);
@@ -23989,11 +24076,14 @@ function fcPick(kind,was){
         ${i?`<button type="button" data-fcup="${i}" aria-label="Move ${esc(fcWho(p))} up">&uarr;</button>`:'<small>deals first</small>'}
         ${p.id===ME.id?'':`<button type="button" data-fcx="${i}" aria-label="Take ${esc(fcWho(p))} off">&times;</button>`}</div>`).join('');
       const left=USERS.filter(u=>u.id!==ME.id&&!list.some(p=>p.id===u.id));
-      q('#fcUsers').innerHTML=left.map(u=>`<button type="button" data-fcu="${esc(u.id)}">+ ${esc(personName(u))}</button>`).join('');
+      q('#fcUsers').innerHTML=`<option value="">${left.length?'Choose someone&hellip;':'Everyone is on the list'}</option>`
+        +left.map(u=>`<option value="${esc(u.id)}">${esc(personName(u))}</option>`).join('');
+      q('#fcUsers').disabled=!left.length;
       box.querySelectorAll('[data-fcup]').forEach(b=>b.onclick=()=>{ const i=Number(b.dataset.fcup); [list[i-1],list[i]]=[list[i],list[i-1]]; paint(); });
       box.querySelectorAll('[data-fcx]').forEach(b=>b.onclick=()=>{ list.splice(Number(b.dataset.fcx),1); paint(); });
-      box.querySelectorAll('[data-fcu]').forEach(b=>b.onclick=()=>{ if(full()) return; const u=USERS.find(x=>x.id===b.dataset.fcu); list.push({id:u.id, name:personName(u)}); paint(); });
     };
+    q('#fcUsers').onchange=()=>{ const u=USERS.find(x=>x.id===q('#fcUsers').value); if(!u) return;
+      if(full()){ q('#fcUsers').value=''; return; } list.push({id:u.id, name:personName(u)}); paint(); };
     const full=()=>{ if(list.length<m.most) return false; toast(m.name+' is for up to '+m.most+' players'); return true; };
     const typed=()=>{ const n=q('#fcName').value.trim(); if(!n) return true; if(full()) return false;
       if(list.some(p=>[p.name,fcWho(p)].some(x=>x.trim().toLowerCase()===n.toLowerCase()))){ toast(n+' is already playing'); return false; }
@@ -25051,17 +25141,19 @@ function bgPickPlayer(was){
     box.className='daypick pplbox'; box.id='bgWho';
     box.innerHTML=`<div class="inner">
       <p class="dsec" style="padding-top:0">Who is playing with you?</p>
-      <p class="coords" style="margin:0 0 10px">One other person, on their own phone. Only one of
+      <div class="fcscroll"><p class="coords" style="margin:0 0 10px">One other person, on their own phone. Only one of
         you starts the game: it appears on the other’s phone, under Games &rsaquo; Going on.</p>
-      ${USERS.map(u=>`<button class="pplrow${u.id===was?' gmnot':''}" data-bgwho="${esc(u.id)}"><span class="pplwho"><b>${
-        esc(lkWho(u.id))}</b></span><span aria-hidden="true">&rsaquo;</span></button>`).join('')}
-      <label class="bgcubeq"><input type="checkbox" id="bgwCube"> With the doubling cube</label>
-      <div class="pfoot" style="margin-top:8px"><button id="bgwCancel">Cancel</button></div></div>`;
+      <select class="fcadd" id="bgwWho" aria-label="Who is playing with you?"><option value="">Choose someone&hellip;</option>${USERS.map(u=>
+        `<option value="${esc(u.id)}"${u.id===was?' selected':''}>${esc(lkWho(u.id))}</option>`).join('')}</select>
+      <label class="bgcubeq"><input type="checkbox" id="bgwCube"> With the doubling cube</label></div>
+      <div class="pfoot"><button id="bgwCancel">Cancel</button><button id="bgwGo" class="go">Next</button></div></div>`;
     gmPopHost().appendChild(box);
     const done=v=>{ box.remove(); resolve(v); };
     box.onclick=ev=>{ if(ev.target===box) done(null); };
     box.querySelector('#bgwCancel').onclick=()=>done(null);
-    box.querySelectorAll('[data-bgwho]').forEach(b=>b.onclick=()=>done({who:b.dataset.bgwho, cube:box.querySelector('#bgwCube').checked}));
+    box.querySelector('#bgwGo').onclick=()=>{ const who=box.querySelector('#bgwWho').value;
+      if(!who){ toast('Choose who is playing with you'); return; }
+      done({who, cube:box.querySelector('#bgwCube').checked}); };
   });
 }
 // The match's Crawford game: the one straight after someone first gets
@@ -26350,12 +26442,19 @@ const BK_FORMATS=[['hardback','Hardback'],['paperback','Paperback'],['ebook','Eb
 const BK_STATUS=[['read','Read'],['reading','Reading'],['want','Want to read']];
 let BOOKS=[], BK_REVIEWS=[], BK_LOADED=false, BK_WHY='';
 let BK_LIST='read', BK_Q='', BK_VIEW=null, BK_EDIT=null;
+/* Other people's books they let everyone look at (ML566, step 87), apart from
+   your own and the ones shared with you: open_books() sends the title, author,
+   cover, stars and where they are up to, never the notes, price, lending or
+   links. They are only looked at. */
+let BK_OPEN=[], BK_87=false;
+const bkById = id => BOOKS.find(x=>x.id===id)||BK_OPEN.find(x=>x.id===id);
 let BK_STARS=0, BK_FMT='', BK_STAT='read', BK_RSTARS=0, BK_SCAN_STOP=null;
 
 async function loadBooks(){
-  const [b,r]=await Promise.all([
+  const [b,r,o]=await Promise.all([
     sb.from('books').select('*').order('title'),
-    sb.from('book_reviews').select('*')]);
+    sb.from('book_reviews').select('*'),
+    sb.rpc('open_books')]);
   BK_LOADED=true;
   const err=b.error||r.error;
   if(err){
@@ -26363,7 +26462,11 @@ async function loadBooks(){
     console.error(err); return false;
   }
   BK_WHY=''; BOOKS=b.data||[]; BK_REVIEWS=r.data||[];
-  await signPaths(BOOKS.flatMap(x=>arr(x.photos).map(p=>p&&p.path)).filter(Boolean));
+  // Without step 87, or if only this failed, your own still show.
+  BK_87=!!(o&&!o.error&&Array.isArray(o.data));
+  if(o&&o.error&&!/PGRST202|schema cache|Could not find/i.test(String(o.error.code||'')+' '+String(o.error.message||''))) console.warn('open books',o.error);
+  BK_OPEN=BK_87?o.data.map(x=>({...x, look:true, photos:x.cover?[{path:x.cover}]:[]})):[];
+  await signPaths(BOOKS.concat(BK_OPEN).flatMap(x=>arr(x.photos).map(p=>p&&p.path)).filter(Boolean));
   return true;
 }
 
@@ -26404,7 +26507,7 @@ async function openBooks(){
   if(!BK_LOADED) $('bkBody').innerHTML='<p class="empty">Fetching your books…</p>';
   await loadBooks();
   // A list with nothing in it gives way to one that has something.
-  const n=k=>BOOKS.filter(b=>b.status===k).length;
+  const n=k=>BOOKS.concat(BK_OPEN).filter(b=>b.status===k).length;
   if(!n(BK_LIST)){ const any=BK_STATUS.find(([k])=>n(k)); if(any) BK_LIST=any[0]; }
   renderBooks(); $('bkBody').scrollTop=0;
 }
@@ -26427,8 +26530,8 @@ function renderBooks(){
         placeholder="Search title, author, series" value="${esc(BK_Q)}" aria-label="Search books"></div></div>
     <div class="chips lnkchips" id="bkChips">${BK_STATUS.map(([k,l])=>`<button class="chip" data-bklist="${k}"
       aria-pressed="${BK_LIST===k}">${l} ${n(k)}</button>`).join('')}</div>
-    <div id="bkList"></div>`;
-  paintBookList();
+    <div id="bkList"></div>${bkEyeHtml()}`;
+  paintBookList(); bkEyeWire();
   const q=$('bkQ');
   q.oninput=()=>{ BK_Q=q.value; paintBookList(); };
   body.querySelectorAll('[data-bklist]').forEach(b=>b.onclick=()=>{
@@ -26440,16 +26543,24 @@ function paintBookList(){
   const words=BK_Q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   document.querySelectorAll('#bkChips [data-bklist]').forEach(b=>
     b.setAttribute('aria-pressed',String(!words.length&&BK_LIST===b.dataset.bklist)));
-  let rows=words.length
-    ? BOOKS.filter(b=>{ const hay=[b.title,b.author,b.series,b.isbn].join(' ').toLowerCase();
+  const pick=list=>words.length
+    ? list.filter(b=>{ const hay=[b.title,b.author,b.series,b.isbn].join(' ').toLowerCase();
         return words.every(w=>hay.includes(w)); }).sort(bkByTitle)
-    : BOOKS.filter(b=>b.status===BK_LIST).sort(BK_LIST==='read'?bkByStars:bkByTitle);
+    : list.filter(b=>b.status===BK_LIST).sort(BK_LIST==='read'?bkByStars:bkByTitle);
+  const rows=pick(BOOKS);
+  // The others', a group each to fold away, as in Travel.
+  const theirs=pick(BK_OPEN), who=[...new Set(theirs.map(b=>b.created_by))].map(u=>({key:u, said:whoWrote(u)+'’s'}))
+    .sort((a,b)=>a.said.localeCompare(b.said));
   box.innerHTML = !BOOKS.length ? `<div class="card"><div class="field"><dd>
       No books yet. Press the red + to scan a book's barcode, type its ISBN, or
       fill one in yourself.</dd></div></div>`
     : rows.length ? `<div class="card">${rows.map(b=>bkRow(b,!!words.length)).join('')}</div>`
     : `<div class="card"><div class="field"><dd>${words.length?'No book matches that.'
       :'None here yet.'}</dd></div></div>`;
+  if(who.length) box.innerHTML+=`<p class="dsec">What the others ${words.length?'have':
+      BK_LIST==='read'?'have read':BK_LIST==='reading'?'are reading':'want to read'}</p>
+    <div class="card" id="bkTheirs">${trvGrouped(who,g=>theirs.filter(b=>b.created_by===g.key).map(b=>bkRow(b,!!words.length)),'b')}</div>`;
+  trvGrpWire(box,paintBookList);
   box.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>openBook(Number(b.dataset.bk)));
 }
 function bkRow(b,withList){
@@ -26467,14 +26578,38 @@ function bkRow(b,withList){
       ${more?`<span class="w">${esc(more)}</span>`:''}
       ${b.lent_to?`<span class="w late">Lent to ${esc(stfWhoName(b.lent_to,b.lent_to_id))}${
         b.lent_on?' since '+esc(stfDay(b.lent_on)):''}</span>`:''}
-      ${bkMine(b)?'':`<span class="w">from ${esc(whoWrote(b.created_by))}</span>`}
+      ${bkMine(b)?(BK_87&&b.everyone?'<span class="w">The others can look</span>':''):b.look?'':`<span class="w">from ${esc(whoWrote(b.created_by))}</span>`}
     </span></button>`;
 }
 $('bkAdd').onclick=()=>bkAdd();
 
+/* ---------- who can look at your books (ML566) ---------- */
+const BK_EYE='Everyone who signs in can see the title, author and cover, whether you have read it, and your stars. Not your notes, the price, or who you lent it to, and they can&rsquo;t change anything.';
+async function bkEveryone(ids,on){
+  const {error}=await sb.from('books').update({everyone:on}).in('id',ids);
+  if(error){ console.error(error); toast('Could not change who can see them'); return false; }
+  BOOKS.forEach(b=>{ if(ids.includes(b.id)) b.everyone=on; }); return true;
+}
+function bkEyeHtml(){
+  const mine=BOOKS.filter(bkMine), open=mine.filter(b=>b.everyone).length; if(!BK_87||!mine.length) return '';
+  return `<details class="card logsec" id="bkEye"><summary>Who can see your books</summary><div class="field"><dd style="font-size:15px">${
+    open===mine.length?'The others can look at all your books.':open?'The others can look at '+open+' of your '+mine.length+' books.':'Your books are hidden from the others.'}
+    <span style="color:var(--muted)">${BK_EYE} Each book has its own tick, under Edit.</span></dd></div>
+    <div class="setadd lkbtns">${open<mine.length?'<button class="btn" id="bkEyeOn" style="border:1.5px solid var(--rule)">Show all my books</button>':''}${
+      open?'<button class="btn" id="bkEyeOff" style="border:1.5px solid var(--rule)">Hide all my books</button>':''}</div></details>`;
+}
+function bkEyeWire(){
+  [['bkEyeOn',true],['bkEyeOff',false]].forEach(([id,on])=>{ if($(id)) $(id).onclick=async()=>{
+    const ids=BOOKS.filter(b=>bkMine(b)&&!!b.everyone!==on).map(b=>b.id);
+    if(on&&!confirm('Let everyone who signs in look at all your books? They see the title, author, cover, whether you have read it and your stars, not your notes, the price or who you lent it to.')) return;
+    if(!await bkEveryone(ids,on)) return;
+    const y=$('bkBody').scrollTop; renderBooks(); $('bkEye').open=true; $('bkBody').scrollTop=y;
+    toast(on?'The others can look at your books':'Your books are hidden'); }; });
+}
+
 /* ---------- one book ---------- */
 function openBook(id){
-  if(!BOOKS.some(x=>x.id===id)) return;
+  if(!bkById(id)) return;
   BK_VIEW=id; renderBook();
   showSheet('bookView'); $('bkView').scrollTop=0; lockBackground();
 }
@@ -26491,7 +26626,7 @@ function bkWireStars(el,get,set){
   });
 }
 function renderBook(){
-  const b=BOOKS.find(x=>x.id===BK_VIEW); if(!b) return;
+  const b=bkById(BK_VIEW); if(!b) return;
   const mine=bkMine(b);
   $('bkViewTitle').textContent=b.title;
   $('bkViewBar').innerHTML=mine?'<button id="bkEditBtn">Edit</button>':'';
@@ -26515,10 +26650,11 @@ function renderBook(){
       ${R('Borrowed from',stfWhoHtml(b.borrowed_from,b.borrowed_from_id))}
       ${R('Lent to',b.lent_to?stfWhoHtml(b.lent_to,b.lent_to_id)+(b.lent_on?' since '+esc(stfDay(b.lent_on)):''):'')}
       ${R('ISBN',esc(b.isbn||''))}${R(mine?'Your notes':who+'’s notes',esc(b.notes||''))}
-      ${R('Entered by',esc(enteredByName(enteredBy(b))))}
-      ${mine?R('Shared with',esc(namesOf(arr(b.shared_with)).join(', '))):R('Shared by',esc(who))}</div>
+      ${b.look?'':R('Entered by',esc(enteredByName(enteredBy(b))))}
+      ${mine?R('Shared with',esc((BK_87&&b.everyone?['Everyone can look at it']:[]).concat(namesOf(arr(b.shared_with))).join(', '))):R('Shared by',esc(who))}</div>
+    ${b.look?`<p class="coords">${esc(trvCap(who))} lets everyone look at this book. Only they can change it.</p>`:''}
     ${quick?`<div class="bkquick">${quick}</div>`:''}
-    <button class="btn sendbtn" id="bkSend">Send to someone&hellip;</button>
+    ${b.look?'':'<button class="btn sendbtn" id="bkSend">Send to someone&hellip;</button>'}
     ${links.length?`<p class="dsec">Reviews elsewhere</p><div class="card">${links.map(x=>
       `<a class="item bklinkout" href="${esc(x.url)}" target="_blank" rel="noopener"><span class="mid">
         <span class="t">${esc(bkHost(x.url))}</span>${x.quote?`<span class="w">&ldquo;${esc(x.quote)}&rdquo;</span>`:''}
@@ -26526,7 +26662,7 @@ function renderBook(){
     ${said.length?`<p class="dsec">What others thought</p><div class="card">${said.map(r=>
       `<div class="field"><dt>${esc(whoWrote(r.user_id))}</dt><dd>${r.stars?`<span class="bkstars">${bkStars(r.stars)}</span>`:''}${
         r.words?`<span class="bkwords">${esc(r.words)}</span>`:''}</dd></div>`).join('')}</div>`:''}
-    ${mine?'':`<p class="dsec">What you thought</p><div class="card bkrev">
+    ${mine||b.look?'':`<p class="dsec">What you thought</p><div class="card bkrev">
       ${bkStarPick('bkRevStars',(mineSaid&&mineSaid.stars)||0)}
       <textarea id="bkRevWords" rows="3" placeholder="A few words, if you like">${esc((mineSaid&&mineSaid.words)||'')}</textarea>
       <div class="setadd"><button class="btn primary" id="bkRevSave">Save what you thought</button></div>
@@ -26544,7 +26680,7 @@ function renderBook(){
   bkWireStars($('bkRevStars'),()=>BK_RSTARS,n=>{ BK_RSTARS=n; });
   const rs=$('bkRevSave'); if(rs) rs.onclick=()=>bkSaveReview(b);
   const e=$('bkEditBtn'); if(e) e.onclick=()=>openBookEd(b);
-  $('bkSend').onclick=()=>sendOpen(bkSendWhat(b));
+  if($('bkSend')) $('bkSend').onclick=()=>sendOpen(bkSendWhat(b));
 }
 const bkHost = u => { try{ return new URL(u).hostname.replace(/^www\./,''); }catch(e){ return u; } };
 $('bkBack').onclick=()=>{ BK_VIEW=null; $('bookView').classList.add('hidden'); lockBackground(); };
@@ -26584,7 +26720,7 @@ async function bkAfterChange(id){
   await loadBooks();
   if(!$('books').classList.contains('hidden')) renderBooks();
   if(BK_VIEW!=null){
-    if(BOOKS.some(x=>x.id===BK_VIEW)) renderBook();
+    if(bkById(BK_VIEW)) renderBook();
     else { BK_VIEW=null; $('bookView').classList.add('hidden'); lockBackground(); }
   }
 }
@@ -26784,8 +26920,10 @@ function openBookEd(b,preset){
     ${USERS.length?`<fieldset><legend>Share with</legend><div class="checks ppl">${USERS.map(u=>
       `<label><input type="checkbox" name="share" value="${esc(u.id)}" ${
       arr(b&&b.shared_with).includes(u.id)?'checked':''}> ${pplWho(u)}</label>`).join('')}</div>
-      <p class="coords">They can see it and add their own stars and a few words.
+      <p class="coords">They can see all of it and add their own stars and a few words.
       Only you can change it.</p></fieldset>`:''}
+    ${BK_87?`<fieldset><legend>Everyone</legend><label class="trveye"><input type="checkbox" name="everyone"${
+      (b?b.everyone:BOOKS.some(x=>bkMine(x)&&x.everyone))?' checked':''}><span><b>Everyone can look at it</b><small>${BK_EYE}</small></span></label></fieldset>`:''}
     ${b?'<button type="button" class="btn danger" id="bkDelete">Delete this book</button>':''}
   </form>`;
   const f=$('bkForm');
@@ -26838,6 +26976,7 @@ async function saveBook(){
     // Lent with no day given: today.
     lent_on:lent.lent_to?(g('lent_on')||isoDay(new Date())):null,
     links, photos:dphNow(), ...enteredByPatch(f,BK_EDIT),
+    ...(f.elements.everyone?{everyone:f.elements.everyone.checked}:{}),
     shared_with:[...f.querySelectorAll('[name="share"]:checked')].map(i=>i.value),
     updated_at:new Date().toISOString()};
   $('bkSave').disabled=true;
@@ -30636,6 +30775,17 @@ const TILE_DEFAULT_COLOUR={contacts:'#2F4858', log:'#1D4A3A', diary:'#6B3F2A',
 const TILE_DEFAULTS=['contacts','log','diary','shop','lists','travel','clocks','exercise','where','chats','offers',
   'money','recipes','alarm','jig','games','links','stuff','books','tv','tml','sld','music','pods','fam','settings'];
 
+/* What somebody new starts with (ML563, step 87): these few, or whichever
+   Barry or Sandra tick in Settings (app_owners.start_tiles). The rest wait
+   under Add more tiles. Only for a person whose home screen has never been
+   saved, and only once step 87 is in: it marks everyone who was here before
+   it, so nobody already using the app loses a tile. */
+const TILE_STARTERS=['contacts','log','diary','shop','lists','chats','settings'];
+let START_TILES=null, TILES_START=false;     // null: step 87 not run, or not fetched
+const startTiles = () => { const l=arr(START_TILES).filter(d=>TILE_DEST[d]);
+  return l.length?[...new Set(l.concat('settings'))]:TILE_STARTERS.slice(); };
+const tileOrder = () => TILE_DEFAULTS.concat(Object.keys(TILE_DEST).filter(d=>!TILE_DEFAULTS.includes(d)));
+
 let TILES=[], ARRANGING=false;
 
 // A shade or two down from the tile colour, for the name band and the
@@ -30653,7 +30803,7 @@ function shade(hex,amt){
 const TILE_SKIN={contacts:['app'], log:['log','logEd'], diary:['diary','itemEd','rtEd'],
   shop:['shop'], lists:['lists','chkList'], travel:['travel','trvTrip','trvLeg','trvStay','trvPlan'], clocks:['clocks'], exercise:['exercise','exEd','exImp'], where:['where'], io:['io'], offers:['offers'],
   chats:['chats','chat'], money:['money','moneyEd','recon','moneyImp','pairs','reports'],
-  settings:['settings'], pick:['app'], jig:['jig','jigPlay'], games:['games','gmRes','lkPlay','pdPlay','cgPlay','bgPlay','fcPlay'],
+  settings:['settings'], pick:['app'], jig:['jig','jigPlay'], games:['games','gmSheets','gmRes','lkPlay','pdPlay','cgPlay','bgPlay','fcPlay'],
   recipes:['recipes','recipe','recipeEd','ideas','cook','weekMenu'], stuff:['stuff','stuffView','stuffEd'],
   books:['books','bookView','bookEd'], tv:['tv','tvShow','tvEd'], tml:['tml','tmlEd','tmlKeys'], sld:['sld','sldTheme'],
   music:['music'], pods:['pods','podEps'], fam:['fam','famPerson','famImp']};
@@ -30738,6 +30888,28 @@ function paintBgPick(){
   box.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>chooseHomeBg(b.dataset.bg));
 }
 
+// Settings > Home screen, for Barry and Sandra only: the tiles a new person
+// starts with. Nobody already using the app is changed by it.
+function startTilesHtml(){
+  if(!isOwner()) return '';
+  if(!START_TILES) return `<div class="field"><dd style="color:var(--muted);font-size:15px"><strong>Tiles a new person
+        starts with</strong>: choosing them needs the step 87 file run in Supabase first.</dd></div>`;
+  const on=startTiles();
+  return `<div class="field"><dd style="color:var(--muted);font-size:15px"><strong>Tiles a new person starts with</strong>
+        when they first sign in. They can add any of the others themselves. Nobody already using the app is changed.</dd></div>
+      <div class="checks" id="startTiles" style="padding:0 14px 6px">${tileOrder().map(d=>`<label><input type="checkbox" value="${d}"${
+        on.includes(d)?' checked':''}${d==='settings'?' disabled':''}> ${esc(TILE_DEST[d].label)}</label>`).join('')}</div>
+      <div class="setadd"><button class="btn" id="startTilesSave" style="border:1.5px solid var(--rule)">Save the starting tiles</button></div>`;
+}
+async function startTilesSave(){
+  const list=[...document.querySelectorAll('#startTiles input:checked')].map(i=>i.value);
+  if(list.length<2){ toast('Tick at least one besides Settings'); return; }
+  const {error}=await sb.rpc('set_start_tiles',{tiles:list});
+  if(error){ console.error(error); toast(/PGRST202|schema cache/i.test(String(error.code||'')+' '+String(error.message||''))
+    ?'This needs the step 87 file run in Supabase first':'Could not save them'); return; }
+  START_TILES=list; toast('Saved. New people will start with these '+list.length);
+}
+
 function defaultTiles(){
   return TILE_DEFAULTS.map(d=>({dest:d, label:TILE_DEST[d].label,
     colour:TILE_DEFAULT_COLOUR[d]||TILE_COLOURS[0]}));
@@ -30770,6 +30942,14 @@ function loadTiles(){
   LINK_ORDER = linkOrderFrom(saved);
   SCR_INTRO = scrIntroFrom(saved); scrIntroPaint();
   applyHomeBg();
+  TILES_START=!!(saved&&saved.starter===true);
+  if(!saved&&MY_PROFILE&&START_TILES){           // somebody new
+    const on=startTiles(); TILES_START=true;
+    TILES=tileOrder().filter(d=>on.includes(d)).map(d=>({dest:d, label:TILE_DEST[d].label,
+      colour:TILE_DEFAULT_COLOUR[d]||TILE_COLOURS[0]}));
+    TILES_HIDDEN=TILE_DEFAULTS.filter(d=>!on.includes(d));
+    return;
+  }
   if(!list||!list.length){ TILES=defaultTiles(); return; }
   TILES=list.filter(t=>t&&TILE_DEST[t.dest]).map(t=>({
     dest:t.dest,
@@ -30787,7 +30967,7 @@ function loadTiles(){
 async function saveTiles(){
   const blob={tiles:TILES, hidden:TILES_HIDDEN, bg:HOME_BG, brief:BRIEF_ON, hidegone:HIDE_GONE,
               backup:BACKUP_DONE, bsky:BSKY_OWN, bskyoff:BSKY_OFF, wxoff:WX_OFF, menuof:MENU_OF, links:LINK_PREFS,
-              recipes:RCP_PREFS, notsame:NOT_SAME, notpair:NOT_PAIR, sldhide:SLD_HIDE, intro:SCR_INTRO, chkorder:CHK_ORDER, linkorder:LINK_ORDER,
+              recipes:RCP_PREFS, notsame:NOT_SAME, notpair:NOT_PAIR, sldhide:SLD_HIDE, intro:SCR_INTRO, chkorder:CHK_ORDER, linkorder:LINK_ORDER, starter:TILES_START,
               tax:String(TAX_START.m+1).padStart(2,'0')+'-'+String(TAX_START.d).padStart(2,'0')};
   // Taken as saved straight away, so going Home while it is still on its way
   // can't put back what was there before (found 23 Nov 2026 with ML386's ticks).
@@ -31011,7 +31191,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.30.2';
+const APP_VERSION='2026.12.31.1';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){
@@ -31153,6 +31333,8 @@ function renderHome(){
     </div>`).join('')
     + (ARRANGING?`<button class="tileadd" id="tileAdd"><span>+</span>Add a tile</button>`:'')
     }</div>
+    ${!ARRANGING&&TILES_START&&tileOrder().some(d=>!TILES.some(t=>t.dest===d))?`<div class="tilemore">
+      <button type="button" id="tileMore">+ Add more tiles</button><button type="button" id="tileMoreX" aria-label="Don&rsquo;t show this">&times;</button></div>`:''}
     ${ARRANGING?`<p class="homenote">Use &lsaquo; and &rsaquo; to shuffle them about, the
       pencil to rename or recolour, and &times; to take one off. Nothing is deleted —
       you can always add it back.</p>`
@@ -31209,6 +31391,9 @@ function renderHome(){
   });
   const add=$('tileAdd');
   if(add) add.onclick=addTile;
+  if($('tileMore')) $('tileMore').onclick=addTile;
+  if($('tileMoreX')) $('tileMoreX').onclick=async()=>{ TILES_START=false; renderHome();
+    toast('Tap the four squares at the top to add a tile another time'); await saveTiles(); };
 }
 
 function editTile(i){
@@ -38272,7 +38457,7 @@ const AREA_SHUT={
   recipes:()=>{ if(COOK&&!shutCook()) return;
     ['recipes','recipe','recipeEd','ideas','weekMenu'].forEach(id=>$(id).classList.add('hidden')); },
   jig:  ()=>{ shutJigPlay(); $('jig').classList.add('hidden'); },
-  games:()=>{ lkShut(); pdShut(); cgShut(); bgShut(); $('games').classList.add('hidden'); },
+  games:()=>{ lkShut(); pdShut(); cgShut(); bgShut(); ['gmSheets','games'].forEach(id=>$(id).classList.add('hidden')); },
   stuff:()=>{ if(!$('stuffEd').classList.contains('hidden')){ dphCancel(); stfCancelPdfs(); }
               ['stuff','stuffView','stuffEd'].forEach(id=>$(id).classList.add('hidden')); },
   books:()=>{ if(!$('bookEd').classList.contains('hidden')) dphCancel();

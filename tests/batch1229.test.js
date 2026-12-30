@@ -213,8 +213,8 @@ const PLACES = {
   await finish(0, [3, 3], { at: 10 }); await settle();
   const rec = () => ev(() => Object.fromEntries([...document.querySelectorAll('.bgover .bgrec tbody tr')].map(r => [r.cells[0].textContent, [...r.cells].slice(1).map(c => c.textContent).join('|')])));
   let r = await rec();
-  ok('won: points, doubles, hits and the loser’s points left, this game beside all games', r['Points scored'] === '1|0|1|0' && r['Doubles rolled'] === '1|0|1|0'
-    && r['Pieces hit'] === '0|0|0|0' && r['Points left when beaten'] === '0|20|0|20' && r['Games won'] === '||1|0', JSON.stringify(r));
+  ok('won: points, doubles, hits and the loser’s points left, this game beside all games', r['Points scored'] === '1|0|1|0|1|0' && r['Doubles rolled'] === '1|0|1|0|1|0'
+    && r['Pieces hit'] === '0|0|0|0|0|0' && r['Points left when beaten'] === '0|20|0|20|0|20' && r['Games won'] === '||1|0|1|0', JSON.stringify(r));
   ok('  the match so far, and Next game', /Best of 3, the first to 2 wins: you 1, the app 0/.test(await text('.bgover')) && await there('#bgAppGo2') && !(await there('#bgAgain')));
   await shot('bg-over');
   await ev(() => bgBackToList()); await settle();
@@ -223,10 +223,10 @@ const PLACES = {
   ok('Next game: game 2, at the same level', /Easy · best of 3, game 2/.test(await text('.bglevel')), await text('.bglevel'));
   await finish(1, [6, 5], { at: 5 }); await settle();
   r = await rec();
-  ok('the app wins one: 1 each, your points left counted', r['Games won'] === '||1|1' && r['Points left when beaten'] === '10|0|10|20' && /you 1, the app 1/.test(await text('.bgover')), JSON.stringify(r));
+  ok('the app wins one: 1 each, your points left counted', r['Games won'] === '||1|1|1|1' && r['Points left when beaten'] === '10|0|10|20|10|20' && /you 1, the app 1/.test(await text('.bgover')), JSON.stringify(r));
   await p.click('#bgAppGo2'); await settle(); await finish(0, [2, 1], { at: 7 }); await settle();
   ok('two won: the match is yours, and Play again starts afresh', /You win the match! Best of 3, 2 games to 1/.test(await text('.bgover')) && await there('#bgAgain') && !(await there('#bgAppGo2')), await text('.bgover'));
-  ok('  the record says a match won', (await rec())['Matches won'] === '||1|0');
+  ok('  the record says a match won', (await rec())['Matches won'] === '||||1|0');
   // A hit, counted as it is played.
   const hit = await ev(() => { const s = bgAppNew('easy', false), m = new Array(26).fill(0), o = new Array(26).fill(0); m[10] = 15; o[25 - 7] = 1; o[25 - 1] = 14;
     Object.assign(s.board, bgJoin(m, o, 0), { dice: [3, 1] }); s.turn = 0; bgLocalMove(s, 0, [[10, 3], [10, 1]]); return s.stats; });
@@ -235,7 +235,7 @@ const PLACES = {
   ok('Results: the record, and each finished game', /Games won 2 1/.test(await text('#gmResBody .bgrec')) && await ev(() => document.querySelectorAll('#bgHistBox li').length) === 3, await text('#gmResBody'));
   await ev(() => { $('bgHistBox').open = true; }); await shot('results');
   sayYes = false; await p.click('#bgAppReset'); await settle();
-  ok('Reset asks first; no leaves it alone', /Reset your record against the app/.test(asked.pop()) && await ev(() => bgHist().length) === 3);
+  ok('Reset asks first; no leaves it alone', /Reset the results table against the app/.test(asked.pop()) && await ev(() => bgHist().length) === 3);
   sayYes = true; await p.click('#bgAppReset'); await settle();
   ok('  yes clears the lot', await ev(() => bgHist().length === 0 && bgTally().you.games === 0) && /No finished games of Backgammon/.test(await text('#gmResBody')));
   await ev(() => localStorage.setItem('bgAppTally:' + ME.id, JSON.stringify({ you: { games: 5, pts: 8 }, app: { games: 3, pts: 4 } })));

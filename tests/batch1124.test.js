@@ -215,7 +215,7 @@ const FEED = `<?xml version="1.0"?><rss><channel><title>Pretend Pod</title>
     open: x.getAttribute('aria-expanded') === 'true' })), sel);
   const rowsIn = (k, sel = '#gmResBody') => ev(([k, s]) => { const m = document.querySelector(`${s} [data-gmmatch="${k}"]`); const n = m && m.nextElementSibling;
     return n && n.classList.contains('gmgames') ? [...n.querySelectorAll('[data-lkgame]')].map(x => Number(x.dataset.lkgame)) : []; }, [k, sel]);
-  ok('the Games screen (ML472): only Going on, with the game going on and the Pounds match not finished', JSON.stringify(await heads()) === '["Going on"]'
+  ok('the Games screen (ML472): only Going on, with the game going on and the Pounds match not finished', JSON.stringify(await heads()) === '["Score sheets, for real cards","Going on"]'
     && JSON.stringify((await matches('#gamesBody')).map(x => x.id)) === '["705"]'
     && await ev(() => GAMES.filter(g => g.status === 'playing').every(g => !!document.querySelector(`#gamesBody [data-lkgame="${g.id}"]`))),
     JSON.stringify(await heads()) + ' ' + JSON.stringify(await matches('#gamesBody')));

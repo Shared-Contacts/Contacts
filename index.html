@@ -1441,6 +1441,16 @@ body:has(#lkPlay:not(.hidden)) #verBar,body:has(#bgPlay:not(.hidden)) #verBar{di
 .fctab td.out::after{content:' \265B';font-size:12px}
 .fctab tfoot th,.fctab tfoot td{font-weight:800;font-size:18px;border-top:2px solid var(--rule)}
 .fctab td.best{color:#1B7A43}
+/* Phase 10 and the rummies (ML557 to ML559) */
+.fctab th:first-child{position:sticky;left:0;background:var(--panel);z-index:1}
+.fctab td small{display:block;font-size:12px;font-weight:600;color:var(--muted);line-height:1.2}
+.fctab td.done small{color:#1B7A43}
+.fctab td.done::after{content:none}
+.fcrow label small{display:block;font-size:13px;line-height:1.3;color:var(--muted);font-weight:400}
+.fcout.did.on{background:#CDEBD6;border-color:#1B7A43;color:#0E4A27}
+.fcdeal{display:flex;align-items:center;gap:10px;padding:0 0 8px;font-size:15px}
+.fcdeal select{flex:0 1 auto;min-height:44px;padding:0 10px;border:1.5px solid var(--rule);border-radius:10px;background:#fff}
+.fcten{margin:0;padding:10px 16px 12px 42px;line-height:1.7}
 .fcsaid{margin:0;padding:8px 14px 10px}
 .fcp{display:flex;align-items:center;gap:8px;min-height:46px;border-bottom:1px solid var(--rule)}
 .fcp b{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
@@ -6571,7 +6581,7 @@ const HELP_AT={contacts:'h-contacts', log:'h-log', diary:'h-diary', shop:'h-shop
   where:'h-where', wish:'h-wish', links:'h-urllinks', music:'h-music', pods:'h-music', io:'h-io', settings:'h-settings',
   menu:'h-settings', home:'h-home', sharing:'h-sharing', chats:'h-messages',
   money:'h-money', recon:'h-recon', import:'h-import', pairs:'h-pairs', reports:'h-reports',
-  brief:'h-brief', invite:'h-invite', jig:'h-jig', games:'h-games', pounds:'h-pounds', cargo:'h-cargo', backgammon:'h-backgammon', fivecrowns:'h-fivecrowns', recipes:'h-recipes', stuff:'h-stuff',
+  brief:'h-brief', invite:'h-invite', jig:'h-jig', games:'h-games', pounds:'h-pounds', cargo:'h-cargo', backgammon:'h-backgammon', fivecrowns:'h-fivecrowns', phase10:'h-phase10', sixrummy:'h-sixrummy', rummysevens:'h-rummysevens', recipes:'h-recipes', stuff:'h-stuff',
   books:'h-books', tv:'h-tv', tml:'h-tml', sld:'h-sld', fam:'h-fam'};
 // Which settings heading belongs to which screen.
 const SET_AT={contacts:'Contacts', log:'Daily Log', home:'Home screen',
@@ -7952,6 +7962,27 @@ function openHelp(where){
   it. With no signal your numbers stay on the phone: tap it again when you are back. Tap a round in the scores to put it right.</p>
   <p>The lowest total after Kings wins. <strong>Results</strong> keeps everyone&rsquo;s record under their own name:
   games played and won, average, lowest score and how often they went out.</p>
+
+  <h4 id="h-phase10">MY Games: Phase 10</h4>
+  <p>The score sheet for Phase 10, for 2 to 6 players with real cards. You start it, and everyone sees it, as
+  for Five Crowns above. After each round put in everyone&rsquo;s points (they go up in fives, 0 for whoever went out)
+  and tap <strong>Done</strong> beside anyone who completed their phase. Then <strong>Save the round</strong>. The deal goes
+  round by itself; change <strong>Dealer</strong> if someone else dealt.</p>
+  <p>The sheet shows the phase each of you is on; you stay on it until you complete it. The game ends when someone
+  completes Phase 10, and they win. If more than one does in the same round, the lowest total of those wins. Tap a
+  round in the scores to put it right, or to take it out.</p>
+  <p><strong>The phases:</strong> ${FC_PHASES.map((x,i)=>(i+1)+': '+x).join('; ')}.</p>
+
+  <h4 id="h-sixrummy">MY Games: Six Handed Rummy</h4>
+  <p>The score sheet for 2 to 10 players with real cards. Six rounds, and the sheet says what to lay down in
+  each. One player goes out each round and scores 0; everyone else scores what they are left holding. The
+  lowest total wins. It is started, shared, put right and kept in Results as for Five Crowns above.</p>
+  <p><strong>The rounds:</strong> ${FC_GAMES.sixrummy.goals.map((x,i)=>(i+1)+': '+x.toLowerCase()).join('; ')}.</p>
+
+  <h4 id="h-rummysevens">MY Games: Rummy Sevens</h4>
+  <p>As Six Handed Rummy, with seven rounds and a bonus for going out: put in 0 and the sheet takes 10 off for each
+  player, so with four of you going out is worth &minus;40. The lowest total wins, and it can be below nothing.</p>
+  <p><strong>The rounds:</strong> ${FC_GOALS.map((x,i)=>(i+1)+': '+x.toLowerCase()).join('; ')}.</p>
 
   <h4 id="h-deceased">Those who have died</h4>
   <p>Anyone with a date in <em>Died</em>, or whose relationship status is set to
@@ -21211,14 +21242,14 @@ function gmWinner(g){
 const gmKey = g => lkPlayers(g.id).map(p=>p.user_id).sort().join(',');
 // Which game: 'lockkeeper' (Loxx), 'pounds', 'cargo' or 'backgammon'. gmK takes what the
 // older code passes (pd: true for Pounds, false for Loxx) or a kind.
-const gmKind = g => g&&['pounds','cargo','backgammon','fivecrowns'].includes(g.kind)?g.kind:'lockkeeper';
-const gmK = k => k===true?'pounds':['pounds','cargo','backgammon','fivecrowns'].includes(k)?k:'lockkeeper';
-const gmCurOf = k => k==='pounds'?PD_CUR:k==='cargo'?CG_CUR:k==='backgammon'?BG_CUR:k==='fivecrowns'?FC_CUR:LK_CUR;
+const gmKind = g => g&&(['pounds','cargo','backgammon'].includes(g.kind)||fcIs(g))?g.kind:'lockkeeper';
+const gmK = k => k===true?'pounds':(['pounds','cargo','backgammon'].includes(k)||fcIs({kind:k}))?k:'lockkeeper';
+const gmCurOf = k => k==='pounds'?PD_CUR:k==='cargo'?CG_CUR:k==='backgammon'?BG_CUR:fcIs({kind:k})?(FC_CUR!=null&&gmKind(lkGame(FC_CUR))===k?FC_CUR:null):LK_CUR;
 // Open a game of any kind, putting away whichever game is on screen.
 function gmOpenGame(id){
   const k=gmKind(lkGame(id));
   if(LK_CUR!=null) lkShut(); if(PD_CUR!=null) pdShut(); if(CG_CUR!=null) cgShut(); if(BG_CUR!=null) bgShut(); if(FC_CUR!=null) fcShut();
-  if(k==='fivecrowns') fcOpen(id); else if(k==='pounds') pdOpen(id); else if(k==='cargo') cgOpen(id); else if(k==='backgammon') bgOpen(id); else lkOpen(id);
+  if(fcIs({kind:k})) fcOpen(id); else if(k==='pounds') pdOpen(id); else if(k==='cargo') cgOpen(id); else if(k==='backgammon') bgOpen(id); else lkOpen(id);
 }
 // Every match of Loxx (pd false), of Pounds with others (pd true) or of
 // Cargo (pd 'cargo') or of Backgammon (pd 'backgammon': a match to so many
@@ -21226,7 +21257,7 @@ function gmOpenGame(id){
 // games (in order), wins, won (who, or null), live (a game going on in
 // it), and after: how it stood after each game.
 function gmMatches(pd){
-  if(gmK(pd)==='fivecrowns') return [];     // each game stands on its own
+  if(fcIs({kind:gmK(pd)})) return [];     // each game stands on its own
   const kind=gmK(pd), mine=GAMES.filter(g=>lkMe(g.id)&&gmKind(g)===kind&&lkPlayers(g.id).length>1);
   const by=new Map(), out=[];
   const start=(id,of,key)=>{ const m={id:Number(id), of, need:kind==='backgammon'?of:gmNeed(of), kind, key, ids:key.split(','),
@@ -21419,6 +21450,7 @@ function renderGames(){
       <div class="setadd lkbtns bgbtnrow"><button class="btn primary" id="bgVsApp">Against the app</button>
         <button class="btn" id="bgNew" ${how}>With someone</button>
         <button class="btn" id="bgHow" ${how}>How to play</button>${res('bg')}</div></div>
+    <p class="dsec">Score sheets, for real cards</p>
     <div class="card lkintro">
       <div class="lkhead"><span class="lklogo fclogo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 13l8 8 7-13 7 13 8-8-4 19H9z" fill="none"
         stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M11 36h18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
@@ -21426,6 +21458,14 @@ function renderGames(){
         everyone&rsquo;s scores in here. For 2 to 7 players, with or without a sign-in.</p></div></div>
       <div class="setadd lkbtns gmbtns"><button class="btn primary" id="fcNew">New game</button>
         <button class="btn" id="fcHow" ${how}>How to score</button>${res('fc')}</div></div>
+    ${[['p10','phase10','10','Ten phases to complete, in order. For 2 to 6 players: the points each round, and who completed their phase.'],
+      ['sr6','sixrummy','6','Six rounds, each with its own thing to lay down. For 2 to 10 players: the lowest total wins.'],
+      ['rs7','rummysevens','7','Seven rounds, and 10 off for each player when you go out. For 2 to 10 players: the lowest total wins.']].map(([k,kind,no,said])=>`<div class="card lkintro">
+      <div class="lkhead"><span class="lklogo fclogo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="4" width="24" height="32" rx="4" fill="none"
+        stroke="currentColor" stroke-width="3"/><text x="20" y="26" text-anchor="middle" font-size="${no==='10'?15:18}" font-weight="700" fill="currentColor">${no}</text></svg></span>
+        <div><h2>${GM_NAMES[kind]}</h2><p>${said}</p></div></div>
+      <div class="setadd lkbtns gmbtns"><button class="btn primary" id="${k}New" data-fcnew="${kind}">New game</button>
+        <button class="btn" data-fchow="${kind}" ${how}>How to score</button>${res(k)}</div></div>`).join('')}
     ${GAMES_FAILED?`<div class="card"><div class="field"><dd style="color:var(--red)">Could not
       fetch the games just now. Nothing is lost: try the refresh button.</dd></div></div>`:''}
     ${going.length||appLine||between.length?`<p class="dsec">Going on</p><div class="card">${appLine}${going.map(gmGoingLine).join('')}${between.map(gmMatchHtml).join('')}</div>`:''}
@@ -21440,9 +21480,11 @@ function renderGames(){
   $('bgVsApp').onclick=()=>bgAppStart();
   $('bgNew').onclick=()=>bgNewGame();
   $('bgHow').onclick=()=>openHelp('backgammon');
-  $('fcNew').onclick=()=>fcNewGame();
+  $('fcNew').onclick=()=>fcNewGame('fivecrowns');
+  b.querySelectorAll('[data-fcnew]').forEach(x=>x.onclick=()=>fcNewGame(x.dataset.fcnew));
+  b.querySelectorAll('[data-fchow]').forEach(x=>x.onclick=()=>openHelp(x.dataset.fchow));
   $('fcHow').onclick=()=>openHelp('fivecrowns');
-  [['lk','lockkeeper'],['pd','pounds'],['cg','cargo'],['bg','backgammon'],['fc','fivecrowns']].forEach(([k,kind])=>{ $(k+'Res').onclick=()=>gmOpenRes(kind); });
+  [['lk','lockkeeper'],['pd','pounds'],['cg','cargo'],['bg','backgammon'],['fc','fivecrowns'],['p10','phase10'],['sr6','sixrummy'],['rs7','rummysevens']].forEach(([k,kind])=>{ $(k+'Res').onclick=()=>gmOpenRes(kind); });
   if($('bgAppGo')) $('bgAppGo').onclick=()=>bgOpen(BG_APP);
   gmWireList(b, ()=>{ const y=b.scrollTop; renderGames(); b.scrollTop=y; });
   gmResPaint();
@@ -21467,7 +21509,7 @@ const GM_APP_LINK=START_LINK.replace(/start\.html$/,'');
 // Who a game is waiting for, other than you. Loxx: whoever is to roll the
 // phone's dice, or once you have tapped Done, whoever has not.
 function gmWaitingOn(g){
-  if(!g||g.status!=='playing'||fcIs(g)) return [];     // Five Crowns waits for nobody in particular
+  if(!g||g.status!=='playing'||fcIs(g)) return [];     // a score sheet waits for nobody in particular
   const me=lkMe(g.id); if(!me) return [];
   const ps=lkPlayers(g.id), r=lkRoller(g);
   if(gmKind(g)==='lockkeeper'){
@@ -21675,8 +21717,9 @@ setInterval(()=>{ gmTurnLook().catch(()=>{}); },20*1000);
    Backgammon's score against the app. Select games to delete ticks
    finished games and deletes them, for everyone who played them: since
    step 75 anyone who played a game can, not only whoever started it. */
-const GM_KINDS=['lockkeeper','pounds','cargo','backgammon','fivecrowns'];
-const GM_NAMES={lockkeeper:'Loxx', pounds:'Pounds', cargo:'Cargo', backgammon:'Backgammon', fivecrowns:'Five Crowns'};
+const GM_KINDS=['lockkeeper','pounds','cargo','backgammon','fivecrowns','phase10','sixrummy','rummysevens'];
+const GM_NAMES={lockkeeper:'Loxx', pounds:'Pounds', cargo:'Cargo', backgammon:'Backgammon', fivecrowns:'Five Crowns',
+  phase10:'Phase 10', sixrummy:'Six Handed Rummy', rummysevens:'Rummy Sevens'};
 let GM_RES=null, GM_SEL=null;     // whose Results are open; the games ticked to delete (a Set), or null
 const gmDone = kind => GAMES.filter(g=>lkMe(g.id)&&gmKind(g)===kind&&g.status!=='playing')
   .sort((a,b)=>gmWhen(b)-gmWhen(a)||Number(b.id)-Number(a.id));
@@ -21733,7 +21776,7 @@ function gmResPaint(){
     const uid=key.split(',').find(u=>u!==ME.id);
     h+=`<p class="dsec">All games with ${esc(lkWho(uid))}</p><div class="card"><div class="bgrecbox"><button class="btn" data-bgpairreset="${esc(key)}">Reset this table</button>${
       bgRecHtml(lkWho(uid).split(/\s+/)[0],bgPairRec(key))}</div></div>`; });
-  if(kind==='fivecrowns') h+=fcResHtml(done);
+  if(fcIs({kind})) h+=fcResHtml(done,kind);
   if(list.length) h+=`<p class="dsec">${kind==='backgammon'?'With someone':'Matches'}</p><div class="card">${list.map(gmMatchHtml).join('')}</div>`;
   if(solo.length) h+=`<p class="dsec">On your own</p><div class="card">${solo.map(lkGameLine).join('')}</div>`;
   if(done.length) h+=`<div class="setadd lkbtns gmbtns"><button class="btn" id="gmSelect" ${edge}>Select games to delete</button>
@@ -21846,7 +21889,7 @@ function lkAlready(g){
     box.className='daypick'; box.id='lkAlready';
     box.innerHTML=`<div class="inner">
       <p class="dsec" style="padding-top:0">Already playing</p>
-      <p style="margin:0 0 10px">${others?`You already have ${pdIs(g)?'a game of Pounds':cgIs(g)?'a game of Cargo':bgIs(g)?'a game of Backgammon':fcIs(g)?'a game of Five Crowns':'a game'} going with ${esc(others)},
+      <p style="margin:0 0 10px">${others?`You already have ${pdIs(g)?'a game of Pounds':cgIs(g)?'a game of Cargo':bgIs(g)?'a game of Backgammon':fcIs(g)?'a game of '+fcOf(g).name:'a game'} going with ${esc(others)},
         started by ${esc(by)} on ${esc(on)}. Only one of you needs to start a game:
         the others play it from Games &rsaquo; Going on.`:`You already have a game of Pounds going on
         your own, started on ${esc(on)}.`}</p>
@@ -23827,64 +23870,91 @@ $('cgHelp').onclick=()=>openHelp('cargo');
 
 
 /* ============================================================
-   Five Crowns (ML553, 30 Dec 2026)
+   The score sheets: Five Crowns (ML553), Phase 10, Six Handed Rummy and
+   Rummy Sevens (ML557 to ML559), 30 Dec 2026
    ------------------------------------------------------------
-   The score sheet, from Barry's own Five Crowns app. Real cards on the
-   table; the scores in here, 11 rounds from Threes to Kings, lowest total
-   wins. Anyone playing puts in a round's scores and every player's phone
+   From Barry's own scoring apps. Real cards on the table; the scores in
+   here. One screen (fcPlay) for all four, FC_GAMES saying how they differ.
+   Five Crowns is 11 rounds from Threes to Kings; the rummies 6 and 7, with
+   10 off for each player to whoever goes out in Sevens; the lowest total
+   wins. Phase 10 goes on until somebody has completed ten phases; if more
+   than one does in the same round, the lowest total of those wins. Anyone playing puts in a round's scores and every player's phone
    shows them. Players with a sign-in are on it as themselves; anyone else
    is a name typed in. games.board (step 85): players, rounds (p: everyone's
-   points, o: who went out), place and notes. Half-typed scores are kept on
+   points, o: who went out; Phase 10 k: who completed their phase, d: who
+   dealt), place and notes. Half-typed scores are kept on
    the phone until they are saved.
    ============================================================ */
-const fcIs = g => !!g && g.kind==='fivecrowns';
+const FC_GOALS=['A group of three and a run of four','Two groups of four','Two groups of three and a run of four',
+  'Three groups of three','Two runs of four','A group of three and a run of seven, with at least one of each suit','Two groups of three and a run of four, all out'];
+const FC_PHASES=['2 sets of 3','1 set of 3 and 1 run of 4','1 set of 4 and 1 run of 4','1 run of 7','1 run of 8','1 run of 9','2 sets of 4',
+  '7 cards of one colour','1 set of 5 and 1 set of 2','1 set of 5 and 1 set of 3'];
+// len: how many rounds; most: how many can play; one: only one 0 a round;
+// off: points off for each player, for going out; step: its database file.
+const FC_GAMES={
+  fivecrowns:{name:'Five Crowns', len:11, most:7, step:85},
+  phase10:{name:'Phase 10', len:Infinity, most:6, step:86, phases:true},
+  sixrummy:{name:'Six Handed Rummy', len:6, most:10, step:86, one:true, goals:FC_GOALS.filter((_,i)=>i!==5)},
+  rummysevens:{name:'Rummy Sevens', len:7, most:10, step:86, one:true, off:10, goals:FC_GOALS}};
+const fcIs = g => !!g && Object.hasOwn(FC_GAMES,g.kind||'');
+const fcOf = g => FC_GAMES[g.kind];
+const fcRound = (g,r) => g.kind==='fivecrowns'?FC_ROUNDS[r]:'Round '+(r+1);
+const fcNum = n => n<0?'−'+(-n):String(n);
+const fcPts = n => fcNum(n)+(Math.abs(n)===1?' point':' points');
 const FC_ROUNDS=['Threes','Fours','Fives','Sixes','Sevens','Eights','Nines','Tens','Jacks','Queens','Kings'];
 let FC_CUR=null, FC_SUB=null, FC_POLL=null, FC_SOON=null, FC_EDIT=null, FC_BUSY=false, FC_SHOWN='';
 function fcBoard(g){
   const b=(g&&g.board)||{}, players=arr(b.players).filter(p=>p&&p.name).map(p=>({id:p.id||null, name:String(p.name)}));
-  const rounds=arr(b.rounds).filter(r=>r&&Array.isArray(r.p)).slice(0,11)
-    .map(r=>({p:players.map((_,i)=>Number(r.p[i])||0), o:Number(r.o)}));
+  const rounds=arr(b.rounds).filter(r=>r&&Array.isArray(r.p))
+    .map(r=>({p:players.map((_,i)=>Number(r.p[i])||0), o:r.o==null?-1:Number(r.o), k:players.map((_,i)=>arr(r.k)[i]===true), d:Number(r.d)||0}));
   return {players, rounds, place:String(b.place||''), notes:String(b.notes||'')};
 }
 const fcWho = p => p.id===ME.id?'You':p.id&&USERS.some(u=>u.id===p.id)?lkWho(p.id):p.name;
 const fcFirst = p => fcWho(p).trim().split(/\s+/)[0];
 const fcTint = p => p.id?gmTint(p.id,fcWho(p)):`<span class="gmnm">${esc(p.name)}</span>`;
-// Everyone's total, who has the lowest, and whether all 11 rounds are in.
+// How many phases someone has completed, before round r (or in all of them).
+const fcDone = (b,i,r=Infinity) => Math.min(10,b.rounds.slice(0,r).filter(x=>x.k[i]).length);
+// What a round counts for them: in Rummy Sevens going out is 10 off a player.
+const fcGot = (g,b,x,i) => x.p[i]===0&&x.o===i&&fcOf(g).off?-fcOf(g).off*b.players.length:x.p[i];
+// Everyone's total, who is in front, and whether it was played to the end.
+// In Phase 10 the most phases come first, then the lowest total.
 function fcResults(g){
-  const b=fcBoard(g), done=b.rounds.length===11;
-  const list=b.players.map((p,i)=>({id:p.id, who:fcWho(p), p, total:b.rounds.reduce((n,r)=>n+r.p[i],0), out:b.rounds.filter(r=>r.o===i).length}));
-  const best=list.length?Math.min(...list.map(x=>x.total)):0, tops=list.filter(x=>x.total===best);
-  const pts=n=>n+(n===1?' point':' points');
-  const line=!done?'Stopped after '+b.rounds.length+(b.rounds.length===1?' round':' rounds')
-    :tops.length>1?'A draw: '+lkAnd(tops.map(x=>x.who))+', '+pts(best)+' each':(tops[0].id===ME.id?'You won':tops[0].who+' won')+' with '+pts(best);
-  return {b, list, best, done, tops, line};
+  const b=fcBoard(g), m=fcOf(g), n=b.rounds.length;
+  const list=b.players.map((p,i)=>({id:p.id, i, who:fcWho(p), p, total:b.rounds.reduce((t,r)=>t+fcGot(g,b,r,i),0),
+    out:b.rounds.filter(r=>r.o===i).length, ph:m.phases?fcDone(b,i):0}));
+  const by=(x,y)=>y.ph-x.ph||x.total-y.total, order=list.slice().sort(by), tops=list.filter(x=>!by(x,order[0]));
+  const done=m.phases?list.some(x=>x.ph>=10):n===m.len, best=order.length?order[0].total:0;
+  const line=!done?'Stopped after '+n+(n===1?' round':' rounds')
+    :tops.length>1?'A draw: '+lkAnd(tops.map(x=>x.who))+', '+fcPts(best)+' each':(tops[0].id===ME.id?'You won':tops[0].who+' won')+' with '+fcPts(best);
+  return {b, m, list, order, best, done, tops, line};
 }
 function fcGameLine(g){
   const r=fcResults(g), me=r.list.find(x=>x.id===ME.id); if(!me) return '';
   const others=lkAnd(r.b.players.filter(p=>p.id!==ME.id).map(fcTint)), n=r.b.rounds.length;
-  const sub=g.status==='playing'?'<b>'+FC_ROUNDS[Math.min(n,10)]+'</b> · round '+Math.min(n+1,11)+' of 11'+(r.b.place?' · '+esc(r.b.place):'')
+  const sub=g.status==='playing'?(r.m.phases?'<b>Round '+(n+1)+'</b> · you are on Phase '+Math.min(me.ph+1,10)
+      :(g.kind==='fivecrowns'?'<b>'+FC_ROUNDS[Math.min(n,10)]+'</b> · round '+Math.min(n+1,11):'<b>Round '+Math.min(n+1,r.m.len)+'</b>')+' of '+r.m.len)+(r.b.place?' · '+esc(r.b.place):'')
     :esc([r.line, gmDay(g.ended_at||g.created_at), r.b.place].filter(Boolean).join(' · '));
   return `<button class="pplrow lkgrow" data-lkgame="${esc(g.id)}" data-crowns="1">
-    <span class="pplwho"><b>Five Crowns with ${others}</b><small>${sub}</small></span>
-    <span class="lkpts">${me.total}</span><span aria-hidden="true">&rsaquo;</span></button>`;
+    <span class="pplwho"><b>${r.m.name} with ${others}</b><small>${sub}</small></span>
+    <span class="lkpts">${fcNum(me.total)}</span><span aria-hidden="true">&rsaquo;</span></button>`;
 }
 // Everyone's record over the games finished: each person by their sign-in,
 // or by the name typed in.
-function fcRecord(){
+function fcRecord(kind){
   const by=new Map();
-  gmDone('fivecrowns').forEach(g=>{ const r=fcResults(g); if(!r.done) return;
+  gmDone(kind).forEach(g=>{ const r=fcResults(g); if(!r.done) return;
     r.list.forEach(x=>{ const k=x.id||'n:'+x.p.name.trim().toLowerCase();
-      if(!by.has(k)) by.set(k,{who:x.who, me:x.id===ME.id, n:0, won:0, sum:0, best:Infinity, out:0});
-      const y=by.get(k); y.n++; y.sum+=x.total; y.out+=x.out; y.best=Math.min(y.best,x.total);
+      if(!by.has(k)) by.set(k,{who:x.who, me:x.id===ME.id, n:0, won:0, sum:0, best:Infinity, out:0, ph:0});
+      const y=by.get(k); y.n++; y.sum+=x.total; y.out+=x.out; y.ph+=x.ph; y.best=Math.min(y.best,x.total);
       if(r.tops.length===1&&r.tops[0]===x) y.won++; }); });
   return [...by.values()].sort((a,b)=>b.me-a.me||b.won-a.won||a.sum/a.n-b.sum/b.n);
 }
-function fcResHtml(done){
-  const rec=fcRecord();
+function fcResHtml(done,kind){
+  const rec=fcRecord(kind), m=FC_GAMES[kind];
   return (rec.length?`<p class="dsec">Everyone&rsquo;s record</p><div class="card"><div class="bgrecbox"><table class="bgrec" id="fcRec"><thead><tr><th></th>
-      <th scope="col">Played</th><th scope="col">Won</th><th scope="col">Average</th><th scope="col">Lowest</th><th scope="col">Went out</th></tr></thead><tbody>${
-      rec.map(x=>`<tr><th scope="row">${esc(x.who)}</th><td>${x.n}</td><td>${x.won}</td><td>${Math.round(x.sum/x.n)}</td><td>${x.best}</td><td>${x.out}</td></tr>`).join('')}</tbody></table>
-      <p class="bgrecnote">Games with all 11 rounds. Went out is rounds won. A draw is nobody&rsquo;s win.</p></div></div>`:'')
+      <th scope="col">Played</th><th scope="col">Won</th><th scope="col">Average</th><th scope="col">Lowest</th><th scope="col">${m.phases?'Phases':'Went out'}</th></tr></thead><tbody>${
+      rec.map(x=>`<tr><th scope="row">${esc(x.who)}</th><td>${x.n}</td><td>${x.won}</td><td>${fcNum(Math.round(x.sum/x.n))}</td><td>${fcNum(x.best)}</td><td>${m.phases?x.ph:x.out}</td></tr>`).join('')}</tbody></table>
+      <p class="bgrecnote">${m.phases?'Games where someone completed Phase 10. Phases is how many each has completed in all.':`Games with all ${m.len} rounds. Went out is rounds won.`} A draw is nobody&rsquo;s win.</p></div></div>`:'')
     +(done.length?`<p class="dsec">Games</p><div class="card">${done.map(fcGameLine).join('')}</div>`:'');
 }
 
@@ -23897,13 +23967,14 @@ function fcNames(){
   GAMES.filter(fcIs).forEach(g=>fcBoard(g).players.forEach(p=>{ if(!p.id) l.add(p.name); }));
   return [...l].sort((a,b)=>a.localeCompare(b));
 }
-function fcPick(was){
+function fcPick(kind,was){
   return new Promise(resolve=>{
+    const m=FC_GAMES[kind];
     let list=was&&was.length?was.slice():[{id:ME.id, name:personName(MY_PROFILE||USERS.find(u=>u.id===ME.id))}];
     const box=document.createElement('div');
     box.className='daypick pplbox'; box.id='fcWho';
-    box.innerHTML=`<div class="inner"><p class="dsec" style="padding-top:0">Five Crowns: who is playing?</p>
-      <p class="coords" style="margin:0 0 8px">2 to 7 players, in the order you sit. The first deals the first
+    box.innerHTML=`<div class="inner"><p class="dsec" style="padding-top:0">${m.name}: who is playing?</p>
+      <p class="coords" style="margin:0 0 8px">2 to ${m.most} players, in the order you sit. The first deals the first
         round. Only one of you starts the game: it appears on the others&rsquo; phones.</p>
       <div id="fcList"></div><p class="dsec">Add</p><div class="pickrow" id="fcUsers"></div>
       <div class="fcname"><input id="fcName" list="fcNamesList" maxlength="60" autocomplete="off" placeholder="Someone without a sign-in"
@@ -23923,7 +23994,7 @@ function fcPick(was){
       box.querySelectorAll('[data-fcx]').forEach(b=>b.onclick=()=>{ list.splice(Number(b.dataset.fcx),1); paint(); });
       box.querySelectorAll('[data-fcu]').forEach(b=>b.onclick=()=>{ if(full()) return; const u=USERS.find(x=>x.id===b.dataset.fcu); list.push({id:u.id, name:personName(u)}); paint(); });
     };
-    const full=()=>{ if(list.length<7) return false; toast('Five Crowns is for up to 7 players'); return true; };
+    const full=()=>{ if(list.length<m.most) return false; toast(m.name+' is for up to '+m.most+' players'); return true; };
     const typed=()=>{ const n=q('#fcName').value.trim(); if(!n) return true; if(full()) return false;
       if(list.some(p=>[p.name,fcWho(p)].some(x=>x.trim().toLowerCase()===n.toLowerCase()))){ toast(n+' is already playing'); return false; }
       list.push({id:null, name:n}); q('#fcName').value=''; paint(); return true; };
@@ -23938,17 +24009,18 @@ function fcPick(was){
     paint();
   });
 }
-const fcErr = (e,other) => /new_crowns|crowns_|PGRST202|schema cache|games_kind/i.test(String((e&&e.message)||'')+String((e&&e.code)||''))
-  ?'Five Crowns needs the step 85 file run in Supabase first':/not the next round/i.test((e&&e.message)||'')?'That round is already in: have another look':other;
-async function fcNewGame(was){
-  if(!GAMES_READY){ toast('Five Crowns needs steps 57 and 85 run in Supabase first'); return; }
-  const pick=await fcPick(was); if(!pick) return;
+const fcErr = (kind,e,other) => /new_crowns|crowns_|new_sheet|sheet_|PGRST202|schema cache|games_kind/i.test(String((e&&e.message)||'')+String((e&&e.code)||''))
+  ?FC_GAMES[kind].name+' needs the step '+FC_GAMES[kind].step+' file run in Supabase first':/not the next round/i.test((e&&e.message)||'')?'That round is already in: have another look':other;
+async function fcNewGame(kind,was){
+  if(!GAMES_READY){ toast(FC_GAMES[kind].name+' needs step 57 run in Supabase first'); return; }
+  const pick=await fcPick(kind,was); if(!pick) return;
   await lkReload();
   const names=ps=>ps.map(p=>p.id||p.name.trim().toLowerCase()).sort().join('|');
-  const dup=GAMES.find(g=>fcIs(g)&&g.status==='playing'&&lkMe(g.id)&&names(fcBoard(g).players)===names(pick.players));
+  const dup=GAMES.find(g=>g.kind===kind&&g.status==='playing'&&lkMe(g.id)&&names(fcBoard(g).players)===names(pick.players));
   if(dup){ const v=await lkAlready(dup); if(!v) return; if(v==='open'){ fcOpen(Number(dup.id)); return; } }
-  const {data,error}=await sb.rpc('new_crowns',{players:pick.players, place:pick.place||null, notes:null});
-  if(error){ console.error(error); toast(fcErr(error,'Could not start the game: check your signal')); return; }
+  const {data,error}=kind==='fivecrowns'?await sb.rpc('new_crowns',{players:pick.players, place:pick.place||null, notes:null})
+    :await sb.rpc('new_sheet',{game:kind, players:pick.players, place:pick.place||null, notes:null});
+  if(error){ console.error(error); toast(fcErr(kind,error,'Could not start the game: check your signal')); return; }
   await lkReload(Number(data)); fcOpen(Number(data));
 }
 
@@ -23961,42 +24033,56 @@ function fcDraft(g){
   let d=null; try{ d=JSON.parse(localStorage.getItem(fcDraftKey(g.id))||'null'); }catch(e){}
   if(d&&d.r===r&&Array.isArray(d.p)&&d.p.length===b.players.length) return d;
   const was=b.rounds[r];
-  return {r, p:was?was.p.map(String):b.players.map(()=>''), o:was?was.o:null, t:!!was};
+  const last=b.rounds[r-1];
+  return {r, p:was?was.p.map(String):b.players.map(()=>''), o:was?was.o:null, t:!!was,
+    k:was?was.k.slice():b.players.map(()=>false), d:was?was.d:last?(fcOf(g).phases?last.d+1:r)%b.players.length:0};
 }
 function fcKeep(id,d){ try{ d?localStorage.setItem(fcDraftKey(id),JSON.stringify(d)):localStorage.removeItem(fcDraftKey(id)); }catch(e){} }
 // One 0 and they went out; with more, tap who did (t: it was tapped, not guessed).
-function fcOut(d){
+function fcOut(g,d){
+  if(fcOf(g).phases) return [];
   const z=d.p.map((v,i)=>v!==''&&Number(v)===0?i:-1).filter(i=>i>=0);
   if(!z.includes(d.o)||(z.length>1&&!d.t)){ d.o=null; d.t=false; }
-  if(z.length===1) d.o=z[0];
+  if(z.length===1) d.o=z[0]; else if(fcOf(g).one) d.o=null;
   return z;
 }
-function fcHint(d){
-  const z=fcOut(d);
-  if(d.p.some(v=>v==='')) return 'Everyone’s points for the round: 0 for whoever went out.';
+function fcHint(g,d){
+  const z=fcOut(g,d), m=fcOf(g), some=d.p.some(v=>v==='');
+  if(m.phases) return d.p.some(v=>v!==''&&Number(v)%5)?'Phase 10 scores go up in fives.':some?'Everyone’s points for the round, 0 for whoever went out. Tap Done beside anyone who completed their phase.':'';
+  if(m.one&&z.length>1) return 'Only one player can go out, so only one 0.';
+  if(some) return 'Everyone’s points for the round: 0 for whoever went out.';
   return !z.length?'Whoever went out scores 0.':d.o==null?'More than one 0: tap Went out beside whoever went out first.':'';
 }
-const fcReady = d => d.p.every(v=>/^\d{1,3}$/.test(v))&&d.o!=null;
+const fcReady = (g,d) => d.p.every(v=>/^\d{1,3}$/.test(v))&&(fcOf(g).phases?d.p.every(v=>Number(v)%5===0):d.o!=null);
+// Whether saving this round finishes the game.
+const fcEnds = (g,b,d) => fcOf(g).phases?d.k.some((k,i)=>k&&fcDone(b,i)>=9):d.r===fcOf(g).len-1;
 
 /* ---------- the screen ---------- */
 function fcTable(g,r,edit){
-  const {b}=r;
+  const {b,m}=r;
+  const cell=(x,ri,k)=>{ if(m.phases) return `<td${x.k[k]?' class="done"':''}>${x.p[k]}<small>P${Math.min(10,fcDone(b,k,ri)+1)} ${x.k[k]?'&#10003;':'&#10007;'}</small></td>`;
+    return `<td${x.o===k?' class="out"':''}>${fcNum(fcGot(g,b,x,k))}${x.o===k?'<i class="fcwent" aria-label="went out"></i>':''}</td>`; };
   return `<div class="fcwrap"><table class="fctab"><thead><tr><th scope="col">Round</th>${b.players.map(p=>`<th scope="col">${esc(fcFirst(p))}</th>`).join('')}</tr></thead>
-    <tbody>${b.rounds.map((x,i)=>`<tr${edit?` data-fcround="${i}" role="button" tabindex="0" aria-label="Change ${FC_ROUNDS[i]}"`:''}><th scope="row">${FC_ROUNDS[i]}</th>${
-      x.p.map((n,k)=>`<td${x.o===k?' class="out"':''}>${n}${x.o===k?'<i class="fcwent" aria-label="went out"></i>':''}</td>`).join('')}</tr>`).join('')}</tbody>
-    <tfoot><tr><th scope="row">Total</th>${r.list.map(x=>`<td${b.rounds.length&&x.total===r.best?' class="best"':''}>${x.total}</td>`).join('')}</tr></tfoot></table></div>`;
+    <tbody>${b.rounds.map((x,i)=>`<tr${edit?` data-fcround="${i}" role="button" tabindex="0" aria-label="Change ${fcRound(g,i)}"`:''}><th scope="row">${g.kind==='fivecrowns'?FC_ROUNDS[i]:i+1}</th>${
+      x.p.map((n,k)=>cell(x,i,k)).join('')}</tr>`).join('')}</tbody>
+    <tfoot><tr><th scope="row">Total</th>${r.list.map(x=>`<td${b.rounds.length&&r.tops.includes(x)?' class="best"':''}>${fcNum(x.total)}</td>`).join('')}</tr>${
+      m.phases?`<tr><th scope="row">Phase</th>${r.list.map(x=>`<td>${x.ph>=10?'Done':x.ph+1}</td>`).join('')}</tr>`:''}</tfoot></table></div>`;
 }
 function fcFormHtml(g,b,d){
-  const fix=d.r<b.rounds.length, hint=fcHint(d);
-  return `<div class="card fcform" id="fcForm"><h3>${fix?'Change '+FC_ROUNDS[d.r]:FC_ROUNDS[d.r]}</h3>
-    ${fix?'':`<p class="coords">Round ${d.r+1} of 11 · ${d.r+3} cards each, ${FC_ROUNDS[d.r].toLowerCase()} are wild · ${
-      esc(fcWho(b.players[d.r%b.players.length]))} ${b.players[d.r%b.players.length].id===ME.id?'deal':'deals'}</p>`}
-    ${b.players.map((p,i)=>`<div class="fcrow"><label for="fcI${i}">${fcTint(p)}</label>
-      <button type="button" class="fcout${d.o===i?' on':''}" data-fcout="${i}" aria-pressed="${d.o===i}">Went out</button>
-      <input id="fcI${i}" data-fci="${i}" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="${esc(d.p[i])}"></div>`).join('')}
+  const m=fcOf(g), fix=d.r<b.rounds.length, hint=fcHint(g,d), name=fcRound(g,d.r), dealer=b.players[d.d]||b.players[0];
+  const deals=`${esc(fcWho(dealer))} ${dealer.id===ME.id?'deal':'deals'}`;
+  return `<div class="card fcform" id="fcForm"><h3>${fix?'Change '+name:name+(m.goals?' of '+m.len:'')}</h3>
+    ${m.phases?`<label class="fcdeal">Dealer <select id="fcDealer">${b.players.map((p,i)=>`<option value="${i}"${i===d.d?' selected':''}>${esc(fcWho(p))}</option>`).join('')}</select></label>`
+      :m.goals?`<p class="coords"><b>${m.goals[d.r]}</b>${fix?'':'<br>'+deals.charAt(0).toUpperCase()+deals.slice(1)+' this round'}</p>`
+      :fix?'':`<p class="coords">Round ${d.r+1} of 11 · ${d.r+3} cards each, ${FC_ROUNDS[d.r].toLowerCase()} are wild · ${deals}</p>`}
+    ${b.players.map((p,i)=>{ const ph=Math.min(10,fcDone(b,i,d.r)+1); return `<div class="fcrow"><label for="fcI${i}">${fcTint(p)}${m.phases?`<small>Phase ${ph}: ${FC_PHASES[ph-1]}</small>`:''}</label>
+      ${m.phases?`<button type="button" class="fcout did${d.k[i]?' on':''}" data-fcdid="${i}" aria-pressed="${!!d.k[i]}" aria-label="${esc(fcWho(p))}: Phase ${ph} done">Done</button>`
+        :`<button type="button" class="fcout${d.o===i?' on':''}" data-fcout="${i}" aria-pressed="${d.o===i}">Went out</button>`}
+      <input id="fcI${i}" data-fci="${i}" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="${esc(d.p[i])}"></div>`; }).join('')}
     <p class="coords" id="fcHint">${esc(hint)}</p>
     <div class="setadd lkbtns">${fix?'<button class="btn" id="fcFixNo" style="border:1.5px solid var(--rule)">Cancel</button>':''}
-      <button class="btn primary" id="fcSave"${fcReady(d)&&!FC_BUSY?'':' disabled'}>${fix?'Save the change':d.r===10?'Finish the game':'Save the round'}</button></div></div>`;
+      <button class="btn primary" id="fcSave"${fcReady(g,d)&&!FC_BUSY?'':' disabled'}>${fix?'Save the change':fcEnds(g,b,d)?'Finish the game':'Save the round'}</button></div>
+    ${fix&&m.phases?'<button class="btn" id="fcUnround" style="color:var(--red)">Take this round out</button>':''}</div>`;
 }
 function fcPaint(){
   const body=$('fcBody'), g=lkGame(FC_CUR); if(!body||$('fcPlay').classList.contains('hidden')) return;
@@ -24005,15 +24091,19 @@ function fcPaint(){
   // The box being typed in keeps the cursor through a redraw.
   const at=document.activeElement&&document.activeElement.id, y=body.scrollTop;
   FC_SHOWN=JSON.stringify([g.board,g.status]);
+  const m=r.m; $('fcPlay').querySelector('.title').textContent=m.name; $('fcPlay').setAttribute('aria-label',m.name);
+  $('fcHelp').setAttribute('aria-label','How to score '+m.name);
   let h='';
   if(!on) h+=`<div class="card pdover" role="status"><h3>${r.done?'<span aria-hidden="true">&#9819;</span> ':''}${esc(r.line)}</h3>
-      ${r.done?`<ol class="lkres">${r.list.slice().sort((a,c)=>a.total-c.total).map(x=>`<li${r.tops.includes(x)?' class="win"':''}><span>${esc(x.who)}</span><span>${x.total}</span></li>`).join('')}</ol>`
+      ${r.done?`<ol class="lkres">${r.order.map(x=>`<li${r.tops.includes(x)?' class="win"':''}><span>${esc(x.who)}${m.phases?' · '+(x.ph>=10?'Phase 10 done':'on Phase '+(x.ph+1)):''}</span><span>${fcNum(x.total)}</span></li>`).join('')}</ol>`
         :'<p class="coords">It is not counted in anyone&rsquo;s record.</p>'}
       <div class="lkoverbtns">${gmCheerHtml(g,'btn')}<button class="btn primary" id="fcAgain">Play again</button>
         <button class="btn" id="fcToList">Back to games</button><button class="btn" id="fcClear">Clear it away</button></div></div>`;
   if(form) h+=fcFormHtml(g,b,d);
   if(b.rounds.length) h+=`<p class="dsec">Scores</p><div class="card">${fcTable(g,r,true)}
-    <p class="coords fcsaid">&#9819; went out. Tap a round to put it right. The lowest total wins.</p></div>`;
+    <p class="coords fcsaid">${m.phases?'P is the phase they were on: &#10003; done, &#10007; not yet. Tap a round to put it right. The first to complete Phase 10 wins; if more than one does in the same round, the lowest total.'
+      :`&#9819; went out${m.off?', worth &minus;'+m.off*b.players.length+' (10 for each player)':''}. Tap a round to put it right. The lowest total wins.`}</p></div>`;
+  if(m.phases) h+=`<details class="card logsec" id="fcList10"${$('fcList10')&&$('fcList10').open?' open':''}><summary>The ten phases</summary><ol class="fcten">${FC_PHASES.map(x=>`<li>${x}</li>`).join('')}</ol></details>`;
   h+=`<details class="card logsec" id="fcMore"${$('fcMore')&&$('fcMore').open?' open':''}><summary>Where and notes</summary><div class="setadd">
       <label>Where<input id="fcWhere" maxlength="60" autocomplete="off" value="${esc($('fcWhere')&&at==='fcWhere'?$('fcWhere').value:b.place)}"></label>
       <label>Notes<input id="fcNotes" maxlength="120" autocomplete="off" value="${esc($('fcNotes')&&at==='fcNotes'?$('fcNotes').value:b.notes)}"></label>
@@ -24023,43 +24113,59 @@ function fcPaint(){
   const click=(id,f)=>{ if($(id)) $(id).onclick=f; };
   body.querySelectorAll('[data-fci]').forEach(x=>{ x.oninput=()=>{ x.value=x.value.replace(/\D/g,''); d.p[Number(x.dataset.fci)]=x.value; fcTyped(g,d); };
     x.onkeydown=ev=>{ if(ev.key!=='Enter') return; ev.preventDefault(); const n=$('fcI'+(Number(x.dataset.fci)+1)); if(n) n.focus(); else x.blur(); }; });
-  body.querySelectorAll('[data-fcout]').forEach(x=>x.onclick=()=>{ const i=Number(x.dataset.fcout); d.p[i]='0'; d.o=i; d.t=true; $('fcI'+i).value='0'; fcTyped(g,d); });
+  body.querySelectorAll('[data-fcdid]').forEach(x=>x.onclick=()=>{ const i=Number(x.dataset.fcdid); d.k[i]=!d.k[i]; fcTyped(g,d); });
+  if($('fcDealer')) $('fcDealer').onchange=()=>{ d.d=Number($('fcDealer').value); fcTyped(g,d); };
+  click('fcUnround',()=>fcUnround(d.r));
+  body.querySelectorAll('[data-fcout]').forEach(x=>x.onclick=()=>{ const i=Number(x.dataset.fcout);
+    if(m.one) d.p.forEach((v,k)=>{ if(k!==i&&v!==''&&Number(v)===0){ d.p[k]=''; $('fcI'+k).value=''; } });
+    d.p[i]='0'; d.o=i; d.t=true; $('fcI'+i).value='0'; fcTyped(g,d); });
   body.querySelectorAll('[data-fcround]').forEach(x=>{ x.onclick=()=>fcFix(Number(x.dataset.fcround));
     x.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); x.click(); } }; });
   click('fcSave',()=>fcSave(d)); click('fcFixNo',()=>{ FC_EDIT=null; fcKeep(g.id,null); fcPaint(); });
-  click('fcAgain',()=>fcNewGame(b.players)); click('fcToList',fcBackToList); click('fcClear',()=>fcClear(g.id)); click('fcStop',fcStop);
-  click('fcNoteGo',async()=>{ const {error}=await sb.rpc('crowns_note',{g:Number(g.id), place:$('fcWhere').value.trim(), notes:$('fcNotes').value.trim()});
-    if(error){ console.error(error); toast(fcErr(error,'Could not save it: check your signal')); return; }
+  click('fcAgain',()=>fcNewGame(g.kind,b.players)); click('fcToList',fcBackToList); click('fcClear',()=>fcClear(g.id)); click('fcStop',fcStop);
+  click('fcNoteGo',async()=>{ const {error}=await sb.rpc(g.kind==='fivecrowns'?'crowns_note':'sheet_note',{g:Number(g.id), place:$('fcWhere').value.trim(), notes:$('fcNotes').value.trim()});
+    if(error){ console.error(error); toast(fcErr(g.kind,error,'Could not save it: check your signal')); return; }
     toast('Saved'); await lkReload(g.id); fcPaint(); });
   if(at&&/^fc(I\d|Where|Notes)/.test(at)&&$(at)){ $(at).focus(); try{ const n=$(at).value.length; $(at).setSelectionRange(n,n); }catch(e){} }
 }
 // Typed or tapped: kept, and the hint and buttons follow, without a redraw.
 function fcTyped(g,d){
-  const hint=fcHint(d); fcKeep(g.id,d);
-  $('fcHint').textContent=hint; $('fcSave').disabled=!fcReady(d)||FC_BUSY;
+  const hint=fcHint(g,d), b=fcBoard(g); fcKeep(g.id,d);
+  $('fcHint').textContent=hint; $('fcSave').disabled=!fcReady(g,d)||FC_BUSY;
+  if(d.r===b.rounds.length) $('fcSave').textContent=fcEnds(g,b,d)?'Finish the game':'Save the round';
+  document.querySelectorAll('#fcForm [data-fcdid]').forEach(x=>{ const on=!!d.k[Number(x.dataset.fcdid)]; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on)); });
   document.querySelectorAll('#fcForm [data-fcout]').forEach(b=>{ const on=Number(b.dataset.fcout)===d.o; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
 }
 function fcFix(i){
   const g=lkGame(FC_CUR); if(!g) return;
   const d=fcDraft(g);
-  if(d.r===fcBoard(g).rounds.length&&d.p.some(v=>v!=='')&&!confirm('Leave the scores you have typed for '+FC_ROUNDS[d.r]+'?')) return;
+  if(d.r===fcBoard(g).rounds.length&&d.p.some(v=>v!=='')&&!confirm('Leave the scores you have typed for '+fcRound(g,d.r)+'?')) return;
   FC_EDIT=i; fcKeep(g.id,null); fcPaint();
   if($('fcForm')) try{ $('fcForm').scrollIntoView({block:'start'}); }catch(e){}
 }
 async function fcSave(d){
-  const g=lkGame(FC_CUR); if(!g||FC_BUSY||!fcReady(d)) return;
+  const g=lkGame(FC_CUR); if(!g||FC_BUSY||!fcReady(g,d)) return;
   const id=Number(g.id), fix=d.r<fcBoard(g).rounds.length;
   FC_BUSY=true; $('fcSave').disabled=true;
   // Someone else may have just put this round in: look first, rather than write over it.
   if(!fix){ const ok=await lkReload(id), now=lkGame(id);
-    if(ok&&now&&fcBoard(now).rounds.length!==d.r){ FC_BUSY=false; fcKeep(id,null); toast(FC_ROUNDS[d.r]+' is already in, from another phone'); if(Number(FC_CUR)===id) fcPaint(); return; } }
-  const {data,error}=await sb.rpc('crowns_round',{g:id, r:d.r, pts:d.p.map(Number), went_out:d.o});
+    if(ok&&now&&fcBoard(now).rounds.length!==d.r){ FC_BUSY=false; fcKeep(id,null); toast(fcRound(g,d.r)+' is already in, from another phone'); if(Number(FC_CUR)===id) fcPaint(); return; } }
+  const m=fcOf(g), pts=d.p.map(Number);
+  const {data,error}=g.kind==='fivecrowns'?await sb.rpc('crowns_round',{g:id, r:d.r, pts, went_out:d.o})
+    :await sb.rpc('sheet_round',{g:id, r:d.r, pts, went_out:m.phases?null:d.o, done:m.phases?d.k:null, dealer:m.phases?d.d:null});
   FC_BUSY=false;
-  if(error){ console.error(error); toast(fcErr(error,'Not saved: check your signal, then tap it again. Your numbers are kept.')); if(Number(FC_CUR)===id) $('fcSave').disabled=false; return; }
+  if(error){ console.error(error); toast(fcErr(g.kind,error,'Not saved: check your signal, then tap it again. Your numbers are kept.')); if(Number(FC_CUR)===id) $('fcSave').disabled=false; return; }
   fcKeep(id,null); FC_EDIT=null;
   await lkReload(id); if(Number(FC_CUR)!==id) return;
   fcPaint(); $('fcBody').scrollTop=0;
-  toast(fix?'Changed':data==='ended'?'That is the last round':FC_ROUNDS[d.r]+' saved');
+  toast(fix?'Changed':data==='ended'?(m.phases?'Phase 10 is done':'That is the last round'):fcRound(g,d.r)+' saved');
+}
+// Phase 10 only: the others have a set number of rounds.
+async function fcUnround(r){
+  const g=lkGame(FC_CUR); if(!g||FC_BUSY||!confirm('Take Round '+(r+1)+' out, for everyone? The rounds after it move up one.')) return;
+  FC_BUSY=true; const {error}=await sb.rpc('sheet_unround',{g:Number(g.id), r}); FC_BUSY=false;
+  if(error){ console.error(error); toast(fcErr(g.kind,error,'Could not take it out: check your signal')); return; }
+  fcKeep(g.id,null); FC_EDIT=null; await lkReload(g.id); fcPaint(); toast('Round '+(r+1)+' taken out');
 }
 async function fcStop(){
   const g=lkGame(FC_CUR); if(!g||!confirm('Stop this game for everyone? The scores so far are kept, but it won’t count in anyone’s record.')) return;
@@ -24097,7 +24203,7 @@ function fcBackToList(){
   if(!$('games').classList.contains('hidden')) renderGames(); else openGames();
 }
 $('fcBack').onclick=fcBackToList;
-$('fcHelp').onclick=()=>openHelp('fivecrowns');
+$('fcHelp').onclick=()=>openHelp(gmKind(lkGame(FC_CUR)));
 
 
 /* ============================================================
@@ -30905,7 +31011,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.30.1';
+const APP_VERSION='2026.12.30.2';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){

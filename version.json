@@ -1,6 +1,12 @@
 {
-  "version": "2026.12.30.1",
+  "version": "2026.12.30.2",
   "history": [
+    {
+      "version": "2026.12.30.2",
+      "changes": [
+        "Games: three more score sheets for real cards, Phase 10, Six Handed Rummy and Rummy Sevens, with everyone's record under their own name."
+      ]
+    },
     {
       "version": "2026.12.30.1",
       "changes": [

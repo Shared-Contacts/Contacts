@@ -1407,10 +1407,69 @@ body:has(#lkPlay:not(.hidden)) #verBar,body:has(#bgPlay:not(.hidden)) #verBar{di
 .bgrecbox{padding:4px 14px 8px;overflow-x:auto}
 .bgrecnote{margin:0;font-size:14px;color:var(--muted)}
 .bgover p{margin:4px 0}
+/* The end of a game on one screen (ML550): the figures on the left, the result
+   and the buttons on the right, made smaller by bgFit if it still won't go. */
+.lkover.bgover{inset:3cqh 3cqw;padding:10px 14px;overflow:auto}
+.bgoin{display:flex;gap:18px;align-items:flex-start}
+.bgoin>.bgofig{flex:0 0 auto}
+.bgoin>.bgosay{flex:1 1 200px;min-width:0}
+.bgover .bgrec{margin:0 0 6px}
+.bgover .bgrec th,.bgover .bgrec td{padding-left:8px;padding-right:8px}
+.bgover .bgrecnote{max-width:30em;font-size:13px}
+.bgover .lkoverbtns{gap:8px;margin-top:8px}
+.bgover .gmwin b{font-size:17px}
+.bgrecbox .btn{margin:4px 0 6px;border:1.5px solid var(--rule)}
+/* Five Crowns (ML553) */
+.fclogo svg{width:34px;height:34px}
+#fcBody{padding:10px 12px calc(16px + env(safe-area-inset-bottom,0px))}
+.fcform{padding:12px 14px}
+.fcform h3{margin:0;font-size:22px;padding:0;border:0;background:none;color:var(--ink);text-transform:none;letter-spacing:0}
+.fcform .setadd{padding:4px 0 0}
+.fcrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--rule)}
+.fcrow label{flex:1 1 auto;min-width:0;font-size:17px;overflow-wrap:anywhere}
+.fcrow input{flex:0 0 74px;width:74px;min-height:48px;text-align:center;font-size:20px;font-weight:700;border:1.5px solid var(--rule);
+  border-radius:10px;background:#fff;color:var(--ink)}
+.fcout{flex:0 0 auto;min-height:44px;padding:0 12px;border:1.5px solid var(--rule);border-radius:10px;background:#fff;color:var(--ink);font-size:14px;font-weight:600}
+.fcout.on{background:#FFE7A0;border-color:#E0B21B;color:#3A2C00}
+.fcwrap{overflow-x:auto}
+.fctab{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
+.fctab th,.fctab td{padding:9px 8px;text-align:center;border-top:1px solid var(--rule)}
+.fctab thead th{border-top:0;font-size:14px}
+.fctab th:first-child{text-align:left;padding-left:14px;font-weight:600}
+.fctab tbody tr{cursor:pointer}
+.fctab td.out{background:#FFF1C2;font-weight:700}
+.fctab td.out::after{content:' \265B';font-size:12px}
+.fctab tfoot th,.fctab tfoot td{font-weight:800;font-size:18px;border-top:2px solid var(--rule)}
+.fctab td.best{color:#1B7A43}
+.fcsaid{margin:0;padding:8px 14px 10px}
+.fcp{display:flex;align-items:center;gap:8px;min-height:46px;border-bottom:1px solid var(--rule)}
+.fcp b{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.fcp small{color:var(--muted)}
+.fcp button{min-width:44px;min-height:44px;font-size:20px;color:var(--ink)}
+.fcn{flex:0 0 24px;text-align:center;color:var(--muted);font-weight:700}
+.fcname{display:flex;gap:8px;margin:10px 0;align-items:center}
+.fcname input{flex:1 1 auto;min-width:0;margin:0;padding:11px 12px;border:1.5px solid var(--rule);border-radius:8px;background:#fff}
+.fcname .btn{flex:0 0 auto;width:auto;margin:0}
+/* Wishlist priorities (ML552) */
+.wpri{display:inline-block;margin-left:6px;padding:0 9px;border-radius:999px;font-size:13px;font-weight:700;line-height:1.6;vertical-align:1px}
+.wpri.p1{background:#F9DEDA;color:#8C1D13}
+.wpri.p2{background:#FFE9B8;color:#6B4700}
+.wpri.p3{background:#DDEBF3;color:#1E4D66}
+.wprih{margin:0;padding:8px 16px 6px;font-size:14px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--rule)}
+.wprirow{align-items:center}
+.wprirow>span{font-size:14px;color:var(--muted)}
+/* Travel: whose trips (ML554) */
+.trvgrp{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 14px;text-align:left;font-size:15px;font-weight:700;
+  color:var(--ink);background:#F4F2EA;border-bottom:1px solid var(--rule)}
+.trvgrp i{font-style:normal;color:var(--hull);width:14px}
+.trvgrp span{margin-left:auto;color:var(--muted);font-weight:600}
+.trveye{display:flex;gap:10px;align-items:flex-start;padding:12px 16px}
+.trveye input{width:24px;height:24px;flex:0 0 auto;margin:0;accent-color:var(--hull)}
+.trveye small{display:block;color:var(--muted);font-size:14px;line-height:1.4}
 .bghist{margin:0;padding:0;list-style:none}
 .bghist li{padding:9px 14px;border-top:1px solid var(--rule);font-size:15px}
 .bghist small{display:block;color:var(--muted);font-size:14px}
-#bglOf{margin-bottom:12px}
+#bglOf,#bglTo{margin-bottom:12px}
 .gmnm{font-weight:700}
 .bgcubeq{display:flex;gap:10px;align-items:center;padding:12px 4px 2px;font-size:16px}
 .bgcubeq input{width:20px;height:20px}
@@ -2732,6 +2791,12 @@ input.tmlkname{width:0;flex:1 1 auto;padding:9px 10px;border:1.5px solid var(--r
   <div class="sheetbody" id="cgBody"></div>
 </div>
 
+<div id="fcPlay" class="sheet hidden" aria-label="Five Crowns">
+  <div class="sheetbar"><button id="fcBack">Back</button>
+    <span class="title">Five Crowns</span><span class="bartools"><button class="bt" id="fcHelp" aria-label="How to score Five Crowns" title="How to score"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4"/><circle cx="12" cy="17.5" r=".7" fill="currentColor"/></svg></button></span></div>
+  <div class="sheetbody" id="fcBody"></div>
+</div>
+
 <div id="bgPlay" class="sheet hidden" aria-label="Backgammon">
   <div class="bgstage" id="bgStage"></div>
 </div>
@@ -3164,7 +3229,7 @@ const arr = v => Array.isArray(v) ? v : [];
 const SHEET_IDS=['detail','editor','settings','menu','help','verSheet','brief','invite','diary','itemEd','rtEd','log',
   'logEd','where','wish','links','music','pods','podEps','recipes','recipe','recipeEd','ideas','cook','weekMenu',
   'shop','lists','chkList','travel','trvTrip','trvLeg','trvStay','trvPlan','clocks','exercise','exEd','exImp','io','offers','chats','chat',
-  'money','moneyEd','recon','moneyImp','pairs','reports','jig','jigPlay','games','gmRes','lkPlay','pdPlay','cgPlay','bgPlay','stuff','stuffView','stuffEd',
+  'money','moneyEd','recon','moneyImp','pairs','reports','jig','jigPlay','games','gmRes','lkPlay','pdPlay','cgPlay','bgPlay','fcPlay','stuff','stuffView','stuffEd',
   'books','bookView','bookEd','tv','tvShow','tvEd','tml','tmlEd','tmlKeys','sld','sldTheme','fam','famPerson','famImp'];
 function sheetsOpen(){
   return SHEET_IDS.some(id=>$(id)&&!$(id).classList.contains('hidden'));
@@ -4003,10 +4068,10 @@ async function refreshAll(){
   if(!$('recipes').classList.contains('hidden')){ await loadRecipes(); renderRecipes();
     if(!$('recipe').classList.contains('hidden')) renderRecipe(); }
   if(!$('reports').classList.contains('hidden')) await repLoad();
-  if(!$('games').classList.contains('hidden')||LK_CUR!=null||PD_CUR!=null||CG_CUR!=null||BG_CUR!=null){ await lkReload();
+  if(!$('games').classList.contains('hidden')||LK_CUR!=null||PD_CUR!=null||CG_CUR!=null||BG_CUR!=null||FC_CUR!=null){ await lkReload();
     if(!$('games').classList.contains('hidden')) renderGames(); if(LK_CUR!=null) lkPaint(); if(PD_CUR!=null) pdPaint();
     if(CG_CUR!=null){ await cgFetchRack(CG_CUR); cgPaint(); }
-    if(BG_CUR!=null) bgPaint(); }
+    if(BG_CUR!=null) bgPaint(); if(FC_CUR!=null) fcPaint(); }
   if(!$('stuff').classList.contains('hidden')){ await loadStuff(); renderStuff();
     if(!$('stuffView').classList.contains('hidden')) renderStuffThing(); }
   if(!$('books').classList.contains('hidden')){ await loadBooks(); renderBooks();
@@ -6489,7 +6554,7 @@ const SCREEN_ORDER=[['invite','settings'],['brief','home'],['chat','chats'],['ch
   ['logEd','log'],['log','log'],['itemEd','diary'],['rtEd','diary'],['diary','diary'],
   ['editor','contacts'],['detail','contacts'],['shop','shop'],['chkList','lists'],['lists','lists'],['trvPlan','travel'],['trvStay','travel'],['trvLeg','travel'],['trvTrip','travel'],['travel','travel'],['clocks','clocks'],['exImp','exercise'],['exEd','exercise'],['exercise','exercise'],['where','where'],
   ['wish','wish'],['cook','recipes'],['recipeEd','recipes'],['ideas','recipes'],['weekMenu','recipes'],['recipe','recipes'],
-  ['recipes','recipes'],['links','links'],['music','music'],['podEps','pods'],['pods','pods'],['jigPlay','jig'],['jig','jig'],['bgPlay','games'],['cgPlay','games'],['pdPlay','games'],['lkPlay','games'],['gmRes','games'],['games','games'],
+  ['recipes','recipes'],['links','links'],['music','music'],['podEps','pods'],['pods','pods'],['jigPlay','jig'],['jig','jig'],['bgPlay','games'],['fcPlay','games'],['cgPlay','games'],['pdPlay','games'],['lkPlay','games'],['gmRes','games'],['games','games'],
   ['stuffEd','stuff'],['stuffView','stuff'],['stuff','stuff'],
   ['bookEd','books'],['bookView','books'],['books','books'],['tvEd','tv'],['tvShow','tv'],['tv','tv'],['famImp','fam'],['famPerson','fam'],['fam','fam'],['tmlKeys','tml'],['tmlEd','tml'],['tml','tml'],['sldTheme','sld'],['sld','sld'],['io','io'],['settings','settings'],['menu','menu'],['home','home']];
 function currentScreen(){
@@ -6506,7 +6571,7 @@ const HELP_AT={contacts:'h-contacts', log:'h-log', diary:'h-diary', shop:'h-shop
   where:'h-where', wish:'h-wish', links:'h-urllinks', music:'h-music', pods:'h-music', io:'h-io', settings:'h-settings',
   menu:'h-settings', home:'h-home', sharing:'h-sharing', chats:'h-messages',
   money:'h-money', recon:'h-recon', import:'h-import', pairs:'h-pairs', reports:'h-reports',
-  brief:'h-brief', invite:'h-invite', jig:'h-jig', games:'h-games', pounds:'h-pounds', cargo:'h-cargo', backgammon:'h-backgammon', recipes:'h-recipes', stuff:'h-stuff',
+  brief:'h-brief', invite:'h-invite', jig:'h-jig', games:'h-games', pounds:'h-pounds', cargo:'h-cargo', backgammon:'h-backgammon', fivecrowns:'h-fivecrowns', recipes:'h-recipes', stuff:'h-stuff',
   books:'h-books', tv:'h-tv', tml:'h-tml', sld:'h-sld', fam:'h-fam'};
 // Which settings heading belongs to which screen.
 const SET_AT={contacts:'Contacts', log:'Daily Log', home:'Home screen',
@@ -6985,7 +7050,15 @@ function openHelp(where){
   <p><strong>Who is going</strong>, under the map: add the people the trip is for from
   Contacts. Their first name then shows on the trip&rsquo;s rows in the Daily Log, on a light
   colour of their own with their photo to tap, and on its Calendar entries and
-  notifications. A journey with its own names under Who is travelling uses those.</p>
+  notifications. A journey with its own names under Who is travelling uses those. The trip is
+  listed under all their names, so add yourself too if you went (<strong>+ Me</strong>); with nobody
+  chosen it is listed as yours.</p>
+  <p><strong>Whose trips:</strong> the list of trips and Places we&rsquo;ve stayed are grouped by who
+  went. Tap a name to hide or show that group on this phone. Other people&rsquo;s trips are there to look at when
+  they let everyone see them. <strong>Who can see your trips</strong>, at the bottom of the list, shows or
+  hides all of yours, and each trip has its own tick, <strong>Everyone can look at it</strong>. They see where,
+  when, who went and the stars, never booking references, seats, costs, notes, phone numbers or documents. New trips can
+  be looked at unless you untick it; trips from before this came in stay hidden until you show them.</p>
   <p><strong>Completed</strong> is a box on each journey and place to stay once it has
   begun. Tick it and its Calendar entry is completed too, so it no longer shows as overdue.
   Ticking the Calendar entry does the same the other way round.</p>
@@ -7104,6 +7177,8 @@ function openHelp(where){
   idea/change</strong>. Ideas sort by Tile/Area, so the ones for the same part
   sit together; <strong>Newest</strong> or <strong>Oldest</strong>, under the search
   box, puts them in the order they were added instead, and the phone remembers which.
+  <strong>Priority</strong> puts them under High, Medium and Low: tap one on any idea to say how much it
+  matters, or tap it again to take it off.
   The search box finds ideas with every word you type in the Tile/Area, the
   description or who it&rsquo;s from.</p>
   <p>Ideas under <strong>Done</strong> and <strong>Not doing</strong> show just one
@@ -7798,15 +7873,17 @@ function openHelp(where){
   to it.</p>
   <p><strong>Best of 3, 5, 7 or 11</strong> against the app: choose it before Easy or Hard.
   The first to win most of the games wins the match, with <strong>Next game</strong> until
-  then.</p>
-  <p><strong>The record:</strong> at the end of each game a table shows this game beside all
-  your games: points scored, doubles rolled, pieces hit, and the points the loser still had to
+  then. <strong>First to 5, 7 or 11</strong> is played for points instead: a win is 1, a gammon 2
+  and a backgammon 3, times the doubling cube.</p>
+  <p><strong>The record:</strong> at the end of each game a table shows this game, the match so far
+  and all your games, with the matches won: points scored, doubles rolled, pieces hit, and the points the loser still had to
   go (the pip count). Backgammon&rsquo;s Results keeps it, with each finished game.
-  <strong>Reset against the app</strong> clears the record on this phone;
+  <strong>Reset table</strong> there, or <strong>Reset this table</strong> at the top of Results, clears the record
+  against the app on this phone. With someone, it deletes your finished games together, for them too;
   <strong>Reset all Backgammon games</strong> deletes the finished ones with other people, for them
   too. Loxx, Pounds and Cargo have the same reset under their Results.</p>
   <p><strong>With someone:</strong> <strong>With someone</strong> under Backgammon,
-  pick who, then a match to 3, 5 or 7 points. Each of you plays on your own phone.
+  pick who, then a match to 3, 5, 7 or 11 points. Each of you plays on your own phone.
   Only one of you starts it: it appears on the other&rsquo;s phone under Games
   &rsaquo; Going on. The Games tile shows a number when it is your turn.</p>
   <p><strong>The board:</strong> your counters go round from the top right to the
@@ -7852,7 +7929,7 @@ function openHelp(where){
   cube. If the other side has borne none off, that is a <strong>gammon</strong>,
   worth 2; if they also still have a counter on the bar or in the winner&rsquo;s home
   board, a <strong>backgammon</strong>, worth 3.</p>
-  <p><strong>Matches:</strong> games with someone count towards a match to 3, 5 or 7
+  <p><strong>Matches:</strong> games with someone count towards a match to 3, 5, 7 or 11
   points, with Next game until someone gets there. The game straight after someone
   first gets within one point of winning is the <strong>Crawford game</strong>: nobody
   may double in it. Finished matches are under Backgammon&rsquo;s Results.
@@ -7863,6 +7940,18 @@ function openHelp(where){
   messages that pop up at the bottom, such as &ldquo;Tap one of your counters
   first&rdquo;, stop on this phone. A message that something has gone wrong still
   shows.</p>
+
+  <h4 id="h-fivecrowns">MY Games: Five Crowns</h4>
+  <p>The score sheet for the card game, for 2 to 7 players with real cards. Games &rsaquo;
+  <strong>New game</strong> under Five Crowns, then add everyone in the order you sit. Tap anyone who has a
+  sign-in; type the name of anyone who hasn&rsquo;t. Only one of you starts it, and it appears on the
+  others&rsquo; phones under Going on.</p>
+  <p>There are 11 rounds, from Threes (3 cards each, threes wild) to Kings (13 cards, kings wild). After each
+  round put in everyone&rsquo;s points. Whoever went out scores 0; with more than one 0, tap
+  <strong>Went out</strong> beside the right person. Then <strong>Save the round</strong>. Any of the players can do
+  it. With no signal your numbers stay on the phone: tap it again when you are back. Tap a round in the scores to put it right.</p>
+  <p>The lowest total after Kings wins. <strong>Results</strong> keeps everyone&rsquo;s record under their own name:
+  games played and won, average, lowest score and how often they went out.</p>
 
   <h4 id="h-deceased">Those who have died</h4>
   <p>Anyone with a date in <em>Died</em>, or whose relationship status is set to
@@ -13109,11 +13198,15 @@ const wishOrder=(a,b)=>
   || String(a.created_at||'').localeCompare(String(b.created_at||''));
 // Or the newest or oldest put in first (ML420, 27 Nov 2026). The choice is
 // remembered on this phone; the search is just while the Wishlist is open.
-const WISH_SORTS=[['az','Tile/Area'],['new','Newest'],['old','Oldest']];
+const WISH_SORTS=[['az','Tile/Area'],['pri','Priority'],['new','Newest'],['old','Oldest']];
+// How much each matters (ML552, step 85): anyone can say, and tapping it again
+// takes it off. Priority puts them under High, Medium, Low and none.
+const WISH_PRI=[[1,'High'],[2,'Medium'],[3,'Low']];
+const wishPri = w => WISH_PRI.some(p=>p[0]===Number(w.priority))?Number(w.priority):9;
 let WISH_SORT='az', WISH_Q='';
 try{ const s=localStorage.getItem('wish-sort'); if(WISH_SORTS.some(x=>x[0]===s)) WISH_SORT=s; }catch(e){}
 const wishByDate=(a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||''))||a.id-b.id;
-const wishSorter=()=>WISH_SORT==='new'?(a,b)=>wishByDate(b,a):WISH_SORT==='old'?wishByDate:wishOrder;
+const wishSorter=()=>WISH_SORT==='new'?(a,b)=>wishByDate(b,a):WISH_SORT==='old'?wishByDate:WISH_SORT==='pri'?(a,b)=>wishPri(a)-wishPri(b)||wishOrder(a,b):wishOrder;
 // Every word typed is somewhere in the Tile/Area, the description or who it's from.
 const wishMatch=(w,q)=>{ const hay=[w.title,w.notes,whoWrote(w.created_by)].filter(Boolean).join(' ').toLowerCase();
   return String(q||'').toLowerCase().split(/\s+/).filter(Boolean).every(x=>hay.includes(x)); };
@@ -13206,8 +13299,10 @@ function paintWishLists(){
       if(shut) return;
     } else html+=`<p class="dsec wsec w-${key}">${label} ${count}</p>`;
     html+=`<div class="card wcard w-${key}">`;
+    let under=null;
     rows.forEach(w=>{
-      const mineW = w.created_by===ME.id;
+      const mineW = w.created_by===ME.id, pri=wishPri(w), priName=(WISH_PRI.find(p=>p[0]===pri)||[0,''])[1];
+      if(WISH_SORT==='pri'&&!fold&&pri!==under){ under=pri; html+=`<p class="wprih">${priName||'No priority yet'}</p>`; }
       if(fold&&!WISH_OPEN.has(w.id)){
         html+=`<div class="item wfold" data-wopen="${w.id}" role="button" tabindex="0" aria-expanded="false">
           <span class="mid"><span class="t wone">${esc(w.title)}${w.notes?`<span class="wsnip"> &middot; ${esc(w.notes)}</span>`:''}</span></span>
@@ -13216,7 +13311,7 @@ function paintWishLists(){
       }
       html+=`<div class="item" style="align-items:flex-start">
         <span class="mid">
-          <span class="t" style="${key==='done'||key==='no'?'color:var(--muted)':''}">${esc(w.title)}${
+          <span class="t" style="${key==='done'||key==='no'?'color:var(--muted)':''}">${esc(w.title)}${priName&&!fold?` <span class="wpri p${pri}">${priName}</span>`:''}${
             mineW?` <button class="addmore" data-wedit="${w.id}"
               style="padding:0 0 0 6px;font-size:15px" aria-label="Change this">&#9998;</button>`:''}</span>
           ${w.notes?`<span class="w">${esc(w.notes)}</span>`:''}
@@ -13230,7 +13325,11 @@ function paintWishLists(){
           <span class="pickrow" style="margin-top:8px">
             ${WISH_STATUS.map(([k,l])=>`<button type="button" data-wset="${w.id}:${k}"
               aria-pressed="${w.status===k}" style="padding:5px 11px;font-size:14px">${l}</button>`).join('')}
-          </span>
+          </span>${fold?'':`
+          <span class="pickrow wprirow" role="group" aria-label="Priority"><span>Priority</span>
+            ${WISH_PRI.map(([k,l])=>`<button type="button" data-wpri="${w.id}:${k}"
+              aria-pressed="${pri===k}" style="padding:5px 11px;font-size:14px">${l}</button>`).join('')}
+          </span>`}
         </span>
         ${fold?`<button type="button" class="accfold wunfold" data-wfold="${w.id}" aria-expanded="true"
           aria-label="Fold it away">&#9662;</button>`:''}
@@ -13281,6 +13380,13 @@ function paintWishLists(){
     if(error){ toast('Could not change that'); return; }
     // Moved into Done or Not doing, it folds away with the rest.
     WISH_OPEN.delete(Number(id));
+    await loadLists(); paintWishLists();
+  });
+  box.querySelectorAll('[data-wpri]').forEach(b=>b.onclick=async()=>{
+    const [id,k]=b.dataset.wpri.split(':').map(Number), w=WISHES.find(x=>x.id===id); if(!w) return;
+    const {error}=await sb.from('wishes').update({priority:wishPri(w)===k?null:k}).eq('id',id);
+    if(error){ console.error(error); toast(/PGRST204|42703|priority|schema cache/i.test(String(error.code||'')+' '+String(error.message||''))
+      ?'Priorities need the step 85 file run in Supabase first':'Could not change that'); return; }
     await loadLists(); paintWishLists();
   });
   box.querySelectorAll('[data-wdel]').forEach(b=>b.onclick=async()=>{
@@ -17740,7 +17846,14 @@ function trvFind(name){
 /* ---------- Fetching ---------- */
 const trvT = l => l.starts_at?new Date(l.starts_at).getTime():(l.ends_at?new Date(l.ends_at).getTime():Infinity);
 const trvBy = (a,b) => (trvT(a)-trvT(b))||a.id-b.id;
-const trvLegsOf = id => TRV_LEGS.filter(l=>l.trip_id===id).sort(trvBy);
+/* Other people's trips they let everyone look at (ML554, step 85), apart from
+   your own and the ones shared with you: open_trips() sends where, when and the
+   stars, never references, seats, costs, notes, phone numbers or documents. They
+   are only looked at, so nothing that changes a trip or fills in the Daily Log,
+   the Calendar or a contact's card looks in here. */
+let TRV_OPEN={trips:[],legs:[],stays:[],plans:[],reviews:[]}, TRV_85=false;
+const trvTrip = id => TRV_TRIPS.find(t=>t.id===id)||TRV_OPEN.trips.find(t=>t.id===id);
+const trvLegsOf = id => TRV_LEGS.concat(TRV_OPEN.legs).filter(l=>l.trip_id===id).sort(trvBy);
 async function trvLoad(){
   const r=await Promise.all([
     sb.from('trips').select('*').order('created_at'),
@@ -17749,7 +17862,8 @@ async function trvLoad(){
     sb.from('trip_files').select('*').order('created_at'),
     sb.from('trip_stays').select('*').order('starts_at'),
     sb.from('trip_stay_reviews').select('*'),
-    sb.from('trip_plans').select('*').order('day')]);
+    sb.from('trip_plans').select('*').order('day'),
+    sb.rpc('open_trips')]);
   const bad=r.slice(0,3).find(x=>x.error);
   // A load that failed says so, rather than showing no trips.
   if(bad){ console.error(bad.error); TRV_WHY=trvMissing(bad.error)?'notset':'error'; return false; }
@@ -17768,8 +17882,13 @@ async function trvLoad(){
   const pe=r[6].error;
   if(pe){ if(!trvMissing(pe)) console.error(pe); TRV_PLANS_WHY=trvMissing(pe)?'notset':'error'; }
   else { TRV_PLANS_WHY=''; TRV_PLANS=r[6].data||[]; }
+  // Other people's (step 85). Without it, or if it failed, yours still show.
+  const o=r[7]&&!r[7].error&&r[7].data; TRV_85=!!(o&&Array.isArray(o.trips));
+  if(r[7]&&r[7].error&&!/PGRST202|schema cache|Could not find/i.test(String(r[7].error.code||'')+' '+String(r[7].error.message||''))) console.warn('open trips',r[7].error);
+  TRV_OPEN=TRV_85?{trips:o.trips.map(t=>({...t, look:true})), legs:arr(o.legs), stays:arr(o.stays), plans:arr(o.plans), reviews:arr(o.reviews)}
+    :{trips:[],legs:[],stays:[],plans:[],reviews:[]};
   // The faces of whoever a trip is for (ML545).
-  try{ await signPaths([...TRV_TRIPS.flatMap(t=>trvPeople(t.id)),...TRV_LEGS.flatMap(l=>trvPeople(l.trip_id,l.who))]
+  try{ await signPaths([...TRV_TRIPS.concat(TRV_OPEN.trips).flatMap(t=>trvPeople(t.id)),...TRV_LEGS.flatMap(l=>trvPeople(l.trip_id,l.who))]
     .map(p=>p.c&&p.c.avatar_path).filter(Boolean)); }catch(e){ console.error(e); }
   return true;
 }
@@ -17782,7 +17901,7 @@ async function trvLoad(){
 const TRV_WASH=[['#FCE8EF','#8E2450'],['#E5F0FC','#1D4F86'],['#EEE7FA','#5B3A91'],['#FFF0D2','#7A5200'],['#E3F4EA','#1F6240'],['#FDE9DB','#8A3F12']];
 const trvWash = name => { let n=0; for(const ch of String(name||'').toLowerCase()) n=(n*31+ch.charCodeAt(0))>>>0; return TRV_WASH[n%TRV_WASH.length]; };
 function trvPeople(tid,legWho){
-  const own=String(legWho||'').split(',').map(x=>x.trim()).filter(Boolean), t=TRV_TRIPS.find(x=>x.id===tid);
+  const own=String(legWho||'').split(',').map(x=>x.trim()).filter(Boolean), t=trvTrip(tid);
   const list=own.length?own.map(name=>({name})):arr(t&&t.who).filter(x=>x&&x.name);
   const me=MY_PROFILE&&MY_PROFILE.my_contact_id;
   const ps=list.map(x=>{
@@ -17800,15 +17919,82 @@ const trvFaces = ps => ps.filter(p=>!p.me).slice(0,2).map(p=>{
   const inner=pic?`<img src="${esc(pic)}" alt="">`:esc(p.first.charAt(0).toUpperCase());
   return p.c?`<button type="button" class="trvface" data-trvface="${p.c.id}" style="background:#fff;color:${w[1]}" aria-label="Open ${esc(p.name)}">${inner}</button>`
     :`<span class="trvface" style="background:#fff;color:${w[1]}" aria-hidden="true">${inner}</span>`; }).join('');
+/* ---------- Whose trip it is (ML554) ----------
+   The people on it (Who is going), or whoever made it when nobody is chosen.
+   The list of trips and Places we've stayed are grouped by that: Barry and
+   Sandra's together, Sandra's own, and so on. Yours come first. */
+const trvNameOf = c => fullName(c).replace(/,/g,'').trim();
+function trvParty(t){
+  const who=arr(t&&t.who).filter(x=>x&&x.name);
+  if(who.length) return who.map(x=>{ const c=x.id!=null&&CONTACTS.find(y=>y.id===Number(x.id)); return (c?trvNameOf(c):String(x.name).trim())||String(x.name).trim(); });
+  const u=t.owner_id===ME.id?(MY_PROFILE||{id:ME.id}):USERS.find(x=>x.id===t.owner_id), c=u&&personContact(u);
+  return [c?trvNameOf(c)||personName(u):personName(u)];
+}
+function trvGroups(trips){
+  // One word on its own ("Sam") is the only Sam there is, when there is just one.
+  const all=[...new Set(trips.flatMap(trvParty))], full=n=>{ if(/\s/.test(n)) return n;
+    const l=all.filter(x=>/\s/.test(x)&&x.split(/\s+/)[0].toLowerCase()===n.toLowerCase()); return l.length===1?l[0]:n; };
+  const me=full(trvParty({owner_id:ME.id})[0]).toLowerCase(), by=new Map();
+  trips.forEach(t=>{
+    const ns=[...new Set(trvParty(t).map(full))].sort((a,b)=>(b.toLowerCase()===me)-(a.toLowerCase()===me)||a.localeCompare(b));
+    const key=ns.map(n=>n.toLowerCase()).join('|');
+    if(!by.has(key)) by.set(key,{key, names:ns, me:ns.some(n=>n.toLowerCase()===me), trips:[]});
+    by.get(key).trips.push(t); });
+  const list=[...by.values()], firsts=g=>g.names.map(n=>n.split(/\s+/)[0]);
+  list.forEach(g=>{ g.said=lkAnd(firsts(g)); });
+  // Two different Sams: say which.
+  list.forEach(g=>{ if(list.some(x=>x!==g&&x.said===g.said)) g.full=true; });
+  list.forEach(g=>{ if(g.full) g.said=lkAnd(g.names); g.said+='’s'; });
+  return list.sort((a,b)=>(b.me-a.me)||(a.me?a.names.length-b.names.length:0)||a.said.localeCompare(b.said));
+}
+// Whose are folded away, on this phone: 't:' in the list of trips, 's:' in
+// Places we've stayed.
+const trvShutKey = () => 'trvShut:'+ME.id;
+function trvShut(){ try{ const l=JSON.parse(localStorage.getItem(trvShutKey())||'[]'); return new Set(Array.isArray(l)?l:[]); }catch(e){ return new Set(); } }
+function trvGrouped(groups,rowsOf,where){
+  const shut=trvShut();
+  return groups.map(g=>{ const rows=rowsOf(g); if(!rows.length) return ''; const k=where+':'+g.key, off=shut.has(k);
+    return `<button type="button" class="trvgrp" data-trvgrp="${esc(k)}" aria-expanded="${!off}"><i aria-hidden="true">${off?'&#9656;':'&#9662;'}</i>${esc(g.said)}<span>${rows.length}${off?' &middot; hidden':''}</span></button>${off?'':rows.join('')}`; }).join('');
+}
+function trvGrpWire(box,again){ box.querySelectorAll('[data-trvgrp]').forEach(b=>b.onclick=()=>{
+  const l=trvShut(), k=b.dataset.trvgrp; l.has(k)?l.delete(k):l.add(k);
+  try{ localStorage.setItem(trvShutKey(),JSON.stringify([...l])); }catch(e){}
+  again(); }); }
+
+/* ---------- Who can look at your trips (ML554) ---------- */
+const TRV_EYE='Everyone who signs in can see where, when, who went and your stars. Not the booking references, seats, costs, notes, phone numbers or documents, and they can&rsquo;t change anything.';
+async function trvEveryone(ids,on){
+  const {error}=await sb.from('trips').update({everyone:on}).in('id',ids);
+  if(error){ console.error(error); toast(/PGRST204|42703|schema cache|does not exist/i.test(String(error.code||'')+' '+String(error.message||''))
+    ?'This needs the step 85 file run in Supabase first':'Could not change who can see it'); return false; }
+  TRV_TRIPS.forEach(t=>{ if(ids.includes(t.id)) t.everyone=on; }); return true;
+}
+function trvEyeHtml(){
+  const mine=TRV_TRIPS.filter(t=>t.owner_id===ME.id), open=mine.filter(t=>t.everyone).length; if(!TRV_85||!mine.length) return '';
+  const edge='style="border:1.5px solid var(--rule)"';
+  return `<details class="card logsec" id="trvEye"><summary>Who can see your trips</summary><div class="field"><dd style="font-size:15px">${
+    open===mine.length?'The others can look at all your trips.':open?'The others can look at '+open+' of your '+mine.length+' trips.':'Your trips are hidden from the others.'}
+    <span style="color:var(--muted)">${TRV_EYE} Each trip has its own tick, at the bottom of its page.</span></dd></div>
+    <div class="setadd lkbtns">${open<mine.length?`<button class="btn" id="trvEyeOn" ${edge}>Show all my trips</button>`:''}${open?`<button class="btn" id="trvEyeOff" ${edge}>Hide all my trips</button>`:''}</div></details>`;
+}
+function trvEyeWire(){
+  [['trvEyeOn',true],['trvEyeOff',false]].forEach(([id,on])=>{ if($(id)) $(id).onclick=async()=>{
+    const ids=TRV_TRIPS.filter(t=>t.owner_id===ME.id&&!!t.everyone!==on).map(t=>t.id);
+    if(on&&!confirm('Let everyone who signs in look at all your trips? They see where, when, who went and your stars, not the bookings, costs, notes or documents.')) return;
+    if(!await trvEveryone(ids,on)) return;
+    renderTravel(); if($('trvEye')) $('trvEye').open=true; toast(on?'The others can look at your trips':'Your trips are hidden'); }; });
+}
 function trvWhoHtml(t){
   const mine=t.owner_id===ME.id, list=arr(t.who).filter(x=>x&&x.name);
   if(!mine&&!list.length) return '';
-  return `<p class="dsec">Who is going</p><div class="card" id="trvWhoBox"><div class="field"><dd class="trvwho">${list.map((x,i)=>{
+  const my=trvParty({owner_id:ME.id})[0].toLowerCase(), in_=list.some(x=>String(x.name).trim().toLowerCase()===my||(MY_PROFILE&&MY_PROFILE.my_contact_id&&Number(x.id)===MY_PROFILE.my_contact_id));
+  return `<p class="dsec">${trvPast(t.id)?'Who went':'Who is going'}</p><div class="card" id="trvWhoBox"><div class="field"><dd class="trvwho">${list.map((x,i)=>{
       const w=trvWash(x.name);
       return `<span class="trvforn${mine?'':' plain'}" style="background:${w[0]};color:${w[1]}">${esc(x.name)}${
         mine?`<button type="button" data-trvwhox="${i}" aria-label="Take ${esc(x.name)} off">&times;</button>`:''}</span>`; }).join('')
-      ||'<span style="color:var(--muted);font-size:15px">Nobody chosen yet. Their name then shows in the Daily Log, on the Calendar and in the notifications.</span>'}</dd></div>
-    ${mine?'<div class="setadd"><button class="btn" id="trvWhoAdd" style="border:1.5px solid var(--rule)">+ Add someone from Contacts</button></div>':''}</div>`;
+      ||'<span style="color:var(--muted);font-size:15px">Nobody chosen, so it is listed as '+(mine?'yours':'theirs')+' alone. Add who travelled, and yourself, to list it under all your names. Their name also shows in the Daily Log, on the Calendar and in the notifications.</span>'}</dd></div>
+    ${mine?`<div class="setadd lkbtns"><button class="btn" id="trvWhoAdd" style="border:1.5px solid var(--rule)">+ Add someone from Contacts</button>${
+      in_?'':'<button class="btn" id="trvWhoMe" style="border:1.5px solid var(--rule);flex:0 0 auto">+ Me</button>'}</div>`:''}</div>`;
 }
 const trv84 = (e,other) => /PGRST204|42703|schema cache|does not exist/i.test(String((e&&e.code)||'')+' '+String((e&&e.message)||''))
   ?'This needs the step 84 file run in Supabase first':other;
@@ -17822,6 +18008,8 @@ function trvWhoWire(t){
   const box=$('trvWhoBox'); if(!box) return;
   const list=arr(t.who).filter(x=>x&&x.name);
   box.querySelectorAll('[data-trvwhox]').forEach(b=>b.onclick=()=>trvWhoSave(t,list.filter((_,i)=>i!==Number(b.dataset.trvwhox))));
+  if($('trvWhoMe')) $('trvWhoMe').onclick=()=>{ const c=personContact(MY_PROFILE||{id:ME.id});
+    trvWhoSave(t,[{id:c?c.id:null, name:trvParty({owner_id:ME.id})[0]}].concat(list)); };
   if($('trvWhoAdd')) $('trvWhoAdd').onclick=async()=>{
     const id=await pickContact('Who is going?', null, false);
     const c=typeof id==='number'&&CONTACTS.find(x=>x.id===id); if(!c) return;
@@ -17963,7 +18151,7 @@ function trvRow(t){
   const icons=[...new Set([...ls.map(l=>trvHow(l.how)[1]),...(ss.length?['🛏️']:[])])].join(' ');
   const bits=[esc(trvDates(t.id)), ls.length?ls.length+' '+(ls.length===1?'journey':'journeys'):ss.length||np?'':'No journeys yet',
     ss.length?ss.length+' '+(ss.length===1?'place to stay':'places to stay'):'', np?trvPlansSaid(np):'',
-    mine?(shared?'shared':''):esc(whoWrote(t.owner_id))+'’s'].filter(Boolean);
+    mine?(shared?'shared':''):t.look?'':esc(whoWrote(t.owner_id))+'’s', mine&&TRV_85&&!t.everyone&&!shared?'hidden':''].filter(Boolean);
   return `<div class="item chkrow" data-trvopen="${t.id}" role="button" tabindex="0"${trvForWash(trvPeople(t.id))}>
     <div class="mid"><span class="t">${esc(t.name)}${trvForSaid(trvPeople(t.id))}${icons?` <span class="trvicons">${icons}</span>`:''}</span>
       <span class="w">${bits.join(' &middot; ')}</span></div>
@@ -17972,20 +18160,25 @@ function trvRow(t){
 function renderTravel(){
   const body=$('trvBody'); if(!body) return;
   if(TRV_WHY){ body.innerHTML=trvWhyHtml(); return; }
-  if(!TRV_TRIPS.length){
+  const list=TRV_TRIPS.concat(TRV_OPEN.trips);
+  if(!list.length){
     body.innerHTML=`<div class="card"><div class="field"><dd>No trips yet. Tap the round
       <strong>+</strong> to plan one, or to write down one you have been on.</dd></div></div>`;
     return;
   }
   const first=id=>{ const s=trvSpan(id); return s?s.from:Infinity; };
-  const soon=TRV_TRIPS.filter(t=>!trvPast(t.id)).sort((a,b)=>(first(a.id)-first(b.id))||b.id-a.id);
-  const past=TRV_TRIPS.filter(t=>trvPast(t.id)).sort((a,b)=>trvSpan(b.id).to-trvSpan(a.id).to);
+  const soon=list.filter(t=>!trvPast(t.id)).sort((a,b)=>(first(a.id)-first(b.id))||b.id-a.id);
+  const past=list.filter(t=>trvPast(t.id)).sort((a,b)=>trvSpan(b.id).to-trvSpan(a.id).to);
+  // Under whose they are, once there is more than one lot of people. Coming up
+  // starts with whoever is off soonest.
+  const gs=trvGroups(list), offAt=(g,ts)=>{ const i=ts.findIndex(t=>g.trips.includes(t)); return i<0?1e9:i; };
+  const rowsFor=(ts,next)=>gs.length<2?ts.map(trvRow).join(''):trvGrouped(next?gs.slice().sort((a,b)=>offAt(a,ts)-offAt(b,ts)):gs,g=>ts.filter(t=>g.trips.includes(t)).map(trvRow),'t');
   body.innerHTML=`<p class="dsec">Coming up <span class="lcount">${soon.length}</span></p>
-    <div class="card rtlist" id="trvSoon">${soon.length?soon.map(trvRow).join('')
+    <div class="card rtlist" id="trvSoon">${soon.length?rowsFor(soon,true)
       :'<div class="field"><dd>Nothing coming up. Tap the round <strong>+</strong> to plan a trip.</dd></div>'}</div>
     ${past.length?`<p class="dsec">Past <span class="lcount">${past.length}</span></p>
-      <div class="card rtlist" id="trvPast">${past.map(trvRow).join('')}</div>`:''}
-    ${trvStayedHtml()}
+      <div class="card rtlist" id="trvPast">${rowsFor(past)}</div>`:''}
+    ${trvStayedHtml()}${trvEyeHtml()}
     ${TRV_LEGS.some(trvHasMap)||[...TRV_STAYS,...TRV_PLANS].some(trvStayOnMap)?`<details class="card logsec" id="trvAllMap"><summary>All your journeys on a map</summary>
       <div class="trvmap" id="trvMapAll"></div><p class="coords">${TRV_MAP_SAYS}</p><a class="trvmapgo" id="trvMapAllGo" target="_blank" rel="noopener" hidden>Open this map in ${mapsName()}</a></details>`:''}`;
   body.querySelectorAll('[data-trvopen]').forEach(b=>{
@@ -17994,7 +18187,8 @@ function renderTravel(){
   });
   const all=$('trvAllMap');
   if(all) all.ontoggle=()=>{ trvKillMaps(); if(all.open) trvMapSafe('trvMapAll',TRV_LEGS,TRV_STAYS,TRV_PLANS); };
-  trvStayedWire();
+  trvStayedWire(); trvEyeWire();
+  ['trvSoon','trvPast'].forEach(id=>{ if($(id)) trvGrpWire($(id),()=>{ const y=body.scrollTop; renderTravel(); body.scrollTop=y; }); });
 }
 
 function trvOpen(id){
@@ -18036,7 +18230,7 @@ function trvLegRow(l){
 function renderTrvTrip(){
   const body=$('trvTripBody'); if(!body) return;
   if(TRV_WHY){ body.innerHTML=trvWhyHtml(); return; }
-  const t=TRV_TRIPS.find(x=>x.id===TRV_CUR);
+  const t=trvTrip(TRV_CUR);
   if(!t){ if(!$('trvTrip').classList.contains('hidden')){ trvBack(); toast('That trip has gone'); } return; }
   const mine=t.owner_id===ME.id, ls=trvLegsOf(t.id), ss=trvStaysOf(t.id), ps=trvPlansOf(t.id), dates=trvDates(t.id);
   const cost=trvCost([...ls,...ss,...ps]), nights=trvNightsTotal(ss);
@@ -18059,12 +18253,13 @@ function renderTrvTrip(){
     nights?`<div class="field"><dt>Nights</dt><dd>${esc(nights)}</dd></div>`:''}${
     cost?`<div class="field"><dt>Cost</dt><dd>${esc(cost)}${costBy.length>1?`<span class="trvcostby">${
       esc(trvCap(costBy.map(x=>x.join(' ')).join(' · ')))}</span>`:''}</dd></div>`:''}</div>`;
-  html+=`<div id="trvFilesBox">${trvFilesHtml(t)}</div>`;
+  if(!t.look) html+=`<div id="trvFilesBox">${trvFilesHtml(t)}</div>`;
   if(mine){
     const shared=TRV_SHARES.filter(x=>x.trip_id===t.id).map(x=>x.user_id);
-    html+=`<details class="card logsec"><summary>Who can see this trip</summary>
+    html+=`<details class="card logsec" id="trvSeen"><summary>Who can see this trip</summary>
+      ${TRV_85?`<label class="trveye"><input type="checkbox" id="trvAll"${t.everyone?' checked':''}><span><b>Everyone can look at it</b><small>${TRV_EYE} Untick it to hide the trip.</small></span></label>`:''}
       <div class="field"><dd style="color:var(--muted);font-size:15px">
-        Only you and the people you tick. They can add journeys, places to stay and things to do
+        The people you tick here see all of it. They can add journeys, places to stay and things to do
         and change them, and what is in your Calendar from the trip is in theirs too.</dd></div>
       ${USERS.length?`<div class="setadd"><div class="checks ppl">
         ${USERS.map(u=>`<label><input type="checkbox" data-trvshare="${u.id}"
@@ -18072,11 +18267,23 @@ function renderTrvTrip(){
         </div></div>`
         :'<div class="field"><dd>Nobody else has an account yet.</dd></div>'}
       <div class="setadd"><button class="btn danger" id="trvDelTrip">Delete this trip</button></div></details>`;
+  }else if(t.look){
+    html+=`<div class="card"><div class="field"><dd style="color:var(--muted);font-size:15px">
+      ${esc(trvCap(whoWrote(t.owner_id)))} made this trip and lets everyone look at it. Only they can change it.</dd></div></div>`;
   }else{
     html+=`<div class="card"><div class="field"><dd style="color:var(--muted);font-size:15px">
       ${esc(whoWrote(t.owner_id))} shared this trip with you. You can add journeys, places to stay and things to do, and change them.</dd></div></div>`;
   }
   body.innerHTML=html;
+  if(t.look){          // only to look at: nothing to tap but the map
+    body.querySelectorAll('.setadd,.chkchev,.trvcomp,.tick').forEach(x=>x.remove());
+    body.querySelectorAll('[data-trvleg],[data-trvstay],[data-trvdleg],[data-trvdstay],[data-trvplan]').forEach(x=>{
+      ['role','tabindex','data-trvleg','data-trvstay','data-trvdleg','data-trvdstay','data-trvplan'].forEach(a=>x.removeAttribute(a)); x.style.cursor='default'; });
+    trvKillMaps(); if($('trvMap')) trvMapSafe('trvMap',ls,ss,ps);
+    return;
+  }
+  if($('trvAll')) $('trvAll').onchange=async()=>{ const x=$('trvAll'), on=x.checked; x.disabled=true;
+    if(!await trvEveryone([t.id],on)) x.checked=!on; else toast(on?'The others can look at it':'Hidden from the others'); x.disabled=false; };
   $('trvAddLeg').onclick=()=>trvLegForm(null);
   trvWhoWire(t);
   if($('trvAddStay')) $('trvAddStay').onclick=()=>trvStayForm(null);
@@ -18133,9 +18340,10 @@ async function trvRename(){
   t.name=n.trim(); renderTrvTrip();
 }
 async function trvNewTrip(){
-  const n=prompt('What shall we call this trip?\n\nFor example New Zealand at Christmas, or Scotland by train.','');
+  const n=prompt('What shall we call this trip?\n\nFor example New Zealand at Christmas, or Scotland by train.'
+    +(TRV_85?'\n\nThe others will be able to look at it. To hide it, untick Everyone can look at it at the bottom of its page.':''),'');
   if(n===null||!n.trim()) return;
-  const {data,error}=await sb.from('trips').insert({owner_id:ME.id, name:n.trim()}).select().single();
+  const {data,error}=await sb.from('trips').insert({owner_id:ME.id, name:n.trim(), ...(TRV_85?{everyone:true}:{})}).select().single();
   if(error||!data){ console.error(error);
     toast(trvMissing(error)?'Travel needs the step 78 file run in Supabase first':'Could not make the trip'); return; }
   if($('travel').classList.contains('hidden')){ showSheet('travel'); lockBackground(); }
@@ -18819,9 +19027,9 @@ const TRV_STAY_KINDS=[['hotel','🏨','Hotel'],['motel','🛏️','Motel'],['bnb
   ['campsite','⛺','Campsite'],['friends','🏠','Friends'],['boat','🛥️','Boat'],['other','🛏️','Other']];
 const TRV_STAY_COLOUR='#6B4E8C';
 const TRV_AGAIN={yes:'would go back', maybe:'might go back', no:'wouldn’t go back'};
-function trvStaysOf(id){ return TRV_STAYS.filter(s=>s.trip_id===id).sort(trvBy); }
+function trvStaysOf(id){ return TRV_STAYS.concat(TRV_OPEN.stays).filter(s=>s.trip_id===id).sort(trvBy); }
 function trvKind(k){ return TRV_STAY_KINDS.find(x=>x[0]===k)||TRV_STAY_KINDS[TRV_STAY_KINDS.length-1]; }
-function trvReviewsOf(id){ return TRV_REVIEWS.filter(r=>r.stay_id===id); }
+function trvReviewsOf(id){ return TRV_REVIEWS.concat(TRV_OPEN.reviews).filter(r=>r.stay_id===id); }
 function trvStayOnMap(s){ return s.lat!=null&&s.lng!=null; }
 const trvStayOver = s => { const t=s.ends_at||s.starts_at; return !!t&&new Date(t).getTime()<Date.now(); };
 // Whole days between two local dates ('YYYY-MM-DD...'), or null.
@@ -18847,7 +19055,7 @@ function trvReviewsSaid(id){
     .join('; ');
 }
 function trvStayRow(s,inList){
-  const k=trvKind(s.kind), t=inList?TRV_TRIPS.find(x=>x.id===s.trip_id):null;
+  const k=trvKind(s.kind), t=inList?trvTrip(s.trip_id):null;
   const when=[trvStayDates(s,inList), trvNightsSaid(trvNights(s)), t?t.name:''].filter(Boolean).join(' · ');
   const more=[s.room?'Room '+s.room:'', inList?'':(s.booking_ref?'Ref '+s.booking_ref:''),
     inList||s.cost==null||s.cost===''?'':trvMoney(s.cost,s.currency)+(s.paid===true?' · paid':s.paid===false?' · pay there':'')].filter(Boolean);
@@ -18885,13 +19093,16 @@ function trvNightsTotal(ss){
 let TRV_STAYED_Q='', TRV_STAYED_OPEN=false;
 function trvStayedList(){
   const now=Date.now(), k=s=>{ const t=trvT(s); return isFinite(t)?t:-8e15; };
-  return TRV_STAYS.filter(s=>!s.starts_at||new Date(s.starts_at).getTime()<=now).sort((a,b)=>k(b)-k(a)||b.id-a.id);
+  return TRV_STAYS.concat(TRV_OPEN.stays).filter(s=>!s.starts_at||new Date(s.starts_at).getTime()<=now).sort((a,b)=>k(b)-k(a)||b.id-a.id);
 }
 function trvStayedRows(all){
   const ws=TRV_STAYED_Q.toLowerCase().split(/\s+/).filter(Boolean);
-  const hay=s=>{ const t=TRV_TRIPS.find(x=>x.id===s.trip_id);
-    return [s.place,s.address,s.notes,t&&t.name,trvKind(s.kind)[2]].join(' ').toLowerCase(); };
+  const gs=trvGroups(TRV_TRIPS.concat(TRV_OPEN.trips).filter(t=>all.some(s=>s.trip_id===t.id)));
+  const hay=s=>{ const t=trvTrip(s.trip_id);
+    return [s.place,s.address,s.notes,t&&t.name,t?trvParty(t).join(' '):'',trvKind(s.kind)[2]].join(' ').toLowerCase(); };
   const ss=all.filter(s=>ws.every(w=>hay(s).includes(w)));
+  // Under whose stays they are, once there is more than one lot of people. A search opens them all.
+  if(ss.length&&gs.length>1&&!ws.length) return trvGrouped(gs,g=>ss.filter(s=>g.trips.some(t=>t.id===s.trip_id)).map(s=>trvStayRow(s,true)),'s');
   return ss.length?ss.map(s=>trvStayRow(s,true)).join(''):'<div class="field"><dd>None of them match that.</dd></div>';
 }
 function trvStayedHtml(){
@@ -18907,6 +19118,7 @@ function trvStayedWire(){
   box.ontoggle=()=>{ TRV_STAYED_OPEN=box.open; };
   const q=$('trvStayQ');
   if(q) q.oninput=()=>{ TRV_STAYED_Q=q.value; $('trvStayedList').innerHTML=trvStayedRows(trvStayedList()); trvStayedWire(); };
+  trvGrpWire(box,()=>{ $('trvStayedList').innerHTML=trvStayedRows(trvStayedList()); trvStayedWire(); });
   box.querySelectorAll('[data-trvstayed]').forEach(b=>{
     b.onclick=()=>trvGoStay(Number(b.dataset.trvstayed),true);
     b.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); b.click(); } };
@@ -18916,6 +19128,7 @@ function trvStayedWire(){
 // and the stay itself if asked.
 async function trvGoStay(id,form){
   if(!TRV_LOADED) await trvLoad();
+  const theirs=TRV_OPEN.stays.find(x=>x.id===id); if(theirs){ trvOpen(theirs.trip_id); return; }
   const s=TRV_STAYS.find(x=>x.id===id);
   if(!s||!TRV_TRIPS.some(t=>t.id===s.trip_id)){ toast('That stay has gone'); return; }
   trvOpen(s.trip_id);
@@ -19262,7 +19475,7 @@ function trvLogStayRow(s,day){
 const TRV_BOOKING=[['booked','Booked'],['tobook','To book'],['noneed','No need']];
 const TRV_PLAN_COLOUR='#E08A00';
 const trvPlanBy = (a,b) => ((a.day||'9999')+(a.from_time||'99')).localeCompare((b.day||'9999')+(b.from_time||'99'))||a.id-b.id;
-const trvPlansOf = id => TRV_PLANS.filter(p=>p.trip_id===id).sort(trvPlanBy);
+const trvPlansOf = id => TRV_PLANS.concat(TRV_OPEN.plans).filter(p=>p.trip_id===id).sort(trvPlanBy);
 const trvPlansSaid = n => n+(n===1?' thing to do':' things to do');
 const trvDayOf = k => String(k||'').slice(0,10);
 const trvTimeOf = k => String(k||'').length>10?String(k).slice(11,16):'';
@@ -20900,7 +21113,7 @@ async function lkReload(id){
 // Pounds, your turn, in a game with others (on your own, nobody is waiting).
 // In Cargo and Backgammon, your turn.
 function lkWaitingCount(){
-  return GAMES.filter(g=>g.status==='playing'&&lkMe(g.id)&&(pdIs(g)
+  return GAMES.filter(g=>g.status==='playing'&&lkMe(g.id)&&!fcIs(g)&&(pdIs(g)
     ?lkRoller(g)===ME.id&&lkPlayers(g.id).length>1
     :cgIs(g)||bgIs(g)?lkRoller(g)===ME.id
     :!lkDoneThisRoll(g,lkMe(g.id)))).length;
@@ -20925,6 +21138,7 @@ function lkGameLine(g){
   if(pdIs(g)) return pdGameLine(g);
   if(cgIs(g)) return cgGameLine(g);
   if(bgIs(g)) return bgGameLine(g);
+  if(fcIs(g)) return fcGameLine(g);
   const ps=lkPlayers(g.id), me=lkMe(g.id); if(!me) return '';
   const others=lkAnd(ps.filter(p=>p.user_id!==ME.id).map(p=>gmNm(p.user_id)));
   let sub;
@@ -20972,13 +21186,13 @@ function pdGameLine(g){
    all the same. A match not finished is picked out with a gold dot, open,
    with Next game; a finished one opens with a tap. Pounds on your own is
    listed as before. */
-const GM_OF=[3,5,7];
+const GM_OF=[3,5,7], GM_OF_BG=[3,5,7,11];     // Backgammon's are to so many points
 const gmNeed = of => Math.floor(of/2)+1;
 const GM_OPEN=new Map();
 // The match a game says it is in (step 69), or null.
 function gmTagOf(g){
   const m=g&&g.match, of=m&&Number(m.of);
-  return GM_OF.includes(of)?{of, first:Number(m.first)||Number(g.id)}:null;
+  return (bgIs(g)?GM_OF_BG:GM_OF).includes(of)?{of, first:Number(m.first)||Number(g.id)}:null;
 }
 const gmWhen = g => new Date(g.ended_at||g.updated_at||g.created_at).getTime();
 const gmDay = t => new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
@@ -20990,20 +21204,21 @@ function gmSpan(t0,t1){
   return (a.getMonth()===z.getMonth()?String(a.getDate()):A)+' to '+Z;
 }
 function gmWinner(g){
+  if(fcIs(g)){ const r=fcResults(g); return r.done&&r.tops.length===1?r.tops[0].id:null; }
   const r=pdIs(g)?pdResults(g):cgIs(g)?cgResults(g):bgIs(g)?bgResults(g):lkResults(g), tops=r.list.filter(x=>x.total===r.best);
   return r.list.length>1&&tops.length===1?tops[0].id:null;
 }
 const gmKey = g => lkPlayers(g.id).map(p=>p.user_id).sort().join(',');
 // Which game: 'lockkeeper' (Loxx), 'pounds', 'cargo' or 'backgammon'. gmK takes what the
 // older code passes (pd: true for Pounds, false for Loxx) or a kind.
-const gmKind = g => g&&['pounds','cargo','backgammon'].includes(g.kind)?g.kind:'lockkeeper';
-const gmK = k => k===true?'pounds':['pounds','cargo','backgammon'].includes(k)?k:'lockkeeper';
-const gmCurOf = k => k==='pounds'?PD_CUR:k==='cargo'?CG_CUR:k==='backgammon'?BG_CUR:LK_CUR;
+const gmKind = g => g&&['pounds','cargo','backgammon','fivecrowns'].includes(g.kind)?g.kind:'lockkeeper';
+const gmK = k => k===true?'pounds':['pounds','cargo','backgammon','fivecrowns'].includes(k)?k:'lockkeeper';
+const gmCurOf = k => k==='pounds'?PD_CUR:k==='cargo'?CG_CUR:k==='backgammon'?BG_CUR:k==='fivecrowns'?FC_CUR:LK_CUR;
 // Open a game of any kind, putting away whichever game is on screen.
 function gmOpenGame(id){
   const k=gmKind(lkGame(id));
-  if(LK_CUR!=null) lkShut(); if(PD_CUR!=null) pdShut(); if(CG_CUR!=null) cgShut(); if(BG_CUR!=null) bgShut();
-  if(k==='pounds') pdOpen(id); else if(k==='cargo') cgOpen(id); else if(k==='backgammon') bgOpen(id); else lkOpen(id);
+  if(LK_CUR!=null) lkShut(); if(PD_CUR!=null) pdShut(); if(CG_CUR!=null) cgShut(); if(BG_CUR!=null) bgShut(); if(FC_CUR!=null) fcShut();
+  if(k==='fivecrowns') fcOpen(id); else if(k==='pounds') pdOpen(id); else if(k==='cargo') cgOpen(id); else if(k==='backgammon') bgOpen(id); else lkOpen(id);
 }
 // Every match of Loxx (pd false), of Pounds with others (pd true) or of
 // Cargo (pd 'cargo') or of Backgammon (pd 'backgammon': a match to so many
@@ -21011,6 +21226,7 @@ function gmOpenGame(id){
 // games (in order), wins, won (who, or null), live (a game going on in
 // it), and after: how it stood after each game.
 function gmMatches(pd){
+  if(gmK(pd)==='fivecrowns') return [];     // each game stands on its own
   const kind=gmK(pd), mine=GAMES.filter(g=>lkMe(g.id)&&gmKind(g)===kind&&lkPlayers(g.id).length>1);
   const by=new Map(), out=[];
   const start=(id,of,key)=>{ const m={id:Number(id), of, need:kind==='backgammon'?of:gmNeed(of), kind, key, ids:key.split(','),
@@ -21139,7 +21355,7 @@ async function gmPickMatch(players,pd){
       <p class="coords" style="margin:0 0 10px">A game won is worth 1 point, a gammon 2 and a backgammon 3,
         times the doubling cube.</p>`:`<p class="dsec" style="padding-top:0">How many games?</p>
       <p class="coords" style="margin:0 0 10px">The first to win most of them wins the match. A draw counts for nobody.</p>`}
-      ${GM_OF.map(n=>`<button class="pplrow" data-gmof="${n}"><span class="pplwho"><b>${bg?'Match to '+n+' points':'Best of '+n}</b>
+      ${(bg?GM_OF_BG:GM_OF).map(n=>`<button class="pplrow" data-gmof="${n}"><span class="pplwho"><b>${bg?'Match to '+n+' points':'Best of '+n}</b>
         <small>${bg?'The first to '+n+' points':'The first to win '+gmNeed(n)+' games'}</small></span><span aria-hidden="true">&rsaquo;</span></button>`).join('')}
       <div class="pfoot" style="margin-top:8px"><button id="gmpCancel">Cancel</button></div></div>`;
     gmPopHost().appendChild(box);
@@ -21203,6 +21419,13 @@ function renderGames(){
       <div class="setadd lkbtns bgbtnrow"><button class="btn primary" id="bgVsApp">Against the app</button>
         <button class="btn" id="bgNew" ${how}>With someone</button>
         <button class="btn" id="bgHow" ${how}>How to play</button>${res('bg')}</div></div>
+    <div class="card lkintro">
+      <div class="lkhead"><span class="lklogo fclogo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 13l8 8 7-13 7 13 8-8-4 19H9z" fill="none"
+        stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M11 36h18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
+        <div><h2>Five Crowns</h2><p>The score sheet for the card game: real cards on the table, and
+        everyone&rsquo;s scores in here. For 2 to 7 players, with or without a sign-in.</p></div></div>
+      <div class="setadd lkbtns gmbtns"><button class="btn primary" id="fcNew">New game</button>
+        <button class="btn" id="fcHow" ${how}>How to score</button>${res('fc')}</div></div>
     ${GAMES_FAILED?`<div class="card"><div class="field"><dd style="color:var(--red)">Could not
       fetch the games just now. Nothing is lost: try the refresh button.</dd></div></div>`:''}
     ${going.length||appLine||between.length?`<p class="dsec">Going on</p><div class="card">${appLine}${going.map(gmGoingLine).join('')}${between.map(gmMatchHtml).join('')}</div>`:''}
@@ -21217,7 +21440,9 @@ function renderGames(){
   $('bgVsApp').onclick=()=>bgAppStart();
   $('bgNew').onclick=()=>bgNewGame();
   $('bgHow').onclick=()=>openHelp('backgammon');
-  [['lk','lockkeeper'],['pd','pounds'],['cg','cargo'],['bg','backgammon']].forEach(([k,kind])=>{ $(k+'Res').onclick=()=>gmOpenRes(kind); });
+  $('fcNew').onclick=()=>fcNewGame();
+  $('fcHow').onclick=()=>openHelp('fivecrowns');
+  [['lk','lockkeeper'],['pd','pounds'],['cg','cargo'],['bg','backgammon'],['fc','fivecrowns']].forEach(([k,kind])=>{ $(k+'Res').onclick=()=>gmOpenRes(kind); });
   if($('bgAppGo')) $('bgAppGo').onclick=()=>bgOpen(BG_APP);
   gmWireList(b, ()=>{ const y=b.scrollTop; renderGames(); b.scrollTop=y; });
   gmResPaint();
@@ -21226,7 +21451,7 @@ function renderGames(){
 // Next game carries one on. On Games and on Results.
 function gmWireList(b, again){
   b.querySelectorAll('[data-lkgame]').forEach(x=>x.onclick=()=>{
-    const id=Number(x.dataset.lkgame), g=lkGame(id); if(pdIs(g)) pdOpen(id); else if(cgIs(g)) cgOpen(id); else if(bgIs(g)) bgOpen(id); else lkOpen(id); });
+    const id=Number(x.dataset.lkgame), g=lkGame(id); if(pdIs(g)) pdOpen(id); else if(cgIs(g)) cgOpen(id); else if(bgIs(g)) bgOpen(id); else if(fcIs(g)) fcOpen(id); else lkOpen(id); });
   b.querySelectorAll('[data-gmmatch]').forEach(x=>x.onclick=()=>{
     GM_OPEN.set(x.dataset.gmmatch, x.getAttribute('aria-expanded')!=='true'); again(); });
   b.querySelectorAll('[data-gmnext]').forEach(x=>x.onclick=()=>gmNext(Number(x.dataset.gmnext), x.dataset.kind));
@@ -21242,7 +21467,7 @@ const GM_APP_LINK=START_LINK.replace(/start\.html$/,'');
 // Who a game is waiting for, other than you. Loxx: whoever is to roll the
 // phone's dice, or once you have tapped Done, whoever has not.
 function gmWaitingOn(g){
-  if(!g||g.status!=='playing') return [];
+  if(!g||g.status!=='playing'||fcIs(g)) return [];     // Five Crowns waits for nobody in particular
   const me=lkMe(g.id); if(!me) return [];
   const ps=lkPlayers(g.id), r=lkRoller(g);
   if(gmKind(g)==='lockkeeper'){
@@ -21385,7 +21610,7 @@ function gmBell(g){
 // Only while the app is on screen: a phone in a pocket still gets the
 // notification. Before step 77 the database says no, which changes nothing.
 function gmTold(g){
-  if(!g||document.hidden||!g.turn_no) return;
+  if(!g||document.hidden||!g.turn_no||fcIs(g)) return;
   const k=g.id+'@'+g.turn_no; if(GM_TOLD.has(k)) return; GM_TOLD.add(k);
   try{ Promise.resolve(sb.rpc('game_turn_seen',{g:Number(g.id), t:Number(g.turn_no)})).catch(()=>{}); }catch(e){}
 }
@@ -21423,7 +21648,7 @@ async function gmTurnLook(){
     if(p.error||!Array.isArray(p.data)) return;
     ps=p.data;
   }
-  const mine=g.data.filter(x=>{ const here=ps.filter(y=>Number(y.game_id)===Number(x.id));
+  const mine=g.data.filter(x=>{ if(fcIs(x)) return false; const here=ps.filter(y=>Number(y.game_id)===Number(x.id));
     return here.length>1&&here.some(y=>y.user_id===ME.id&&Number(y.seat)===Number(x.turn)); });
   mine.forEach(gmTold);        // on screen in front of you: no notification for these
   const first=!GM_TURN_SEEN; if(first) GM_TURN_SEEN=new Set();
@@ -21450,8 +21675,8 @@ setInterval(()=>{ gmTurnLook().catch(()=>{}); },20*1000);
    Backgammon's score against the app. Select games to delete ticks
    finished games and deletes them, for everyone who played them: since
    step 75 anyone who played a game can, not only whoever started it. */
-const GM_KINDS=['lockkeeper','pounds','cargo','backgammon'];
-const GM_NAMES={lockkeeper:'Loxx', pounds:'Pounds', cargo:'Cargo', backgammon:'Backgammon'};
+const GM_KINDS=['lockkeeper','pounds','cargo','backgammon','fivecrowns'];
+const GM_NAMES={lockkeeper:'Loxx', pounds:'Pounds', cargo:'Cargo', backgammon:'Backgammon', fivecrowns:'Five Crowns'};
 let GM_RES=null, GM_SEL=null;     // whose Results are open; the games ticked to delete (a Set), or null
 const gmDone = kind => GAMES.filter(g=>lkMe(g.id)&&gmKind(g)===kind&&g.status!=='playing')
   .sort((a,b)=>gmWhen(b)-gmWhen(a)||Number(b.id)-Number(a.id));
@@ -21503,11 +21728,12 @@ function gmResPaint(){
   let h='';
   const edge='style="border:1.5px solid var(--rule)"';
   if(tally) h+=`<p class="dsec">Against the app</p><div class="card"><div class="setadd"><p style="margin:0">${esc(tally)}</p></div>
-    <div class="bgrecbox">${bgRecHtml('App',bgAppRec())}</div>
-    <div class="setadd"><button class="btn" id="bgAppReset" ${edge}>Reset against the app</button></div></div>${bgHistHtml()}`;
+    <div class="bgrecbox"><button class="btn" id="bgAppReset">Reset this table</button>${bgRecHtml('App',bgAppRec())}${bgAppMatchTable()}</div></div>${bgAppMatchesHtml()}${bgHistHtml()}`;
   if(kind==='backgammon') [...new Set(done.filter(g=>bgBoard(g).win).map(gmKey))].forEach(key=>{
     const uid=key.split(',').find(u=>u!==ME.id);
-    h+=`<p class="dsec">All games with ${esc(lkWho(uid))}</p><div class="card"><div class="bgrecbox">${bgRecHtml(lkWho(uid).split(/\s+/)[0],bgPairRec(key))}</div></div>`; });
+    h+=`<p class="dsec">All games with ${esc(lkWho(uid))}</p><div class="card"><div class="bgrecbox"><button class="btn" data-bgpairreset="${esc(key)}">Reset this table</button>${
+      bgRecHtml(lkWho(uid).split(/\s+/)[0],bgPairRec(key))}</div></div>`; });
+  if(kind==='fivecrowns') h+=fcResHtml(done);
   if(list.length) h+=`<p class="dsec">${kind==='backgammon'?'With someone':'Matches'}</p><div class="card">${list.map(gmMatchHtml).join('')}</div>`;
   if(solo.length) h+=`<p class="dsec">On your own</p><div class="card">${solo.map(lkGameLine).join('')}</div>`;
   if(done.length) h+=`<div class="setadd lkbtns gmbtns"><button class="btn" id="gmSelect" ${edge}>Select games to delete</button>
@@ -21519,8 +21745,12 @@ function gmResPaint(){
   gmWireList(b, ()=>{ const y=b.scrollTop; gmResPaint(); b.scrollTop=y; });
   if($('gmSelect')) $('gmSelect').onclick=()=>{ GM_SEL=new Set(); gmResPaint(); };
   // Every finished game of this kind (ML547), after the same question as ticking them all.
-  if($('gmReset')) $('gmReset').onclick=async()=>{ GM_SEL=new Set(gmDone(kind).map(g=>Number(g.id)));
-    await gmDelete(); if(GM_SEL){ GM_SEL=null; gmResPaint(); } };
+  // A match with a game going on is left alone, so it can be played out.
+  const wipe=async list=>{ const ids=list.filter(g=>{ const m=gmTagOf(g)&&gmMatchOf(g); return !(m&&m.live); }).map(g=>Number(g.id));
+    if(!ids.length){ toast('Finish or stop the game going on first'); return; }
+    GM_SEL=new Set(ids); await gmDelete(); if(GM_SEL){ GM_SEL=null; gmResPaint(); } };
+  if($('gmReset')) $('gmReset').onclick=()=>wipe(gmDone(kind));
+  b.querySelectorAll('[data-bgpairreset]').forEach(x=>x.onclick=()=>wipe(gmDone(kind).filter(g=>gmKey(g)===x.dataset.bgpairreset)));
   if($('bgAppReset')) $('bgAppReset').onclick=bgAppReset;
 }
 async function gmDelete(){
@@ -21609,14 +21839,14 @@ function lkSameGame(players,kind){
 // 'open' that game, 'new' to start another anyway, or null.
 function lkAlready(g){
   return new Promise(resolve=>{
-    const others=lkAnd(lkPlayers(g.id).filter(p=>p.user_id!==ME.id).map(p=>lkWho(p.user_id)));
+    const others=fcIs(g)?lkAnd(fcBoard(g).players.filter(p=>p.id!==ME.id).map(fcWho)):lkAnd(lkPlayers(g.id).filter(p=>p.user_id!==ME.id).map(p=>lkWho(p.user_id)));
     const by=g.created_by===ME.id?'you':lkWho(g.created_by);
     const on=new Date(g.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
     const box=document.createElement('div');
     box.className='daypick'; box.id='lkAlready';
     box.innerHTML=`<div class="inner">
       <p class="dsec" style="padding-top:0">Already playing</p>
-      <p style="margin:0 0 10px">${others?`You already have ${pdIs(g)?'a game of Pounds':cgIs(g)?'a game of Cargo':bgIs(g)?'a game of Backgammon':'a game'} going with ${esc(others)},
+      <p style="margin:0 0 10px">${others?`You already have ${pdIs(g)?'a game of Pounds':cgIs(g)?'a game of Cargo':bgIs(g)?'a game of Backgammon':fcIs(g)?'a game of Five Crowns':'a game'} going with ${esc(others)},
         started by ${esc(by)} on ${esc(on)}. Only one of you needs to start a game:
         the others play it from Games &rsaquo; Going on.`:`You already have a game of Pounds going on
         your own, started on ${esc(on)}.`}</p>
@@ -23597,6 +23827,280 @@ $('cgHelp').onclick=()=>openHelp('cargo');
 
 
 /* ============================================================
+   Five Crowns (ML553, 30 Dec 2026)
+   ------------------------------------------------------------
+   The score sheet, from Barry's own Five Crowns app. Real cards on the
+   table; the scores in here, 11 rounds from Threes to Kings, lowest total
+   wins. Anyone playing puts in a round's scores and every player's phone
+   shows them. Players with a sign-in are on it as themselves; anyone else
+   is a name typed in. games.board (step 85): players, rounds (p: everyone's
+   points, o: who went out), place and notes. Half-typed scores are kept on
+   the phone until they are saved.
+   ============================================================ */
+const fcIs = g => !!g && g.kind==='fivecrowns';
+const FC_ROUNDS=['Threes','Fours','Fives','Sixes','Sevens','Eights','Nines','Tens','Jacks','Queens','Kings'];
+let FC_CUR=null, FC_SUB=null, FC_POLL=null, FC_SOON=null, FC_EDIT=null, FC_BUSY=false, FC_SHOWN='';
+function fcBoard(g){
+  const b=(g&&g.board)||{}, players=arr(b.players).filter(p=>p&&p.name).map(p=>({id:p.id||null, name:String(p.name)}));
+  const rounds=arr(b.rounds).filter(r=>r&&Array.isArray(r.p)).slice(0,11)
+    .map(r=>({p:players.map((_,i)=>Number(r.p[i])||0), o:Number(r.o)}));
+  return {players, rounds, place:String(b.place||''), notes:String(b.notes||'')};
+}
+const fcWho = p => p.id===ME.id?'You':p.id&&USERS.some(u=>u.id===p.id)?lkWho(p.id):p.name;
+const fcFirst = p => fcWho(p).trim().split(/\s+/)[0];
+const fcTint = p => p.id?gmTint(p.id,fcWho(p)):`<span class="gmnm">${esc(p.name)}</span>`;
+// Everyone's total, who has the lowest, and whether all 11 rounds are in.
+function fcResults(g){
+  const b=fcBoard(g), done=b.rounds.length===11;
+  const list=b.players.map((p,i)=>({id:p.id, who:fcWho(p), p, total:b.rounds.reduce((n,r)=>n+r.p[i],0), out:b.rounds.filter(r=>r.o===i).length}));
+  const best=list.length?Math.min(...list.map(x=>x.total)):0, tops=list.filter(x=>x.total===best);
+  const pts=n=>n+(n===1?' point':' points');
+  const line=!done?'Stopped after '+b.rounds.length+(b.rounds.length===1?' round':' rounds')
+    :tops.length>1?'A draw: '+lkAnd(tops.map(x=>x.who))+', '+pts(best)+' each':(tops[0].id===ME.id?'You won':tops[0].who+' won')+' with '+pts(best);
+  return {b, list, best, done, tops, line};
+}
+function fcGameLine(g){
+  const r=fcResults(g), me=r.list.find(x=>x.id===ME.id); if(!me) return '';
+  const others=lkAnd(r.b.players.filter(p=>p.id!==ME.id).map(fcTint)), n=r.b.rounds.length;
+  const sub=g.status==='playing'?'<b>'+FC_ROUNDS[Math.min(n,10)]+'</b> · round '+Math.min(n+1,11)+' of 11'+(r.b.place?' · '+esc(r.b.place):'')
+    :esc([r.line, gmDay(g.ended_at||g.created_at), r.b.place].filter(Boolean).join(' · '));
+  return `<button class="pplrow lkgrow" data-lkgame="${esc(g.id)}" data-crowns="1">
+    <span class="pplwho"><b>Five Crowns with ${others}</b><small>${sub}</small></span>
+    <span class="lkpts">${me.total}</span><span aria-hidden="true">&rsaquo;</span></button>`;
+}
+// Everyone's record over the games finished: each person by their sign-in,
+// or by the name typed in.
+function fcRecord(){
+  const by=new Map();
+  gmDone('fivecrowns').forEach(g=>{ const r=fcResults(g); if(!r.done) return;
+    r.list.forEach(x=>{ const k=x.id||'n:'+x.p.name.trim().toLowerCase();
+      if(!by.has(k)) by.set(k,{who:x.who, me:x.id===ME.id, n:0, won:0, sum:0, best:Infinity, out:0});
+      const y=by.get(k); y.n++; y.sum+=x.total; y.out+=x.out; y.best=Math.min(y.best,x.total);
+      if(r.tops.length===1&&r.tops[0]===x) y.won++; }); });
+  return [...by.values()].sort((a,b)=>b.me-a.me||b.won-a.won||a.sum/a.n-b.sum/b.n);
+}
+function fcResHtml(done){
+  const rec=fcRecord();
+  return (rec.length?`<p class="dsec">Everyone&rsquo;s record</p><div class="card"><div class="bgrecbox"><table class="bgrec" id="fcRec"><thead><tr><th></th>
+      <th scope="col">Played</th><th scope="col">Won</th><th scope="col">Average</th><th scope="col">Lowest</th><th scope="col">Went out</th></tr></thead><tbody>${
+      rec.map(x=>`<tr><th scope="row">${esc(x.who)}</th><td>${x.n}</td><td>${x.won}</td><td>${Math.round(x.sum/x.n)}</td><td>${x.best}</td><td>${x.out}</td></tr>`).join('')}</tbody></table>
+      <p class="bgrecnote">Games with all 11 rounds. Went out is rounds won. A draw is nobody&rsquo;s win.</p></div></div>`:'')
+    +(done.length?`<p class="dsec">Games</p><div class="card">${done.map(fcGameLine).join('')}</div>`:'');
+}
+
+/* ---------- starting one ---------- */
+// Everyone in the order they sit: the first deals Threes, then the deal goes
+// round. Anyone with a sign-in is a tap; anyone else is typed.
+const FC_NAMES='fcNames';
+function fcNames(){
+  const l=new Set(); try{ arr(JSON.parse(localStorage.getItem(FC_NAMES)||'[]')).forEach(x=>l.add(String(x))); }catch(e){}
+  GAMES.filter(fcIs).forEach(g=>fcBoard(g).players.forEach(p=>{ if(!p.id) l.add(p.name); }));
+  return [...l].sort((a,b)=>a.localeCompare(b));
+}
+function fcPick(was){
+  return new Promise(resolve=>{
+    let list=was&&was.length?was.slice():[{id:ME.id, name:personName(MY_PROFILE||USERS.find(u=>u.id===ME.id))}];
+    const box=document.createElement('div');
+    box.className='daypick pplbox'; box.id='fcWho';
+    box.innerHTML=`<div class="inner"><p class="dsec" style="padding-top:0">Five Crowns: who is playing?</p>
+      <p class="coords" style="margin:0 0 8px">2 to 7 players, in the order you sit. The first deals the first
+        round. Only one of you starts the game: it appears on the others&rsquo; phones.</p>
+      <div id="fcList"></div><p class="dsec">Add</p><div class="pickrow" id="fcUsers"></div>
+      <div class="fcname"><input id="fcName" list="fcNamesList" maxlength="60" autocomplete="off" placeholder="Someone without a sign-in"
+        aria-label="The name of someone without a sign-in"><datalist id="fcNamesList">${fcNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+        <button type="button" class="btn" id="fcNameAdd" style="border:1.5px solid var(--rule)">Add</button></div>
+      <label>Where (optional)<input id="fcPlace" maxlength="60" autocomplete="off"></label>
+      <div class="pfoot"><button id="fcwCancel">Cancel</button><button id="fcwGo" class="go">Start</button></div></div>`;
+    gmPopHost().appendChild(box);
+    const done=v=>{ box.remove(); resolve(v); }, q=s=>box.querySelector(s);
+    const paint=()=>{
+      q('#fcList').innerHTML=list.map((p,i)=>`<div class="fcp"><span class="fcn">${i+1}</span><b>${esc(fcWho(p))}</b>
+        ${i?`<button type="button" data-fcup="${i}" aria-label="Move ${esc(fcWho(p))} up">&uarr;</button>`:'<small>deals first</small>'}
+        ${p.id===ME.id?'':`<button type="button" data-fcx="${i}" aria-label="Take ${esc(fcWho(p))} off">&times;</button>`}</div>`).join('');
+      const left=USERS.filter(u=>u.id!==ME.id&&!list.some(p=>p.id===u.id));
+      q('#fcUsers').innerHTML=left.map(u=>`<button type="button" data-fcu="${esc(u.id)}">+ ${esc(personName(u))}</button>`).join('');
+      box.querySelectorAll('[data-fcup]').forEach(b=>b.onclick=()=>{ const i=Number(b.dataset.fcup); [list[i-1],list[i]]=[list[i],list[i-1]]; paint(); });
+      box.querySelectorAll('[data-fcx]').forEach(b=>b.onclick=()=>{ list.splice(Number(b.dataset.fcx),1); paint(); });
+      box.querySelectorAll('[data-fcu]').forEach(b=>b.onclick=()=>{ if(full()) return; const u=USERS.find(x=>x.id===b.dataset.fcu); list.push({id:u.id, name:personName(u)}); paint(); });
+    };
+    const full=()=>{ if(list.length<7) return false; toast('Five Crowns is for up to 7 players'); return true; };
+    const typed=()=>{ const n=q('#fcName').value.trim(); if(!n) return true; if(full()) return false;
+      if(list.some(p=>[p.name,fcWho(p)].some(x=>x.trim().toLowerCase()===n.toLowerCase()))){ toast(n+' is already playing'); return false; }
+      list.push({id:null, name:n}); q('#fcName').value=''; paint(); return true; };
+    q('#fcNameAdd').onclick=()=>{ typed(); };
+    q('#fcName').onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); typed(); } };
+    box.onclick=ev=>{ if(ev.target===box) done(null); };
+    q('#fcwCancel').onclick=()=>done(null);
+    q('#fcwGo').onclick=()=>{ if(!typed()) return;      // a name typed and not yet added counts
+      if(list.length<2){ toast('Add at least one more player'); return; }
+      try{ localStorage.setItem(FC_NAMES,JSON.stringify([...new Set(fcNames().concat(list.filter(p=>!p.id).map(p=>p.name)))].slice(-60))); }catch(e){}
+      done({players:list, place:q('#fcPlace').value.trim()}); };
+    paint();
+  });
+}
+const fcErr = (e,other) => /new_crowns|crowns_|PGRST202|schema cache|games_kind/i.test(String((e&&e.message)||'')+String((e&&e.code)||''))
+  ?'Five Crowns needs the step 85 file run in Supabase first':/not the next round/i.test((e&&e.message)||'')?'That round is already in: have another look':other;
+async function fcNewGame(was){
+  if(!GAMES_READY){ toast('Five Crowns needs steps 57 and 85 run in Supabase first'); return; }
+  const pick=await fcPick(was); if(!pick) return;
+  await lkReload();
+  const names=ps=>ps.map(p=>p.id||p.name.trim().toLowerCase()).sort().join('|');
+  const dup=GAMES.find(g=>fcIs(g)&&g.status==='playing'&&lkMe(g.id)&&names(fcBoard(g).players)===names(pick.players));
+  if(dup){ const v=await lkAlready(dup); if(!v) return; if(v==='open'){ fcOpen(Number(dup.id)); return; } }
+  const {data,error}=await sb.rpc('new_crowns',{players:pick.players, place:pick.place||null, notes:null});
+  if(error){ console.error(error); toast(fcErr(error,'Could not start the game: check your signal')); return; }
+  await lkReload(Number(data)); fcOpen(Number(data));
+}
+
+/* ---------- the scores being typed ---------- */
+const fcDraftKey = id => 'fcDraft:'+ME.id+':'+id;
+// The round on the form: one being put right, else the next. Kept on the
+// phone as it is typed; thrown away once that round is in.
+function fcDraft(g){
+  const b=fcBoard(g), r=FC_EDIT!=null&&FC_EDIT<b.rounds.length?FC_EDIT:b.rounds.length;
+  let d=null; try{ d=JSON.parse(localStorage.getItem(fcDraftKey(g.id))||'null'); }catch(e){}
+  if(d&&d.r===r&&Array.isArray(d.p)&&d.p.length===b.players.length) return d;
+  const was=b.rounds[r];
+  return {r, p:was?was.p.map(String):b.players.map(()=>''), o:was?was.o:null, t:!!was};
+}
+function fcKeep(id,d){ try{ d?localStorage.setItem(fcDraftKey(id),JSON.stringify(d)):localStorage.removeItem(fcDraftKey(id)); }catch(e){} }
+// One 0 and they went out; with more, tap who did (t: it was tapped, not guessed).
+function fcOut(d){
+  const z=d.p.map((v,i)=>v!==''&&Number(v)===0?i:-1).filter(i=>i>=0);
+  if(!z.includes(d.o)||(z.length>1&&!d.t)){ d.o=null; d.t=false; }
+  if(z.length===1) d.o=z[0];
+  return z;
+}
+function fcHint(d){
+  const z=fcOut(d);
+  if(d.p.some(v=>v==='')) return 'Everyone’s points for the round: 0 for whoever went out.';
+  return !z.length?'Whoever went out scores 0.':d.o==null?'More than one 0: tap Went out beside whoever went out first.':'';
+}
+const fcReady = d => d.p.every(v=>/^\d{1,3}$/.test(v))&&d.o!=null;
+
+/* ---------- the screen ---------- */
+function fcTable(g,r,edit){
+  const {b}=r;
+  return `<div class="fcwrap"><table class="fctab"><thead><tr><th scope="col">Round</th>${b.players.map(p=>`<th scope="col">${esc(fcFirst(p))}</th>`).join('')}</tr></thead>
+    <tbody>${b.rounds.map((x,i)=>`<tr${edit?` data-fcround="${i}" role="button" tabindex="0" aria-label="Change ${FC_ROUNDS[i]}"`:''}><th scope="row">${FC_ROUNDS[i]}</th>${
+      x.p.map((n,k)=>`<td${x.o===k?' class="out"':''}>${n}${x.o===k?'<i class="fcwent" aria-label="went out"></i>':''}</td>`).join('')}</tr>`).join('')}</tbody>
+    <tfoot><tr><th scope="row">Total</th>${r.list.map(x=>`<td${b.rounds.length&&x.total===r.best?' class="best"':''}>${x.total}</td>`).join('')}</tr></tfoot></table></div>`;
+}
+function fcFormHtml(g,b,d){
+  const fix=d.r<b.rounds.length, hint=fcHint(d);
+  return `<div class="card fcform" id="fcForm"><h3>${fix?'Change '+FC_ROUNDS[d.r]:FC_ROUNDS[d.r]}</h3>
+    ${fix?'':`<p class="coords">Round ${d.r+1} of 11 · ${d.r+3} cards each, ${FC_ROUNDS[d.r].toLowerCase()} are wild · ${
+      esc(fcWho(b.players[d.r%b.players.length]))} ${b.players[d.r%b.players.length].id===ME.id?'deal':'deals'}</p>`}
+    ${b.players.map((p,i)=>`<div class="fcrow"><label for="fcI${i}">${fcTint(p)}</label>
+      <button type="button" class="fcout${d.o===i?' on':''}" data-fcout="${i}" aria-pressed="${d.o===i}">Went out</button>
+      <input id="fcI${i}" data-fci="${i}" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="${esc(d.p[i])}"></div>`).join('')}
+    <p class="coords" id="fcHint">${esc(hint)}</p>
+    <div class="setadd lkbtns">${fix?'<button class="btn" id="fcFixNo" style="border:1.5px solid var(--rule)">Cancel</button>':''}
+      <button class="btn primary" id="fcSave"${fcReady(d)&&!FC_BUSY?'':' disabled'}>${fix?'Save the change':d.r===10?'Finish the game':'Save the round'}</button></div></div>`;
+}
+function fcPaint(){
+  const body=$('fcBody'), g=lkGame(FC_CUR); if(!body||$('fcPlay').classList.contains('hidden')) return;
+  if(!g){ body.innerHTML='<p class="empty">Just a moment…</p>'; return; }
+  const r=fcResults(g), b=r.b, on=g.status==='playing', d=fcDraft(g), form=on||FC_EDIT!=null;
+  // The box being typed in keeps the cursor through a redraw.
+  const at=document.activeElement&&document.activeElement.id, y=body.scrollTop;
+  FC_SHOWN=JSON.stringify([g.board,g.status]);
+  let h='';
+  if(!on) h+=`<div class="card pdover" role="status"><h3>${r.done?'<span aria-hidden="true">&#9819;</span> ':''}${esc(r.line)}</h3>
+      ${r.done?`<ol class="lkres">${r.list.slice().sort((a,c)=>a.total-c.total).map(x=>`<li${r.tops.includes(x)?' class="win"':''}><span>${esc(x.who)}</span><span>${x.total}</span></li>`).join('')}</ol>`
+        :'<p class="coords">It is not counted in anyone&rsquo;s record.</p>'}
+      <div class="lkoverbtns">${gmCheerHtml(g,'btn')}<button class="btn primary" id="fcAgain">Play again</button>
+        <button class="btn" id="fcToList">Back to games</button><button class="btn" id="fcClear">Clear it away</button></div></div>`;
+  if(form) h+=fcFormHtml(g,b,d);
+  if(b.rounds.length) h+=`<p class="dsec">Scores</p><div class="card">${fcTable(g,r,true)}
+    <p class="coords fcsaid">&#9819; went out. Tap a round to put it right. The lowest total wins.</p></div>`;
+  h+=`<details class="card logsec" id="fcMore"${$('fcMore')&&$('fcMore').open?' open':''}><summary>Where and notes</summary><div class="setadd">
+      <label>Where<input id="fcWhere" maxlength="60" autocomplete="off" value="${esc($('fcWhere')&&at==='fcWhere'?$('fcWhere').value:b.place)}"></label>
+      <label>Notes<input id="fcNotes" maxlength="120" autocomplete="off" value="${esc($('fcNotes')&&at==='fcNotes'?$('fcNotes').value:b.notes)}"></label>
+      <button class="btn" id="fcNoteGo" style="border:1.5px solid var(--rule)">Save</button></div></details>
+    ${on?'<div class="setadd"><button class="btn" id="fcStop" style="border:1.5px solid var(--rule)">Stop this game</button></div>':''}`;
+  body.innerHTML=h; body.scrollTop=y;
+  const click=(id,f)=>{ if($(id)) $(id).onclick=f; };
+  body.querySelectorAll('[data-fci]').forEach(x=>{ x.oninput=()=>{ x.value=x.value.replace(/\D/g,''); d.p[Number(x.dataset.fci)]=x.value; fcTyped(g,d); };
+    x.onkeydown=ev=>{ if(ev.key!=='Enter') return; ev.preventDefault(); const n=$('fcI'+(Number(x.dataset.fci)+1)); if(n) n.focus(); else x.blur(); }; });
+  body.querySelectorAll('[data-fcout]').forEach(x=>x.onclick=()=>{ const i=Number(x.dataset.fcout); d.p[i]='0'; d.o=i; d.t=true; $('fcI'+i).value='0'; fcTyped(g,d); });
+  body.querySelectorAll('[data-fcround]').forEach(x=>{ x.onclick=()=>fcFix(Number(x.dataset.fcround));
+    x.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); x.click(); } }; });
+  click('fcSave',()=>fcSave(d)); click('fcFixNo',()=>{ FC_EDIT=null; fcKeep(g.id,null); fcPaint(); });
+  click('fcAgain',()=>fcNewGame(b.players)); click('fcToList',fcBackToList); click('fcClear',()=>fcClear(g.id)); click('fcStop',fcStop);
+  click('fcNoteGo',async()=>{ const {error}=await sb.rpc('crowns_note',{g:Number(g.id), place:$('fcWhere').value.trim(), notes:$('fcNotes').value.trim()});
+    if(error){ console.error(error); toast(fcErr(error,'Could not save it: check your signal')); return; }
+    toast('Saved'); await lkReload(g.id); fcPaint(); });
+  if(at&&/^fc(I\d|Where|Notes)/.test(at)&&$(at)){ $(at).focus(); try{ const n=$(at).value.length; $(at).setSelectionRange(n,n); }catch(e){} }
+}
+// Typed or tapped: kept, and the hint and buttons follow, without a redraw.
+function fcTyped(g,d){
+  const hint=fcHint(d); fcKeep(g.id,d);
+  $('fcHint').textContent=hint; $('fcSave').disabled=!fcReady(d)||FC_BUSY;
+  document.querySelectorAll('#fcForm [data-fcout]').forEach(b=>{ const on=Number(b.dataset.fcout)===d.o; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+}
+function fcFix(i){
+  const g=lkGame(FC_CUR); if(!g) return;
+  const d=fcDraft(g);
+  if(d.r===fcBoard(g).rounds.length&&d.p.some(v=>v!=='')&&!confirm('Leave the scores you have typed for '+FC_ROUNDS[d.r]+'?')) return;
+  FC_EDIT=i; fcKeep(g.id,null); fcPaint();
+  if($('fcForm')) try{ $('fcForm').scrollIntoView({block:'start'}); }catch(e){}
+}
+async function fcSave(d){
+  const g=lkGame(FC_CUR); if(!g||FC_BUSY||!fcReady(d)) return;
+  const id=Number(g.id), fix=d.r<fcBoard(g).rounds.length;
+  FC_BUSY=true; $('fcSave').disabled=true;
+  // Someone else may have just put this round in: look first, rather than write over it.
+  if(!fix){ const ok=await lkReload(id), now=lkGame(id);
+    if(ok&&now&&fcBoard(now).rounds.length!==d.r){ FC_BUSY=false; fcKeep(id,null); toast(FC_ROUNDS[d.r]+' is already in, from another phone'); if(Number(FC_CUR)===id) fcPaint(); return; } }
+  const {data,error}=await sb.rpc('crowns_round',{g:id, r:d.r, pts:d.p.map(Number), went_out:d.o});
+  FC_BUSY=false;
+  if(error){ console.error(error); toast(fcErr(error,'Not saved: check your signal, then tap it again. Your numbers are kept.')); if(Number(FC_CUR)===id) $('fcSave').disabled=false; return; }
+  fcKeep(id,null); FC_EDIT=null;
+  await lkReload(id); if(Number(FC_CUR)!==id) return;
+  fcPaint(); $('fcBody').scrollTop=0;
+  toast(fix?'Changed':data==='ended'?'That is the last round':FC_ROUNDS[d.r]+' saved');
+}
+async function fcStop(){
+  const g=lkGame(FC_CUR); if(!g||!confirm('Stop this game for everyone? The scores so far are kept, but it won’t count in anyone’s record.')) return;
+  const {error}=await sb.rpc('stop_game',{g:Number(g.id)});
+  if(error){ console.error(error); toast('Could not stop the game'); return; }
+  fcKeep(g.id,null); await lkReload(g.id); fcPaint();
+}
+async function fcClear(id){
+  if(!confirm('Clear this game away, for everyone who played it? It comes off everyone’s record.')) return;
+  const {error}=await sb.rpc('delete_game',{g:Number(id)});
+  if(error){ console.error(error); toast(gmDelErr(error)); return; }
+  GAMES=GAMES.filter(x=>Number(x.id)!==Number(id)); GAME_PLAYERS=GAME_PLAYERS.filter(x=>Number(x.game_id)!==Number(id));
+  fcBackToList();
+}
+async function fcOpen(id){
+  if(LK_CUR!=null) lkShut(); if(PD_CUR!=null) pdShut(); if(CG_CUR!=null) cgShut(); if(BG_CUR!=null) bgShut();
+  fcUnwatch(); FC_CUR=Number(id); FC_EDIT=null;
+  showSheet('fcPlay'); $('fcBody').scrollTop=0; lockBackground(); fcPaint();
+  const look=()=>{ clearTimeout(FC_SOON); FC_SOON=setTimeout(async()=>{ if(Number(FC_CUR)!==Number(id)||FC_BUSY) return;
+    await lkReload(id); const g=lkGame(id);
+    if(Number(FC_CUR)===Number(id)&&FC_SHOWN!==JSON.stringify(g?[g.board,g.status]:null)) fcPaint(); },200); };
+  if(sb.channel){ try{ FC_SUB=sb.channel('crowns'+id)
+    .on('postgres_changes',{event:'*',schema:'public',table:'games',filter:'id=eq.'+id},look).subscribe(); }catch(e){} }
+  FC_POLL=setInterval(()=>{ if(!document.hidden) look(); },10000);
+  await lkReload(id); if(Number(FC_CUR)===Number(id)) fcPaint();
+}
+function fcUnwatch(){
+  if(FC_SUB&&sb.removeChannel){ try{ sb.removeChannel(FC_SUB); }catch(e){} }
+  FC_SUB=null; clearInterval(FC_POLL); FC_POLL=null; clearTimeout(FC_SOON);
+}
+function fcShut(){ fcUnwatch(); $('fcPlay').classList.add('hidden'); FC_CUR=null; FC_EDIT=null; }
+function fcBackToList(){
+  fcShut(); lockBackground();
+  if(!$('gmRes').classList.contains('hidden')) gmResPaint();
+  if(!$('games').classList.contains('hidden')) renderGames(); else openGames();
+}
+$('fcBack').onclick=fcBackToList;
+$('fcHelp').onclick=()=>openHelp('fivecrowns');
+
+
+/* ============================================================
    Backgammon (ML466, 2 Dec 2026)
    ------------------------------------------------------------
    The old board game for two, by its usual rules: 24 points, 15
@@ -23946,21 +24450,32 @@ function bgTally(){
 }
 /* The record against the app (ML547): the running totals (bgTally: games,
    points, doubles, hits, points left when beaten, matches) and each finished
-   game (bgHist), on this phone. A match is best of 3, 5, 7 or 11 games: the
-   game says which it is in (match: id, of, won), and its wins are counted
-   from the finished games. */
-const BG_OF=[1,3,5,7,11], BG_HIST_MAX=400;
+   game (bgHist), on this phone. A match is best of 3, 5, 7 or 11 games, or
+   (mode 'pts', ML551) the first to 5, 7 or 11 points, a gammon counting 2 and
+   a backgammon 3: the game says which it is in (match: id, of, mode, won), and
+   its score is counted from the finished games. */
+const BG_OF=[1,3,5,7,11], BG_TO=[5,7,11], BG_HIST_MAX=400;
+const bgMPts  = m => !!m&&m.mode==='pts';
+const bgMNeed = m => bgMPts(m)?m.of:gmNeed(m.of);
+const bgMName = m => bgMPts(m)?'first to '+m.of+' points':'best of '+m.of;
 const bgHistKey = () => 'bgAppHist:'+(ME&&ME.id);
 function bgHist(){
   try{ const l=JSON.parse(localStorage.getItem(bgHistKey())||'null'); if(Array.isArray(l)) return l; }catch(e){}
   return [];
 }
-function bgAppWins(m){ const w=[0,0]; if(m) bgHist().forEach(h=>{ if(h.m===m.id) w[h.win]++; }); return w; }
+function bgAppWins(m){ const w=[0,0]; if(m) bgHist().forEach(h=>{ if(h.m===m.id) w[h.win]+=bgMPts(m)?Number(h.pts)||0:1; }); return w; }
+const bgAppGames = m => m?bgHist().filter(h=>h.m===m.id):[];
+// Its Crawford game, as with someone: the one straight after somebody first
+// gets within a point of winning. Nobody may double in it.
+function bgAppCrawford(m){
+  if(!bgMPts(m)) return false;
+  const l=bgAppGames(m), top=x=>{ const w=[0,0]; x.forEach(h=>{ w[h.win]+=Number(h.pts)||0; }); return Math.max(...w); };
+  return l.length>0&&top(l)===m.of-1&&top(l.slice(0,-1))<m.of-1;
+}
 // The match between games: started, not won, and no game of it going on.
 const bgAppMatch = s => s&&s.match&&s.match.won==null&&s.status!=='playing'?s.match:null;
 const bgAppScore = m => { const w=bgAppWins(m); return 'you '+w[0]+', the app '+w[1]; };
-const bgAppGameNo = s => { if(!s.match) return ''; const w=bgAppWins(s.match);
-  return ' · best of '+s.match.of+', game '+(w[0]+w[1]+(s.status==='playing'?1:0)); };
+const bgAppGameNo = s => !s.match?'':' · '+bgMName(s.match)+', game '+(bgAppGames(s.match).length+(s.status==='playing'?1:0));
 function bgAppRecord(s,seat,pts,kind){
   const t=bgTally(), old=t.you.games+t.app.games, sides=[t.you,t.app], add=(o,k,n)=>{ o[k]=(o[k]||0)+n; };
   if(t.from==null){ t.from=new Date().toISOString(); t.before=old; }
@@ -23968,17 +24483,22 @@ function bgAppRecord(s,seat,pts,kind){
   sides[seat].games++; sides[seat].pts+=pts; add(sides[1-seat],'left',left);
   if(s.stats) sides.forEach((x,i)=>{ add(x,'dbl',s.stats.dbl[i]); add(x,'hit',s.stats.hit[i]); });
   const l=bgHist();
-  l.push({at:s.ended_at, level:s.level, m:s.match?s.match.id:null, of:s.match?s.match.of:null, win:seat, pts, kind,
+  l.push({at:s.ended_at, level:s.level, m:s.match?s.match.id:null, of:s.match?s.match.of:null, mode:s.match&&s.match.mode||null, win:seat, pts, kind,
     cube:s.board.cube, dbl:s.stats?s.stats.dbl:null, hit:s.stats?s.stats.hit:null, left});
   try{ localStorage.setItem(bgHistKey(),JSON.stringify(l.slice(-BG_HIST_MAX))); }catch(e){}
-  if(s.match&&s.match.won==null&&bgAppWins(s.match)[seat]>=gmNeed(s.match.of)){ s.match.won=seat; add(sides[seat],'matches',1); }
+  if(s.match&&s.match.won==null&&bgAppWins(s.match)[seat]>=bgMNeed(s.match)){ s.match.won=seat; add(sides[seat],'matches',1); }
   try{ localStorage.setItem(bgTallyKey(),JSON.stringify(t)); }catch(e){}
 }
-function bgAppReset(){
-  if(!confirm('Reset your record against the app on this phone? Every score, match and finished game against it goes, and can’t be brought back.'
-    +' A game going on is kept.')) return;
-  try{ localStorage.removeItem(bgTallyKey()); localStorage.removeItem(bgHistKey()); }catch(e){}
-  const s=bgAppLoad(); if(s&&s.status!=='playing'&&s.match){ s.match=null; bgAppSave(s); }
+// From Results, and from the end of a game. A match not finished keeps its
+// score so far, so it can still be played out.
+async function bgAppReset(){
+  const msg='Reset the results table against the app? Every score, match and finished game against it on this phone goes, and can’t be brought back.'
+    +' A game or match still going on is kept.';
+  if(!await bgAsk(msg,'Reset')) return;
+  const s=bgAppLoad(), on=s&&s.match&&s.match.won==null?s.match.id:null, keep=on==null?[]:bgHist().filter(h=>h.m===on);
+  try{ localStorage.removeItem(bgTallyKey());
+    if(keep.length) localStorage.setItem(bgHistKey(),JSON.stringify(keep)); else localStorage.removeItem(bgHistKey()); }catch(e){}
+  if(BG_CUR===BG_APP) bgPaint();
   gmResPaint(); if(!$('games').classList.contains('hidden')) renderGames();
   toast('Record against the app reset');
 }
@@ -23989,6 +24509,35 @@ function bgGameRec(bd,seat,stats){
   if(w){ const i=w.seat===seat?0:1; r.games[i]=1; r.pts[i]=Number(w.pts)||0; r.left[1-i]=bgPips(bgSide(bd,1-w.seat).a); }
   r.dbl=st?two(st.dbl):null; r.hit=st?two(st.hit):null;
   return r;
+}
+// One match against the app added up, the same shape: its games, points and the rest.
+function bgSumRec(l){
+  const r={games:[0,0], pts:[0,0], dbl:[0,0], hit:[0,0], left:[0,0]};
+  l.forEach(h=>{ r.games[h.win]++; r.pts[h.win]+=Number(h.pts)||0; r.left[1-h.win]+=Number(h.left)||0;
+    ['dbl','hit'].forEach(k=>{ if(h[k]){ r[k][0]+=h[k][0]||0; r[k][1]+=h[k][1]||0; } }); });
+  return r;
+}
+// The matches against the app, the newest first, from the finished games.
+function bgAppMatches(){
+  const by=new Map();
+  bgHist().forEach(h=>{ if(h.m==null) return; if(!by.has(h.m)) by.set(h.m,{id:h.m, of:h.of, mode:h.mode||null, games:[]}); by.get(h.m).games.push(h); });
+  return [...by.values()].reverse().map(m=>{ const rec=bgSumRec(m.games), score=bgMPts(m)?rec.pts:rec.games, i=score.findIndex(n=>n>=bgMNeed(m));
+    return {...m, rec, score, won:i<0?null:i}; });
+}
+// Matches won of each length: "Best of 3" 2 to 1, and so on.
+function bgAppMatchTable(){
+  const by=new Map(), rank=k=>(k[0]==='F'?100:0)+Number(k.replace(/\D/g,''));
+  bgAppMatches().forEach(m=>{ if(m.won==null) return; const k=trvCap(bgMName(m)); if(!by.has(k)) by.set(k,[0,0]); by.get(k)[m.won]++; });
+  if(!by.size) return '';
+  return `<table class="bgrec" id="bgMatchTab"><thead><tr><th>Matches won</th><th scope="col">You</th><th scope="col">App</th></tr></thead><tbody>${
+    [...by.keys()].sort((a,b)=>rank(a)-rank(b)).map(k=>`<tr><th scope="row">${k}</th><td>${by.get(k)[0]}</td><td>${by.get(k)[1]}</td></tr>`).join('')}</tbody></table>`;
+}
+function bgAppMatchesHtml(){
+  const l=bgAppMatches().slice(0,100); if(!l.length) return '';
+  return `<details class="card logsec" id="bgMatchBox"><summary>Matches against the app <span class="lcount">${l.length}</span></summary><ul class="bghist">${l.map(m=>
+    `<li><b>${trvCap(bgMName(m))}</b>: ${m.won===0?'you won':m.won===1?'the app won':'not finished'}, ${m.score[0]}–${m.score[1]}
+      <small>${esc(gmSpan(m.games[0].at,m.games[m.games.length-1].at))} · ${m.games.length===1?'1 game':m.games.length+' games'}</small>
+      <small>You–app: games ${m.rec.games.join('–')}, points ${m.rec.pts.join('–')}, doubles ${m.rec.dbl.join('–')}, hits ${m.rec.hit.join('–')}, points left ${m.rec.left.join('–')}</small></li>`).join('')}</ul></details>`;
 }
 function bgAppRec(){
   const t=bgTally(), two=k=>[t.you[k]||0,t.app[k]||0];
@@ -24008,15 +24557,23 @@ function bgPairRec(key){
   if(not) r.note='Doubles and hits were not counted in '+(not===1?'1 earlier game':not+' earlier games')+'.';
   return r;
 }
-// The table: this game (if given) beside all games.
-function bgRecHtml(them,all,one){
+// One match with someone, added up, from its finished games.
+function bgPairMatch(m){
+  const r={games:[0,0], pts:[0,0], dbl:[0,0], hit:[0,0], left:[0,0]};
+  m.games.filter(g=>g.status!=='playing'&&bgBoard(g).win).forEach(g=>{ const bd=bgBoard(g), x=bgGameRec(bd,lkMe(g.id).seat,bd.stats);
+    Object.keys(r).forEach(k=>{ if(x[k]){ r[k][0]+=x[k][0]; r[k][1]+=x[k][1]; } }); });
+  return r;
+}
+// The table: this game (if given), its match so far (if it is in one), and
+// all games, with the matches won.
+function bgRecHtml(them,all,one,mt){
   const cell=(x,i,cls)=>`<td${cls?' class="'+cls+'"':''}>${x?x[i]:'&ndash;'}</td>`;
   const rows=[['Games won','games',true],['Matches won','matches',true],['Points scored','pts'],['Doubles rolled','dbl'],
-    ['Pieces hit','hit'],['Points left when beaten','left']].filter(r=>!(r[1]==='matches'&&!all.matches[0]&&!all.matches[1]));
+    ['Pieces hit','hit'],['Points left when beaten','left']].filter(r=>!(r[1]==='matches'&&!mt&&!all.matches[0]&&!all.matches[1]));
   const who=cls=>`<th scope="col"${cls?' class="'+cls+'"':''}>You</th><th scope="col">${esc(them)}</th>`;
-  return `<table class="bgrec"><thead>${one?'<tr><th></th><th colspan="2" scope="colgroup">This game</th><th colspan="2" scope="colgroup" class="bgall">All games</th></tr>':''}
-    <tr><th></th>${one?who():''}${who(one?'bgall':'')}</tr></thead><tbody>${rows.map(([label,k,sum])=>`<tr><th scope="row">${label}</th>${
-      one?(sum?'<td></td><td></td>':cell(one[k],0)+cell(one[k],1)):''}${cell(all[k],0,one?'bgall':'')}${cell(all[k],1)}</tr>`).join('')}</tbody></table>${
+  return `<table class="bgrec"><thead>${one?'<tr><th></th><th colspan="2" scope="colgroup">This game</th>'+(mt?'<th colspan="2" scope="colgroup" class="bgall">This match</th>':'')+'<th colspan="2" scope="colgroup" class="bgall">All games</th></tr>':''}
+    <tr><th></th>${one?who():''}${mt?who('bgall'):''}${who(one?'bgall':'')}</tr></thead><tbody>${rows.map(([label,k,sum])=>`<tr><th scope="row">${label}</th>${
+      one?(sum?'<td></td><td></td>':cell(one[k],0)+cell(one[k],1)):''}${mt?(k==='matches'?'<td class="bgall"></td><td></td>':cell(mt[k],0,'bgall')+cell(mt[k],1)):''}${cell(all[k],0,one?'bgall':'')}${cell(all[k],1)}</tr>`).join('')}</tbody></table>${
     all.note?`<p class="bgrecnote">${esc(all.note)}</p>`:''}`;
 }
 // "doubles 3–2, hits 4–1, 37 points left"
@@ -24028,13 +24585,13 @@ function bgHistHtml(){
     const how=['a double dropped','','a gammon','a backgammon'][h.kind]||'';
     return `<li><b>${h.win===0?'You won':'The app won'}</b>, ${h.pts}${h.pts===1?' point':' points'}${how?' ('+how+')':''}
       <small>${esc(new Date(h.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))} · ${h.level==='easy'?'Easy':'Hard'}${
-        h.of?' · best of '+h.of:''}</small><small>You–app: ${esc(bgRecSaid(h.dbl,h.hit,h.left))}</small></li>`; }).join('')}</ul></details>`;
+        h.of?' · '+bgMName(h):''}</small><small>You–app: ${esc(bgRecSaid(h.dbl,h.hit,h.left))}</small></li>`; }).join('')}</ul></details>`;
 }
 function bgAppNew(level,cubeon,match){
   let d0, d1; do{ d0=bgDie(); d1=bgDie(); }while(d0===d1);
   const s={v:1, level:level==='easy'?'easy':'hard', status:'playing', turn:d0>d1?0:1, n:1,
     started:new Date().toISOString(), stats:{dbl:[0,0], hit:[0,0]}, match:match||null,
-    board:bgTidy({pts:BG_START_PTS, dice:[d0,d1], open:[d0,d1], cubeon})};
+    board:bgTidy({pts:BG_START_PTS, dice:[d0,d1], open:[d0,d1], cubeon, crawford:!!cubeon&&bgAppCrawford(match)})};
   bgAppSave(s);
   return s;
 }
@@ -24447,10 +25004,12 @@ async function bgAppStart(again){
       <p class="dsec" style="padding-top:0">Against the app</p>
       <p class="coords" style="margin:0 0 10px">On this phone only, so it works with no signal.
         You have the light counters.</p>
-      ${open?`<button class="pplrow gmnot" id="bglCont"><span class="gmdot" aria-hidden="true"></span><span class="pplwho"><b>Carry on the best of ${open.of}</b><small>${
+      ${open?`<button class="pplrow gmnot" id="bglCont"><span class="gmdot" aria-hidden="true"></span><span class="pplwho"><b>Carry on the ${bgMName(open)}</b><small>${
         esc(trvCap(bgAppScore(open)))}</small></span><span aria-hidden="true">&rsaquo;</span></button><p class="dsec">Or start again</p>`:''}
-      <p class="coords" style="margin:0">How many games? The first to win most of them wins the match.</p>
+      <p class="coords" style="margin:0">How many games? In a best of, the first to win most of them wins the match.</p>
       <div class="pickrow" id="bglOf">${BG_OF.map(n=>`<button type="button" data-bgof="${n}" aria-pressed="${n===1}">${n===1?'One game':'Best of '+n}</button>`).join('')}</div>
+      <p class="coords" style="margin:0">Or play for points: a win is 1, a gammon 2 and a backgammon 3, times the cube.</p>
+      <div class="pickrow" id="bglTo">${BG_TO.map(n=>`<button type="button" data-bgof="p${n}" aria-pressed="false">First to ${n}</button>`).join('')}</div>
       <button class="pplrow" data-bglevel="easy"><span class="pplwho"><b>Easy</b><small>It makes mistakes</small></span><span aria-hidden="true">&rsaquo;</span></button>
       <button class="pplrow" data-bglevel="hard"><span class="pplwho"><b>Hard</b><small>It plays its best</small></span><span aria-hidden="true">&rsaquo;</span></button>
       <label class="bgcubeq"><input type="checkbox" id="bglCube"> With the doubling cube</label>
@@ -24459,12 +25018,12 @@ async function bgAppStart(again){
     const done=v=>{ box.remove(); resolve(v); };
     box.onclick=ev=>{ if(ev.target===box) done(null); };
     box.querySelector('#bglCancel').onclick=()=>done(null);
-    let of=1;
-    box.querySelectorAll('[data-bgof]').forEach(b=>b.onclick=()=>{ of=Number(b.dataset.bgof);
+    let of=1, mode=null;
+    box.querySelectorAll('[data-bgof]').forEach(b=>b.onclick=()=>{ const v=b.dataset.bgof; mode=v[0]==='p'?'pts':null; of=Number(v.replace('p',''));
       box.querySelectorAll('[data-bgof]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); });
     if(open) box.querySelector('#bglCont').onclick=()=>done({level:s.level, cube:s.board.cubeon, match:open});
     box.querySelectorAll('[data-bglevel]').forEach(b=>b.onclick=()=>done({level:b.dataset.bglevel, cube:box.querySelector('#bglCube').checked,
-      match:of>1?{id:Date.now(), of, won:null}:null}));
+      match:of>1?{id:Date.now(), of, mode, won:null}:null}));
   });
   if(!pick) return;
   bgAppNew(pick.level,pick.cube,pick.match);
@@ -24514,7 +25073,7 @@ function bgGameLine(g){
 function bgAppLine(){
   const s=bgAppLoad(), m=bgAppMatch(s); if(!s||(s.status!=='playing'&&!m)) return '';
   const bd=s.board, you=s.turn===0, app=w=>`<span class="gmnm" style="color:#5B4636">${w}</span>`;
-  const sub=m?'Best of '+m.of+': '+esc(bgAppScore(m))+' · <b>next game</b>'
+  const sub=m?trvCap(bgMName(m))+': '+esc(bgAppScore(m))+' · <b>next game</b>'
     :(you?(bd.offer===1?app('The app has doubled'):gmTint(ME.id,'Your turn')):app('The app’s turn'))
     +' · '+(s.level==='easy'?'Easy':'Hard')+bgAppGameNo(s)+(bd.cube>1?' · the cube at '+bd.cube:'');
   return `<button class="pplrow lkgrow" id="bgAppGo">
@@ -24803,7 +25362,7 @@ function bgPaint(){
   on('bgRoll',bgRoll); on('bgDouble',bgDouble); on('bgTake',()=>bgAnswer(true)); on('bgDrop',()=>bgAnswer(false));
   on('bgUndo',bgUndo); on('bgDone',bgDone); on('bgPass',bgDone);
   on('bgAuto',()=>bgAutoSet(!auto));
-  on('bgOverBack',bgBackToList); on('bgClear',()=>bgClearAway(v.id));
+  on('bgOverBack',bgBackToList); on('bgClear',()=>bgClearAway(v.id)); on('bgOverReset',bgAppReset); bgFit();
   on('bgAgain',()=>v.app?bgAppStart(true):bgNewGame([lkPlayers(v.id).find(p=>p.user_id!==ME.id).user_id]));
   on('bgAppGo2',bgAppNextGame);
   on('bgNext',()=>gmNext(Number($('bgNext').dataset.gm),'backgammon'));
@@ -24839,23 +25398,32 @@ function bgOverHtml(v){
   const more=!w?'It counts for nobody.':w.kind===0?(w.seat===v.seat?(v.app?'The app':v.them)+' dropped your double.':'You dropped the double.')
     :how.charAt(0).toUpperCase()+how.slice(1)+(bd.cube>1?', with the cube at '+bd.cube:'')+'.';
   const st=v.app?v.s.stats:bd.stats, one=w?bgGameRec(bd,v.seat,st):null;
+  const box=(win,line,fig,btns)=>`<div class="lkover bgover" role="dialog" aria-label="The result"><div class="bgoin">${fig?`<div class="bgofig">${fig}</div>`:''}
+    <div class="bgosay">${win}<h3>${esc(title)}</h3><p class="coords">${esc(more)}</p>${line}<div class="lkoverbtns">${btns}</div></div></div></div>`;
   if(v.app){
-    const m=v.s.match, open=bgAppMatch(v.s), mw=bgAppWins(m);
-    const win=w&&m&&m.won!=null?`<p class="gmwin" role="status"><span aria-hidden="true">&#127942;</span> <b>${m.won===0?'You win the match!':'The app wins the match!'}</b> Best of ${
-      m.of}, ${mw[m.won]} ${mw[m.won]===1?'game':'games'} to ${mw[1-m.won]}.</p>`:'';
-    return `<div class="lkover bgover" role="dialog" aria-label="The result">${win}<h3>${esc(title)}</h3>
-    <p class="coords">${esc(more)}</p>${open?`<p class="gmline">Best of ${open.of}, the first to ${gmNeed(open.of)} wins: ${esc(bgAppScore(open))}.</p>`:''}
-    ${one?bgRecHtml('App',bgAppRec(),one):`<p>${esc(bgTallyLine())}</p>`}
-    <div class="lkoverbtns">${open?'<button class="lkdone" id="bgAppGo2">Next game</button>':'<button class="lkdone" id="bgAgain">Play again</button>'}<button class="lkback" id="bgOverBack">Back to games</button></div></div>`;
+    const m=v.s.match, open=bgAppMatch(v.s), mw=bgAppWins(m), pts=bgMPts(m);
+    const win=w&&m&&m.won!=null?`<p class="gmwin" role="status"><span aria-hidden="true">&#127942;</span> <b>${m.won===0?'You win the match!':'The app wins the match!'}</b> ${
+      trvCap(bgMName(m))}, ${mw[m.won]} ${pts?(mw[m.won]===1?'point':'points'):(mw[m.won]===1?'game':'games')} to ${mw[1-m.won]}.</p>`:'';
+    return box(win, open?`<p class="gmline">${pts?'The first to '+open.of+' points':'Best of '+open.of+', the first to '+gmNeed(open.of)+' wins'}: ${esc(bgAppScore(open))}.</p>`:'',
+      one?bgRecHtml('App',bgAppRec(),one,m?bgSumRec(bgAppGames(m)):null):`<p>${esc(bgTallyLine())}</p>`,
+      `${open?'<button class="lkdone" id="bgAppGo2">Next game</button>':'<button class="lkdone" id="bgAgain">Play again</button>'}
+      <button class="lkback" id="bgOverBack">Back to games</button><button class="lkback" id="bgOverReset">Reset table</button>`);
   }
-  const mt=gmOverInfo(v.g);
-  return `<div class="lkover bgover" role="dialog" aria-label="The result">${mt.win}<h3>${esc(title)}</h3>
-    <p class="coords">${esc(more)}</p>${mt.line}${one?bgRecHtml(String(v.them).split(/\s+/)[0],bgPairRec(gmKey(v.g)),one):''}
-    <div class="lkoverbtns">${gmCheerHtml(v.g,'lkback')}${mt.next?`<button class="lkdone" id="bgNext" data-gm="${mt.next.id}">Next game</button>`
+  const mt=gmOverInfo(v.g), pm=one&&gmTagOf(v.g)&&gmMatchOf(v.g);
+  return box(mt.win, mt.line, one?bgRecHtml(String(v.them).split(/\s+/)[0],bgPairRec(gmKey(v.g)),one,pm?bgPairMatch(pm):null):'',
+    `${gmCheerHtml(v.g,'lkback')}${mt.next?`<button class="lkdone" id="bgNext" data-gm="${mt.next.id}">Next game</button>`
       :'<button class="lkdone" id="bgAgain">Play again</button>'}
       <button class="lkback" id="bgOverBack">Back to games</button>
-      <button class="lkback" id="bgClear">Clear it away</button></div></div>`;
+      <button class="lkback" id="bgClear">Clear it away</button>`);
 }
+// The whole box on the screen, with nothing to scroll to: made smaller, a
+// little at a time, until it goes.
+function bgFit(){
+  const box=document.querySelector('#bgStage .bgover'), inn=box&&box.querySelector('.bgoin'); if(!inn) return;
+  inn.style.zoom='';
+  for(let k=1;k>0.5&&(box.scrollHeight>box.clientHeight+1||box.scrollWidth>box.clientWidth+1);){ k-=0.04; inn.style.zoom=k.toFixed(2); }
+}
+addEventListener('resize',()=>{ if(BG_CUR!=null) requestAnimationFrame(bgFit); });
 
 /* Questions during a game, on the game's own stage so they turn with it. */
 // Play again's questions (who, how many games, Easy or Hard) asked from
@@ -24867,7 +25435,7 @@ function gmPopHost(){
 }
 function bgAsk(msg,yes,no){
   const st=$('bgStage');
-  if(!st||$('bgPlay').classList.contains('hidden')) return Promise.resolve(confirm(msg));
+  if(!st||$('bgPlay').classList.contains('hidden')||BG_CUR==null) return Promise.resolve(confirm(msg));
   bgAskShut();
   return new Promise(res=>{
     const box=document.createElement('div');
@@ -29979,7 +30547,7 @@ function shade(hex,amt){
 const TILE_SKIN={contacts:['app'], log:['log','logEd'], diary:['diary','itemEd','rtEd'],
   shop:['shop'], lists:['lists','chkList'], travel:['travel','trvTrip','trvLeg','trvStay','trvPlan'], clocks:['clocks'], exercise:['exercise','exEd','exImp'], where:['where'], io:['io'], offers:['offers'],
   chats:['chats','chat'], money:['money','moneyEd','recon','moneyImp','pairs','reports'],
-  settings:['settings'], pick:['app'], jig:['jig','jigPlay'], games:['games','gmRes','lkPlay','pdPlay','cgPlay','bgPlay'],
+  settings:['settings'], pick:['app'], jig:['jig','jigPlay'], games:['games','gmRes','lkPlay','pdPlay','cgPlay','bgPlay','fcPlay'],
   recipes:['recipes','recipe','recipeEd','ideas','cook','weekMenu'], stuff:['stuff','stuffView','stuffEd'],
   books:['books','bookView','bookEd'], tv:['tv','tvShow','tvEd'], tml:['tml','tmlEd','tmlKeys'], sld:['sld','sldTheme'],
   music:['music'], pods:['pods','podEps'], fam:['fam','famPerson','famImp']};
@@ -30337,7 +30905,7 @@ function jotHtml(){
    version this phone showed appear once on the home screen, and Menu >
    What's new has the whole list. Browser storage only remembers which
    version this phone last showed the changes for. */
-const APP_VERSION='2026.12.29.1';
+const APP_VERSION='2026.12.30.1';
 let VER={info:null, at:0, later:0};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){
@@ -32306,7 +32874,7 @@ $('trayHelp').onclick=()=>openHelp();
 // The strip steps out of the way while you are typing into a form, and while
 // you are ticking contacts, where the bottom of the screen is already spoken for.
 function paintTray(){
-  const busy=['editor','logEd','itemEd','chat','recipeEd','cook','lkPlay','pdPlay','cgPlay','bgPlay'].some(id=>$(id)&&!$(id).classList.contains('hidden'));
+  const busy=['editor','logEd','itemEd','chat','recipeEd','cook','lkPlay','pdPlay','cgPlay','bgPlay','fcPlay'].some(id=>$(id)&&!$(id).classList.contains('hidden'));
   // A jigsaw full screen on its side has the whole phone. Put away by anything
   // else (Home, another screen), the phone goes back upright too.
   const jp=$('jigPlay');

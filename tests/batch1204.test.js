@@ -282,7 +282,7 @@ const quiet = /ERR_FILE_NOT_FOUND|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|
   console.log('\nHelp and the version');
   await ev(() => openHelp()); await settle(200);
   ok('the help explains the notes, the slideshow and Nudge', await help('<strong>What each screen is for\\.</strong>')
-    && await help('<strong>The main photo</strong> sits at the top of Where') && await help('<strong>Nudge:</strong> when a game is waiting'));
+    && await help('<strong>The main photo</strong> sits above Where’s the Boat') && await help('<strong>Nudge:</strong> when a game is waiting'));
   await ev(() => { $('help').classList.add('hidden'); lockBackground(); });
   const vj = require('../version.json');
   const V = vj.history.find(h => h.version === '2026.12.04.1');

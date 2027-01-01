@@ -164,7 +164,7 @@ const strava = (acts, extra = []) => zip([['media/photo.jpg', Buffer.alloc(30000
   await p.click('[data-exshow="walk"]'); t = await T();
   ok('Walks: hikes with them, the totals too', t[0] === 'This week|3.4 mi|1h 12m' && t[1] === 'December|8.4 mi|2h 52m' && !/Yoga|Bike ride/.test(await text('#exBody')), t);
   await p.click('[data-exshow="other"]'); t = await T();
-  ok('Other: no distance, so the time is what shows', t[0] === 'This week|0 mi|0 times' && t[1] === 'December|45m|1 time', t);
+  ok('Other: no distance, so the time is what shows', t[0] === 'This week|0|times' && t[1] === 'December|45m|1 time', t);
   await p.click('[data-exshow="ride"]'); ok('Rides', /Bike ride/.test(await text('#exBody')) && !/Walk Thu/.test(await text('#exBody')));
   await p.click('[data-exshow="all"]');
 

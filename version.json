@@ -1,6 +1,21 @@
 {
-  "version": "2026.12.31.1",
+  "version": "2027.01.01.2",
   "history": [
+    {
+      "version": "2027.01.01.2",
+      "changes": [
+        "People who can sign in: a name or phone not filled in yet comes from Contacts on its own, ready to check and save."
+      ]
+    },
+    {
+      "version": "2027.01.01.1",
+      "changes": [
+        "Daily Log: the day's photos sit on a dark square, so upright ones show as large as sideways ones, above the heading, which is now Where's the Boat.",
+        "Exercise: put in your steps, and how many of something you did. Squats has a button of its own.",
+        "Exercise: every kind of exercise has a line of its own in the totals, Something else included.",
+        "Exercise: the totals are in miles or km, whichever you chose."
+      ]
+    },
     {
       "version": "2026.12.31.1",
       "changes": [
